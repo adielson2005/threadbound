@@ -1,0 +1,87 @@
+// Fiapo, versão nova: junta tudo e roda o laço principal.
+import * as THREE from 'three';
+import { U } from './materiais.js';
+import { carregarModelos, boneco } from './modelos.js';
+import { criarCena } from './cena.js';
+import { criarCenario } from './cenario.js';
+import { altura, LUGAR } from './mapa.js';
+import { visao } from './fisica.js';
+import { carregarPersonagens } from './personagens.js';
+import { criarHeroi, giraPara } from './heroi.js';
+import { criarInimigos } from './inimigos.js';
+import { criarChefe } from './chefe.js';
+import { criarHistoria } from './historia.js';
+import { criarHud, criarControles } from './hud.js';
+import { criarEfeitos } from './efeitos.js';
+import { iniciarSom, trilha, som, mudo, pausarSom } from './som.js';
+const $ = s => document.querySelector(s), V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), cl = (v, a, b) => Math.max(a, Math.min(b, v));
+const guarda = { ler(k) { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } }, por(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch { } }, tirar(k) { try { localStorage.removeItem(k); } catch { } } };
+const EMB = window.__DADOS; // versão em arquivo único: os dados vêm dentro da página
+const b64 = s => { const b = atob(s), u = new Uint8Array(b.length); for (let i = 0; i < b.length; i++) u[i] = b.charCodeAt(i); return u.buffer; };
+const base = new URL('../dados/', import.meta.url || location.href); let feito = 0; const total = 6; const andou = () => { feito++; $('#barra i').style.width = feito / total * 88 + '%'; };
+const ler = async (n, t) => { let r; if (EMB) { const d = b64(EMB[n]); r = t === 'json' ? JSON.parse(new TextDecoder().decode(d)) : d; } else { const q = await fetch(new URL(n, base)); if (!q.ok) throw Error('Não achei ' + n); r = await (t === 'json' ? q.json() : q.arrayBuffer()); } andou(); return r; };
+const imagem = async n => { const t = await new THREE.TextureLoader().loadAsync(EMB ? 'data:image/jpeg;base64,' + EMB[n] : new URL(n, base).href); andou(); return t; };
+const pref = guarda.ler('fiapo2-pref') || {}, fraco = (navigator.deviceMemory || 4) <= 3 || (navigator.hardwareConcurrency || 4) <= 4 && /Android/.test(navigator.userAgent);
+const J = window.__fio = { estado: 'menu', cam: { yaw: Math.PI, pitch: .3, dist: 6.2, p: V(), o: V(), livre: 0, k: 1 }, ancoras: [], tempo: 0, dano: 0, mudo: !!pref.mudo, nomeNivel: pref.nivel || (fraco ? 'leve' : 'medio') };
+J.pref = () => guarda.por('fiapo2-pref', { mudo: J.mudo, nivel: J.nomeNivel }); let trem = 0, pausaG = 0, lentoT = 0, lentoK = 1;
+J.tremer = f => trem = Math.max(trem, f); J.pausaGolpe = t => pausaG = Math.max(pausaG, t); const fila = []; J.depois = (t, f) => fila.push({ t, f }); // espera em tempo de jogo (para na pausa)
+J.lento = (k, t) => { lentoK = k; lentoT = t; };
+async function carregar() {
+  await carregarModelos(ler); const [brisa, ravi] = await carregarPersonagens(ler, imagem);
+  const S = J.S = criarCena($('#tela'), J.nomeNivel); J.cenaRaiz = S.cena; J.brisa = brisa; J.ravi = ravi; J.M = criarCenario(S.cena, S.nivel); J.E = criarEfeitos(S.cena);
+  J.inimigos = criarInimigos(J); J.hud = criarHud(J); J.C = criarControles(J); J.heroi = criarHeroi(J); J.chefe = criarChefe(J); J.H = criarHistoria(J); retratos(); J.hud.rotulos(); mudo(J.mudo);
+  $('#barra i').style.width = '94%'; await new Promise(r => setTimeout(r)); J.heroi.ir(1.5, 64, Math.PI); try { await S.R.compileAsync(S.cena, S.cam); } catch { } quadro(performance.now()); $('#barra i').style.width = '100%'; document.body.classList.add('pronto'); const s = guarda.ler('fiapo2-save'); $('#continuar').hidden = !s || s.etapa < 1; J.pronto = true;
+}
+function retratos() { // fotos dos personagens, tiradas na hora com os modelos do jogo
+  const { R } = J.S, c = new THREE.Scene(), k = new THREE.PerspectiveCamera(26, 1, .1, 30), l = new THREE.DirectionalLight('#ffe9c8', 3); l.position.set(-2, 3, 4); c.add(l, new THREE.HemisphereLight('#d8ecff', '#e0a890', 2.1)); c.background = null; const alvo = new THREE.WebGLRenderTarget(192, 192, { samples: 4 }), tm = R.toneMapping, out = {}, px = new Uint8Array(192 * 192 * 4), cv = document.createElement('canvas'); cv.width = cv.height = 192; const x = cv.getContext('2d'); R.toneMapping = THREE.CustomToneMapping; alvo.texture.colorSpace = THREE.SRGBColorSpace;
+  const foto = (nome, o, y, d, z = 0) => { const pai = o.parent, vis = o.visible; o.visible = true; const p0 = o.position.clone(), r0 = o.rotation.clone(); o.position.set(0, 0, 0); o.rotation.set(0, .28, 0); c.add(o); k.position.set(0, y + .06, d + z); k.lookAt(0, y, z); const ca = R.getClearAlpha(); R.setClearAlpha(0); R.setRenderTarget(alvo); R.clear(); R.render(c, k); R.readRenderTargetPixels(alvo, 0, 0, 192, 192, px); R.setClearAlpha(ca); const im = x.createImageData(192, 192); const lin = v => { v /= 255; return 255 * (v <= .0031308 ? 12.92 * v : 1.055 * v ** (1 / 2.4) - .055); }; for (let j = 0; j < 192; j++) for (let i = 0; i < 192; i++) { const a = (j * 192 + i) * 4, b = ((191 - j) * 192 + i) * 4; im.data[a] = lin(px[b]); im.data[a + 1] = lin(px[b + 1]); im.data[a + 2] = lin(px[b + 2]); im.data[a + 3] = px[b + 3]; } x.putImageData(im, 0, 0); out[nome] = cv.toDataURL(); c.remove(o); if (pai) pai.add(o); o.position.copy(p0); o.rotation.copy(r0); o.visible = vis; };
+  J.brisa.animar(.016, { parada: 1 }, 1, 999); J.ravi.animar(.016, { parada: 1 }, 1, 999); foto('Brisa', J.brisa.raiz, 1.38, 1.75); foto('Ravi', J.ravi.raiz, 1.62, 1.75); foto('Celeste', J.H.npcs.Celeste.g, 1.4, 2.5); foto('Tomé', J.H.npcs['Tomé'].g, 1.35, 2.5); foto('Bento', J.H.npcs.Bento.g, .88, 2.1); R.setRenderTarget(null); R.toneMapping = tm; alvo.dispose(); J.hud.retratos(out);
+}
+// --- combate ---
+J.alvoProximo = (p, r, yaw) => { let m = null, ms = 1e9; for (const e of [...J.inimigos.L, J.chefe]) { if (!e.alvo) continue; const dx = e.p.x - p.x, dz = e.p.z - p.z, d = Math.hypot(dx, dz) - e.r; if (d > r || Math.abs(e.p.y - p.y) > 3.2) continue; let g = Math.abs(((Math.atan2(dx, dz) - yaw + 9.4248) % 6.2832) - 3.1416); const s = d + g * 1.1; if (s < ms) { ms = s; m = e; } } return m; };
+J.acertar = (p, yaw, g, dano) => { let n = 0; for (const e of [...J.inimigos.L, J.chefe]) { if (!e.alvo || g.feitos.has(e)) continue; const dx = e.p.x - p.x, dz = e.p.z - p.z, d = Math.hypot(dx, dz) - e.r; if (d > g.alc || e.p.y - p.y > (g.alto || 2.6) || p.y - e.p.y > 2.4) continue; const q = Math.abs(((Math.atan2(dx, dz) - yaw + 9.4248) % 6.2832) - 3.1416); if (q > g.ang && d > .3) continue; g.feitos.add(e); const t = g.dano + dano - 1; if (e.chefe ? e.ferir(t, p) : J.inimigos.ferir(e, t, p, g.empurra)) { n++; J.pausaGolpe(g.i === 2 ? .085 : .05); J.tremer(g.i === 2 ? .25 : .12); navigator.vibrate?.(14); } } return n; };
+J.renascer = () => { const h = J.heroi, H = J.H; H.quedas++; $('#cortina').classList.add('v'); J.estado = 'espera'; J.depois(.48, () => { if (J.chefe.ativo) h.ir(0, -104, Math.PI); else h.ir(h.seguro.x, h.seguro.z, J.cam.yaw, h.seguro.y + .1); h.inv = 1.4; J.estado = 'jogo'; $('#cortina').classList.remove('v'); }); };
+J.aoMorrer = () => { trilha(null); J.lento(.35, .8); J.H.quedas++; J.depois(1.7, () => { J.estado = 'pausa'; J.hud.tela('#morte'); }); };
+J.tentarDeNovo = () => { const h = J.heroi; h.morta = false; h.vida = h.max; J.brisa.camada = null; J.hud.vida(); J.hud.tela(null); J.estado = 'jogo'; J.C.zera(); if (J.chefe.ativo) { J.chefe.parar(); J.H.recomecarLuta(); return; } const [x, z, y] = J.H.etapa < 4 ? [0, 30, 0] : h.p.x > 26 ? [32, -3, -2] : h.p.x < -70 ? [-58, 34, 1.5] : h.p.x < -22 ? [-26, 3, 2.5] : h.p.z < -30 ? [2, -42, 0] : [0, 26, 0]; h.ir(x, z, y || Math.PI); if (J.H.etapa === 2) J.H.praca(); else { if (J.H.bosque === 1) { J.H.bosque = 0; J.inimigos.limpar(e => e.grupo === 'bosque'); } trilha('vila'); } };
+J.salvar = fim => guarda.por('fiapo2-save', J.H.guardar()); J.recarregar = zera => { if (zera) guarda.tirar('fiapo2-save'); location.reload(); }; J.trocarGrafico = n => { J.nomeNivel = n; J.pref(); if (J.estado !== 'menu') J.salvar(); guarda.por('fiapo2-volta', J.estado !== 'menu'); location.reload(); };
+J.passear = () => { const H = J.H; H.etapa = 8; H.nuvem.visible = false; J.heroi.montada = null; H.pouso = H.voo = undefined; J.hud.tela(null); J.estado = 'jogo'; J.heroi.ir(0, 28, Math.PI); J.hud.objetivo('Passeie pela vila e ache os segredos'); H.povoar(); trilha('vila'); };
+// --- câmera e cenas ---
+let fala = null, cine = null; J.camFala = n => fala = n; J.camLivre = () => { fala = null; };
+J.cena = (planos, depois) => { J.estado = 'cena'; J.C.zera(); cine = { planos, i: -1, t: 0, depois }; document.body.classList.add('cena', 'filme'); prox(); };
+function prox() { const c = cine; c.i++; c.t = 0; const p = c.planos[c.i]; if (!p) { cine = null; document.body.classList.remove('cena', 'filme'); J.hud.legenda(''); J.estado = 'jogo'; J.cam.pos0 = true; c.depois?.(); return; } c.de = c.i ? { p: J.cam.p.clone(), o: J.cam.o.clone() } : { p: p.p.clone().add(V(0, .6, 0)), o: p.o.clone() }; p.ini?.(); J.hud.legenda(p.txt); }
+J.pularCena = () => { if (!cine) return; const c = cine; while (cine === c) { c.i < c.planos.length && prox(); } };
+const T1 = V(), T2 = V(), T3 = V();
+function camera(dt) {
+  const c = J.cam, h = J.heroi, k = J.S.cam;
+  if (J.estado === 'menu') { const t = J.tempo * .05; c.p.set(Math.sin(t) * 5 + 4.4, altura(1.5, 64) + 1.75, 68.4); c.o.set(-.4, altura(1.5, 64) + 2.1, 58); }
+  else if (cine) { const q = cine, p = q.planos[q.i]; q.t += dt; let s = Math.min(1, q.t / p.t); s = s * s * (3 - 2 * s); c.p.lerpVectors(q.de.p, p.p, q.i ? s : 1); if (!q.i) c.p.lerpVectors(T1.copy(p.p).add(T2.copy(p.p).sub(p.o).multiplyScalar(.12)), p.p, s); c.o.lerpVectors(q.de.o, p.o, s); if (q.t > p.t + .35) prox(); }
+  else if (fala) { const n = fala.g.position, dx = n.x - h.p.x, dz = n.z - h.p.z, d = Math.hypot(dx, dz) || 1; T1.set((h.p.x + n.x) / 2, 0, (h.p.z + n.z) / 2); const L = Math.max(2.7, d * 1.05), y = Math.max(h.p.y, n.y); T2.set(T1.x - dz / d * L * .85 - dx / d * L * .55, y + 1.75, T1.z + dx / d * L * .85 - dz / d * L * .55); T1.y = y + .86; T1.lerp(T3.set(n.x, y + .86, n.z), .25); const vi = visao(T1, T2); T2.sub(T1).multiplyScalar(vi).add(T1); const s = 1 - Math.exp(-5 * dt); c.p.lerp(T2, s); c.o.lerp(T1, s); if (h.noChao) { h.alvoYaw = Math.atan2(dx, dz); h.yaw = giraPara(h.yaw, h.alvoYaw, Math.min(1, 8 * dt)); } c.yaw = giraPara(c.yaw, Math.atan2(dx, dz), .04); }
+  else {
+    const E = J.C, [mx, my] = E.camera, sens = .0052; if (mx || my) c.livre = 1.3; c.livre = Math.max(0, c.livre - dt); c.yaw -= mx * sens; c.pitch = cl(c.pitch + my * sens * .8, -.25, 1.15); const s = Math.hypot(h.v.x, h.v.z);
+    const luta = J.chefe.ativo; if (luta && c.livre <= 0) { const q = J.chefe.p, a = Math.atan2(q.x - h.p.x, q.z - h.p.z) - .3, alto = q.y > 8 ? .12 : .44; c.yaw = giraPara(c.yaw, a, 1 - Math.exp(-2.6 * dt)); c.pitch += (alto - c.pitch) * Math.min(1, 2 * dt); }
+    else if (c.livre <= 0 && s > 1.5) { const a = Math.atan2(h.v.x, h.v.z); let d = (a - c.yaw) % 6.2832; if (d > 3.1416) d -= 6.2832; if (d < -3.1416) d += 6.2832; c.yaw += Math.sin(d) * (h.linha || h.planando ? 2.2 : 1.35) * dt * Math.min(1, s / 6); c.pitch += ((h.linha ? .12 : h.planando ? .42 : .3) - c.pitch) * Math.min(1, 1.2 * dt); }
+    const alvo = luta ? 8.8 : h.linha ? 8.4 : h.planando ? 7.6 : J.emLuta ? 7 : 6; c.dist += (alvo - c.dist) * Math.min(1, 2.5 * dt); const ret = innerWidth < innerHeight ? 1.3 : 1;
+    c.y = c.pos0 ? h.p.y : (c.y ?? h.p.y) + (h.p.y - (c.y ?? h.p.y)) * (1 - Math.exp(-(h.noChao || Math.abs(h.p.y - (c.y ?? 0)) > 2.2 ? 9 : 3.2) * dt)); T1.set(h.p.x, c.y + 1.35, h.p.z); if (luta) T1.lerp(T3.set(J.chefe.p.x, Math.max(c.y + 1.2, J.chefe.p.y + 1.5), J.chefe.p.z), J.chefe.p.y > 8 ? .2 : .3); const cp = Math.cos(c.pitch), D = c.dist * ret; T2.set(T1.x - Math.sin(c.yaw) * cp * D, T1.y + Math.sin(c.pitch) * D, T1.z - Math.cos(c.yaw) * cp * D); const v = visao(T1, T2); c.k = v < c.k ? v : c.k + (v - c.k) * Math.min(1, 3 * dt); T2.sub(T1).multiplyScalar(c.k).add(T1); T2.y = Math.max(T2.y, altura(T2.x, T2.z) + .35, .4);
+    const q = c.pos0 ? 1 : 1 - Math.exp(-16 * dt); c.p.lerp(T2, q); c.o.lerp(T1, c.pos0 ? 1 : 1 - Math.exp(-20 * dt)); c.pos0 = false;
+  }
+  k.position.copy(c.p); if (trem > .01) { trem *= Math.exp(-6 * dt); const t = J.tempo * 55; k.position.x += Math.sin(t) * trem * .28; k.position.y += Math.cos(t * 1.3) * trem * .28; } k.lookAt(c.o);
+}
+const pv = V(); const proj = p => { pv.set(p.x, p.y, p.z).project(J.S.cam); const tras = pv.z > 1; return { x: (tras ? -pv.x : pv.x) * innerWidth / 2 + innerWidth / 2, y: -pv.y * innerHeight / 2 + innerHeight / 2, tras }; };
+// --- laço ---
+let ult = 0, somaT = 0, nq = 0, lentos = 0; J.passo = (dt, desenha = true) => {
+  J.tempo += dt; let d = dt; if (pausaG > 0) { pausaG -= dt; d = dt * .04; } if (lentoT > 0) { lentoT -= dt; d *= lentoK; } const h = J.heroi, E = J.C, t = J.tempo; U.tempo.value = t; E.ler(dt); U.tinta.value += ((U.alvoTinta || 0) * .85 - U.tinta.value) * Math.min(1, dt * 1.2); J.S.sol.color.set('#ffe6bd').lerp(T.set('#ffc3a0'), U.tinta.value); J.S.cena.fog.color.set('#bfe6f4').lerp(T.set('#f0a9a4'), U.tinta.value); J.S.hemi.intensity = 1.65 - U.tinta.value * .35;
+  if (J.estado !== 'pausa') for (let i = fila.length - 1; i >= 0; i--) if ((fila[i].t -= dt) <= 0) fila.splice(i, 1)[0].f();
+  const joga = J.estado === 'jogo';
+  if (J.estado !== 'pausa') { J.H.plataformas(d, t); if (joga && E.fala && J.pertoDe) J.H.falar(J.pertoDe); const e = joga ? E : { x: 0, z: 0 }; if (J.estado !== 'espera' && J.estado !== 'menu' && !h.montada) h.passo(d, e); if (J.estado === 'menu') { h.v.set(0, 0, 0); h.yaw = h.alvoYaw = .15; } if (h.montada) { h.p.copy(h.montada.position); h.p.y += .62; h.v.set(0, 0, 0); h.noChao = true; h.yaw = h.alvoYaw = h.montada.rotation.y; h.linha = null; } h.pose(d, t); if (joga || J.estado === 'fala' || J.estado === 'espera') J.inimigos.passo(d, t); J.chefe.passo(d, t); J.H.passo(d, t); for (const f of J.M.animar) f(t); J.E.animar(d); if (joga && !E.vazio) J.hud.vida0 !== h.vida && (J.hud.vida0 = h.vida, J.hud.vida()); }
+  camera(dt); J.S.cam.updateMatrixWorld(); J.hud.quadro(dt, proj); E.limpa(); J.dano = Math.max(0, J.dano - dt * 2.4); J.S.fim.uniforms.uDano.value = J.dano * .6; U.heroi.value.copy(J.estado === 'menu' || cine ? T3.copy(J.S.cam.position).lerp(J.cam.o, .25) : h.p); if (cine || J.estado === 'menu') U.heroi.value.y = h.p.y; J.E.m.uniforms.uH.value = J.S.R.domElement.height; if (desenha) J.S.desenhar(cine ? T3.copy(J.cam.o) : h.p);
+}; const T = new THREE.Color();
+function quadro(ms) { requestAnimationFrame(quadro); const dt = Math.min(.05, (ms - ult) / 1000 || .016); const real = ms - ult; ult = ms; if (J.manual || document.hidden) return; J.passo(dt);
+  // resolução automática: baixa se o aparelho não acompanha, sobe de volta se sobra folga
+  if (real < 250 && J.estado === 'jogo') { somaT += real; if (++nq >= 75) { const m = somaT / nq, S = J.S; somaT = nq = 0; if (m > 24) { if (S.escala > .56) S.escalar(Math.max(.55, S.escala * .85)); else if (++lentos > 2) { J.M.grama.geometry.instanceCount = Math.max(1200, J.M.grama.geometry.instanceCount * .6 | 0); lentos = 0; } } else if (m < 17.4 && S.escala < .99 && (J.folga = (J.folga || 0) + 1) > 5) { J.folga = 0; S.escalar(Math.min(1, S.escala * 1.1)); } } } }
+document.addEventListener('visibilitychange', () => { pausarSom(document.hidden); if (document.hidden && J.estado === 'jogo') J.hud.pausa(); });
+function comecar(s) { iniciarSom(); som('botao'); J.C.zera(); J.hud.tela(null); document.body.classList.add('jogando'); trilha('vila'); const h = J.heroi; if (s) { J.H.carregar(s); J.brisa.vestir(s.roupa); if (s.etapa >= 8) J.H.etapa = 8; h.ir(...(s.etapa === 7 ? [2, -46, Math.PI] : [s.p[0], s.p[2], Math.PI])); if (s.etapa === 7) J.H.etapa = 6; } else guarda.tirar('fiapo2-save'); const pos = () => { J.hud.vida(); J.hud.fuxicos(J.H.fuxicos); J.hud.poderes(); J.hud.objetivo(J.H.etapa === 8 ? 'Passeie pela vila e ache os segredos' : J.H.objetivo()[0], true); }; if (s) { J.estado = 'jogo'; J.cam.pos0 = true; pos(); return; }
+  h.ir(1.5, 64, Math.PI); J.cena([{ p: V(-90, 60, 110), o: V(0, 6, -10), t: 5, txt: 'Aurélia costurou as ilhas ao céu com o Fio do Mundo.' }, { p: V(-34, 30, -4), o: V(8, 40, -96), t: 4.6, txt: 'Até que uma tesoura vermelha cortou o primeiro fio.' }, { p: V(5, 3.8, 59.5), o: V(1.3, 2.6, 64), t: 3.6, txt: 'Na praia, uma boneca de pano abriu os olhos.' }], () => { pos(); J.hud.dica(matchMedia('(pointer:coarse)').matches ? 'Arraste na esquerda para andar e na direita para olhar em volta.' : 'WASD anda, Espaço pula, clique ataca, Shift esquiva, Q lança a linha, E fala.'); }); J.H.povoar(); }
+$('#novo').onclick = () => { comecar(null); telaCheia(); }; $('#continuar').onclick = () => { comecar(guarda.ler('fiapo2-save')); telaCheia(); };
+function telaCheia() { if (!matchMedia('(pointer:coarse)').matches || /; wv\)/.test(navigator.userAgent)) return; try { document.documentElement.requestFullscreen?.().then(() => screen.orientation?.lock?.('landscape').catch(() => { })).catch(() => { }); } catch { } }
+J.comecar = comecar; addEventListener('contextmenu', e => e.preventDefault());
+carregar().then(() => { if (guarda.ler('fiapo2-volta')) { guarda.tirar('fiapo2-volta'); const s = guarda.ler('fiapo2-save'); if (s && s.etapa >= 1) comecar(s); } }).catch(e => { console.error(e); $('#carrega').textContent = 'Não consegui abrir o jogo: ' + e.message; });
