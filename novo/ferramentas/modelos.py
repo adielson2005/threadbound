@@ -55,67 +55,6 @@ def traca():
     return r
 
 # ---------- moradores ----------
-def rosto(c, y, z, pele, r=.05, dx=.13, boc=True, bochecha='#e8785e'):
-    for l in (-1, 1):
-        c.mais(elip((l * dx, y, z), (r, r * 1.25, r * .5)), '#241318', .006).tinta(elip((l * dx + .015, y + r * .5, z + r * .45), r * .34), '#ffffff').tinta(elip((l * (dx + .1), y - .1, z - .03), (.06, .045, .1)), bochecha, borda=.02)
-    if boc: c.menos(toro((0, y - .06, z + .02), .075, .011, (90, 0, 0)), .008, '#7a2b33') if False else c.tinta(caps((-.05, y - .135, z), (.05, y - .135, z), .014), '#7a2b33')
-
-@modelo
-def celeste():
-    c = P('corpo', 3600)
-    c.mais(cone((0, .42, 0), .4, .56, .3, .1), '#d6325a', .05, CHITA, 1.1).mais(elip((0, .86, 0), (.33, .3, .27)), '#d6325a', .1, CHITA, 1.1)
-    c.mais(toro((0, .07, 0), .52, .055), CREME, .03, RENDA, 2)
-    c.mais(caixa((0, .5, .43), (.24, .3, .05), .05, (-14, 0, 0)), CREME, .04, XADREZ, 2).mais(caixa((0, .42, .5), (.13, .09, .04), .03, (-14, 0, 0)), '#3b8fc4', .02, BOLINHA, 3)
-    c.mais(toro((0, 1.03, .0), .24, .1, (6, 0, 0), .7), '#f3b13c', .04, TRICO, 3).mais(caps((.05, 1.0, .24), (.12, .74, .33), .07, .04), '#f3b13c', .04, TRICO, 3)
-    for l in (-1, 1): c.mais(elip((l * .17, .04, .14), (.1, .07, .16)), '#7a3b22', .02)
-    h = P('cabeca', 3400, (0, 1.12, 0))
-    h.mais(elip((0, 1.36, .02), (.3, .28, .27)), PELE2, .02).mais(elip((0, 1.45, -.07), (.32, .27, .29)), '#ece6ee', .02, TRICO, 3)
-    h.mais(elip((0, 1.76, -.1), (.17, .15, .17)), '#ece6ee', .03, TRICO, 3).mais(caps((-.2, 1.84, -.02), (.2, 1.69, .02), .02), OURO, .01).mais(elip((-.22, 1.85, -.02), .045), '#d6325a', .01)
-    for i in range(5): h.mais(elip((-.2 + i * .1, 1.55 + .03 * (2 - abs(i - 2)), .19), .075), '#ece6ee', .04, TRICO, 3)
-    h.mais(elip((0, 1.32, .29), (.05, .045, .045)), PELE2, .03)
-    rosto(h, 1.37, .27, PELE2, .034)
-    for l in (-1, 1): h.mais(toro((l * .125, 1.365, .305), .082, .013, (84, 0, 0)), OURO, .003); h.mais(elip((l * .3, 1.33, .02), .055), PELE2, .02).mais(elip((l * .32, 1.25, .03), .03), OURO, .005)
-    h.mais(caps((-.045, 1.375, .315), (.045, 1.375, .315), .011), OURO, .004)
-    r = [c, h]
-    for l, n in ((-1, 'bracoE'), (1, 'bracoD')):
-        b = P(n, 800, (l * .3, .95, 0)); b.mais(elip((l * .34, .93, 0), .13), '#d6325a', .05, CHITA, 1.1).mais(caps((l * .36, .9, 0), (l * .46, .62, .12), .075, .06), PELE2, .03).mais(elip((l * .47, .57, .14), .08), PELE2, .03); r.append(b)
-    return r
-
-@modelo
-def tome():
-    c = P('corpo', 3400)
-    am = '#f4b81c'
-    c.mais(cone((0, .55, 0), .46, .46, .27, .08), am, .05).mais(elip((0, 1.02, 0), (.32, .22, .26)), am, .1)
-    c.tinta(caixa((0, .5, .5), (.014, .6, .3), .01), '#b27a08'); c.tinta(toro((0, .16, 0), .45, .035), '#fff3b0')
-    for y in (.4, .62, .84): botao(c, (.075, y, .47 - (y - .1) * .2), .045, '#2f6f9e', (78, 0, 0))
-    for l in (-1, 1): c.mais(caixa((l * .22, .42, .37), (.1, .09, .05), .03, (-10, l * 28, 0)), am, .02).mais(caps((l * .17, .16, 0), (l * .17, .06, .02), .11), '#2c4a5e', .02).mais(elip((l * .17, .06, .1), (.12, .08, .19)), '#2c4a5e', .03)
-    h = P('cabeca', 3400, (0, 1.15, 0))
-    h.mais(elip((0, 1.4, .02), (.27, .27, .25)), PELE, .02).mais(elip((0, 1.24, .13), (.25, .2, .17)), '#f3efe6', .03, TRICO, 3).mais(caps((0, 1.2, .2), (0, 1.0, .27), .13, .05), '#f3efe6', .06, TRICO, 3)
-    for l in (-1, 1): h.mais(caps((l * .02, 1.35, .29), (l * .16, 1.32, .25), .045, .02), '#f3efe6', .02, TRICO, 3).mais(caps((l * .07, 1.53, .24), (l * .17, 1.52, .21), .026, .018), '#f3efe6', .01)
-    h.mais(elip((0, 1.41, .29), (.055, .05, .055)), '#d97b5c', .02); rosto(h, 1.45, .245, PELE, .032, .1, False)
-    h.mais(elip((0, 1.6, -.01), (.29, .2, .28)), am, .02).mais(cone((0, 1.56, -.05), .025, .46, .4, .02, (-10, 0, 0)), am, .03).tinta(toro((0, 1.6, -.02), .28, .035), '#2f6f9e')
-    r = [c, h]
-    for l, n in ((-1, 'bracoE'), (1, 'bracoD')):
-        b = P(n, 1000, (l * .28, 1.05, 0)); b.mais(caps((l * .3, 1.03, 0), (l * .44, .68, .12), .115, .1), am, .04).mais(elip((l * .455, .62, .14), .085), PELE, .03)
-        if l > 0:  # lampião
-            b.mais(cone((.46, .36, .17), .12, .085, .085, .02), '#ffe08a', .005).mais(cone((.46, .5, .17), .035, .11, .05, .015), '#2c4a5e', .005).mais(cone((.46, .23, .17), .03, .11, .11, .012), '#2c4a5e', .005).mais(toro((.46, .56, .17), .05, .01, (90, 0, 0)), '#2c4a5e', .004)
-        r.append(b)
-    return r
-
-@modelo
-def bento():
-    c = P('corpo', 2400)
-    c.mais(elip((0, .5, 0), (.21, .24, .18)), '#fff6e0', .04, LISTRA, 5).mais(elip((0, .33, 0), (.2, .14, .17)), '#2f7fb8', .03, LISO)
-    for l in (-1, 1): c.mais(caps((l * .1, .3, 0), (l * .11, .13, 0), .075, .06), '#2f7fb8', .03).mais(caps((l * .11, .14, 0), (l * .11, .05, 0), .042), PELE2, .01).mais(elip((l * .115, .035, .05), (.06, .045, .1)), '#e0452f', .01).mais(caps((l * .1, .4, .14), (l * .09, .68, .1), .025), '#2f7fb8', .01)
-    h = P('cabeca', 2800, (0, .7, 0))
-    h.mais(elip((0, .9, 0), (.26, .25, .24)), PELE2, .02).mais(onda(elip((0, .99, -.04), (.27, .2, .25)), .012, 22), '#2a1712', .02, TRICO, 4)
-    rosto(h, .89, .225, PELE2, .036, .095); h.mais(elip((0, .845, .245), (.03, .025, .03)), PELE2, .02)
-    h.mais(elip((0, 1.05, -.02), (.25, .15, .24)), '#e0452f', .01, LISO).mais(elip((0, 1.02, .22), (.17, .025, .15), (12, 0, 0)), '#f2b433', .02)
-    for l in (-1, 1): h.mais(elip((l * .26, .87, 0), .045), PELE2, .02)
-    r = [c, h]
-    for l, n in ((-1, 'bracoE'), (1, 'bracoD')):
-        b = P(n, 600, (l * .18, .6, 0)); b.mais(caps((l * .19, .6, 0), (l * .28, .48, .02), .07, .055), '#fff6e0', .02, LISTRA, 5).mais(caps((l * .28, .48, .02), (l * .33, .36, .05), .04), PELE2, .01).mais(elip((l * .34, .33, .06), .05), PELE2, .02); r.append(b)
-    return r
 
 @modelo
 def nuvem():
@@ -156,15 +95,6 @@ def tesoura():  # meia tesoura do Ravi
     a.mais(caixa((.03, .86, 0), (.085, .66, .014), .012), '#c9d3de', .02).menos(caixa((.17, 1.2, 0), (.1, .7, .1), .01, (0, 0, 13)), .01, '#f4f8fc').mais(cone((0, .22, 0), .03, .075, .075, .012, (90, 0, 0)), OURO, .01)
     return [a]
 
-@modelo
-def mascara():  # presa à cabeça do Ravi (origem no centro da cabeça)
-    a = P('m', 6000, passo=.0055)
-    a.mais(elip((0, .02, .045), (.118, .15, .118)), '#efe3cf', .01, LISO).menos(elip((0, .0, -.06), (.2, .3, .125)), .008)
-    a.tinta(caps((-.0, .2, .15), (.02, -.13, .17), .004), '#7a2b33')
-    for i in range(6): a.tinta(caps((-.012, .12 - i * .045, .16), (.03, .112 - i * .045, .16), .0035), '#7a2b33')
-    botao(a, (-.045, .035, .152), .036, '#b3123b', (90, -14, 0)); a.tinta(elip((.05, .035, .15), (.026, .017, .04)), '#1b1020').mais(elip((.05, .033, .143), .009), '#ff5a4d', .002)
-    a.tinta(caps((-.04, -.055, .15), (.045, -.045, .15), .006), '#2a1230')
-    return [a]
 
 # ---------- cenário ----------
 def janela(c, x, y, z, corJ, g=(0, 0, 0), e=1.0):
@@ -367,13 +297,13 @@ def tenda():  # carretel quebrado: trono/pedestal do chefe
 @modelo
 def sombrinha():  # sombrinha de frevo: cabo na origem, copa em cima
     c = P('m', 2600, passo=.022, ao=.2)
-    c.mais(caps((0, -.1, 0), (0, 1.0, 0), .022), '#fff6e0', .005).mais(elip((0, -.12, 0), .05), OURO, .01).mais(elip((0, 1.24, 0), .045), OURO, .01)
     c.mais(elip((0, .82, 0), (.86, .4, .86)), '#e0452f', .01).menos(elip((0, .74, 0), (.83, .41, .83)), .01).menos(caixa((0, .3, 0), (1.2, .5, 1.2), .01), .01)
     cs = ['#e0452f', '#ffc62e', '#2f7fb8', '#4fae7a']
     for i in range(8):
         a = (i + .5) / 8 * 360; n0 = rot(0, a - 22.5, 0) @ [1, 0, 0]; n1 = rot(0, a + 22.5, 0) @ [-1, 0, 0]
         f = lambda p, n0=n0, n1=n1: np.maximum(np.maximum(-(p @ n0), -(p @ n1)), .55 - p[:, 1])
         f.cx = (np.zeros(3), 1.); c.tinta(f, cs[i % 4], borda=.003)
+    c.mais(caps((0, -.1, 0), (0, 1.15, 0), .026), '#fff6e0', .005).mais(elip((0, -.12, 0), .055), OURO, .01).mais(elip((0, 1.24, 0), .045), OURO, .01)
     for i in range(16): t = i / 16 * 6.283; c.mais(elip((np.cos(t) * .8, .79, np.sin(t) * .8), .035), '#fff6e0', .015)
     c.mais(caps((0, .9, 0), (0, 1.2, 0), .02), OURO, .01); return [c]
 

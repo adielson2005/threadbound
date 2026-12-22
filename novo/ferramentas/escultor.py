@@ -9,7 +9,7 @@ import numpy as np
 from skimage.measure import marching_cubes
 import fast_simplification
 
-LISO, CHITA, XADREZ, BOLINHA, MADEIRA, PALHA, RENDA, TELHA, TRICO, PEDRA, LISTRA, GRAMA = range(12)
+LISO, CHITA, XADREZ, BOLINHA, MADEIRA, PALHA, RENDA, TELHA, TRICO, PEDRA, LISTRA, VINIL, PELE, CABELO, JEANS = range(15)
 
 
 def cor(h):

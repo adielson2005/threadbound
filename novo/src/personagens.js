@@ -1,10 +1,10 @@
-// Brisa e Ravi: esqueleto, clipes e o que é feito por código por cima (mirar ossos, roupa de chita,
-// lenço que voa, armas na mão ou nas costas).
+// Personagens: malha esculpida (dados/bonecos.bin) no esqueleto animado, clipes e o que é feito por
+// código por cima (mirar ossos, cabelo que balança, rosto, roupas, lenço que voa, coisas na mão).
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
-import { comum, estampas, GLSL_CONTRALUZ } from './materiais.js';
-import { boneco } from './modelos.js';
-const V = () => new THREE.Vector3(), a1 = V(), a2 = V(), a3 = V(), q1 = new THREE.Quaternion(), q2 = new THREE.Quaternion(), q3 = new THREE.Quaternion();
+import { comum, materialPano } from './materiais.js';
+import { Rosto } from './rosto.js';
+const EU = new THREE.Euler(), V = () => new THREE.Vector3(), a1 = V(), a2 = V(), a3 = V(), q1 = new THREE.Quaternion(), q2 = new THREE.Quaternion(), q3 = new THREE.Quaternion();
 export const ROUPAS = {
   lilas: { nome: 'Lilás de Aurélia', cor: null, sapato: null, lenco: '#ffc62e', preco: 0 },
   chita: { nome: 'Chita Vermelha', cor: '#d8203f', est: 1, esc: 2.6, sapato: '#ffc62e', lenco: '#2f9f6a', preco: 15 },
@@ -12,17 +12,12 @@ export const ROUPAS = {
   junina: { nome: 'Noite de São João', cor: '#f0842a', est: 2, esc: 4.5, sapato: '#6b4aa0', lenco: '#6b4aa0', preco: 25 },
   ouro: { nome: 'Fio de Ouro', cor: '#f2b01e', est: 7, esc: 2.4, sapato: '#b3123b', lenco: '#b3123b', preco: -1 },
 };
-function materialCorpo(map, pele) {
-  const u = { uRoupa: { value: new THREE.Color() }, uSapato: { value: new THREE.Color() }, uEst: { value: -1 }, uEscR: { value: 3 }, uSap: { value: 0 }, uDano: { value: 0 }, uContra: { value: 1.15 }, uSome: { value: 0 } };
-  const m = comum(new THREE.MeshLambertMaterial({ map, side: pele ? THREE.FrontSide : THREE.DoubleSide }), s => { const e = estampas(); Object.assign(s.uniforms, u, { tCor: { value: e.cor }, tRel: { value: e.rel } });
-    s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\n varying vec3 vObj,vNb;').replace('#include <begin_vertex>', '#include <begin_vertex>\n vObj=position*.01; vNb=normal;');
-    s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\n precision highp sampler2DArray; uniform sampler2DArray tCor,tRel; uniform vec3 uRoupa,uSapato; uniform float uEst,uEscR,uSap,uDano,uContra,uSome; varying vec3 vObj,vNb;')
-      .replace('#include <color_fragment>', `{ vec3 c=diffuseColor.rgb, s=sqrt(max(c,0.)); float lu=dot(s,vec3(.33));
-        if(uEst>-.5){ float roupa=smoothstep(.015,.055,s.b-s.g)*smoothstep(-.03,.02,s.b-s.r)*smoothstep(.45,.62,lu); vec3 n=pow(abs(normalize(vNb)),vec3(4.)); n/=n.x+n.y+n.z; vec3 p=vObj*uEscR; vec4 e=texture(tCor,vec3(p.zy,uEst))*n.x+texture(tCor,vec3(p.xz,uEst))*n.y+texture(tCor,vec3(p.xy,uEst))*n.z; vec3 b=mix(sqrt(uRoupa),sqrt(e.rgb/max(e.a,.01)),e.a); b*=b; c=mix(c,b*pow(lu/.86,2.4),roupa);
-          float sa=uSap*smoothstep(.10,.2,s.r-s.g)*smoothstep(.02,.08,s.b-s.g)*smoothstep(.4,.55,lu)*(1.-roupa); c=mix(c,uSapato*pow(lu/.7,2.),sa); }
-        diffuseColor.rgb=c*1.06; }`)
-      .replace('#include <opaque_fragment>', GLSL_CONTRALUZ + 'outgoingLight=mix(outgoingLight,vec3(1.3,1.1,.95),uDano);\n#include <opaque_fragment>'); }, 'corpo');
-  m.userData = u; return m;
+let indice, buf; // malhas esculpidas
+function malhaDe(id, esqueleto) {
+  const p = indice[id], g = new THREE.BufferGeometry(), i16 = new Int16Array(buf, p.o, p.v * 14), i8 = new Int8Array(buf, p.o, p.v * 28), u8 = new Uint8Array(buf, p.o, p.v * 28), pos = new Float32Array(p.v * 3), os = new Uint8Array(p.v * 4), pe = new Uint8Array(p.v * 4), mapa = p.ossos.map(n => esqueleto.bones.findIndex(b => b.name.replace('mixamorig', '') === n));
+  for (let i = 0; i < p.v; i++) { for (let j = 0; j < 3; j++) pos[i * 3 + j] = i16[i * 14 + j] / 32767 * p.e * 100; for (let j = 0; j < 4; j++) { os[i * 4 + j] = mapa[u8[i * 28 + 20 + j]]; pe[i * 4 + j] = u8[i * 28 + 24 + j]; } }
+  g.setAttribute('position', new THREE.BufferAttribute(pos, 3)); g.setAttribute('normal', new THREE.InterleavedBufferAttribute(new THREE.InterleavedBuffer(i8, 28), 3, 8, true)); const ib = new THREE.InterleavedBuffer(u8, 28); g.setAttribute('aCor', new THREE.InterleavedBufferAttribute(ib, 4, 12, true)); g.setAttribute('aTec', new THREE.InterleavedBufferAttribute(ib, 4, 16, true));
+  g.setAttribute('skinIndex', new THREE.BufferAttribute(os, 4)); g.setAttribute('skinWeight', new THREE.BufferAttribute(pe, 4, true)); g.setIndex(new THREE.BufferAttribute(new Uint16Array(buf, p.i, p.f), 1)); return g;
 }
 // vira o osso para que a ponta dele (filho) aponte para a direção (mundo), com peso p
 export function mirar(osso, filho, dir, p = 1) {
@@ -30,26 +25,30 @@ export function mirar(osso, filho, dir, p = 1) {
   q1.multiply(q2); q3.invert().multiply(q1); osso.quaternion.slerp(q3, p); osso.updateWorldMatrix(false, true);
 }
 export class Personagem {
-  constructor(gltf, tex, heroina) {
+  constructor(gltf, id) {
     this.raiz = new THREE.Group(); this.corpo = gltf.scene; this.raiz.add(this.corpo); this.raiz.rotation.order = 'YXZ'; this.ossos = {}; this.trans = 0;
-    tex.colorSpace = THREE.SRGBColorSpace; tex.flipY = true; tex.anisotropy = 4;
     this.corpo.traverse(o => { if (o.isBone) this.ossos[o.name.replace('mixamorig', '')] = o; if (o.isSkinnedMesh) this.malha = o; });
-    this.material = materialCorpo(tex, heroina); this.malha.material = this.material; this.malha.frustumCulled = false; this.malha.castShadow = this.malha.receiveShadow = true;
+    this.id = id; const esq = this.malha.skeleton; this.repouso = {}; esq.bones.forEach((b, i) => { const e = esq.boneInverses[i].clone().invert().elements; this.repouso[b.name.replace('mixamorig', '')] = { x: e[12] / 100, y: e[13] / 100, z: e[14] / 100 }; }); this.malha.geometry = malhaDe(id, esq); this.material = materialPano({ corpo: true }); this.malha.material = this.material; this.malha.boundingSphere = new THREE.Sphere(new THREE.Vector3(0, 90, 0), 135); this.malha.frustumCulled = true; this.malha.castShadow = this.malha.receiveShadow = true;
     this.mixer = new THREE.AnimationMixer(this.corpo); this.acoes = {}; for (const c of gltf.animations) { const a = this.acoes[c.name] = this.mixer.clipAction(c); a.play(); a.weight = 0; a.enabled = true; }
     this.pesos = {}; this.atual = null; this.camada = null;
-    this.raiz.updateMatrixWorld(true); const cx = new THREE.Box3().setFromObject(this.malha); this.altura = heroina ? 1.7 : 1.85;
+    this.mexidos = new Map(); this.raiz.updateMatrixWorld(true); this.rosto = new Rosto(this, id, this.malha.geometry); this.mola = [V(), V(), V()]; this.cabecaAnt = null;
   }
-  vestir(id) { const r = ROUPAS[id], u = this.material.userData; u.uEst.value = r.cor ? r.est : -1; if (r.cor) { u.uRoupa.value.set(r.cor); u.uSapato.value.set(r.sapato); u.uSap.value = 1; u.uEscR.value = r.esc; } else u.uSap.value = 0; this.lenco?.material.color.set(r.lenco); }
+  vestir(id) { const r = ROUPAS[id], u = this.material.userData; u.uEst.value = r.cor ? r.est : -1; if (r.cor) { u.uRoupa.value.set(r.cor); u.uSapato.value.set(r.sapato); u.uEscR.value = r.esc; } this.lenco?.material.color.set(r.lenco); }
   // clipe que toca uma vez por cima da locomoção: de t0 a t1 (s), na velocidade v
+  // soma um giro por cima do clipe (desfeito no quadro seguinte, para não acumular)
+  somar(osso, x, y = 0, z = 0) { const o = this.ossos[osso]; if (!o) return; if (!this.mexidos.has(o)) this.mexidos.set(o, o.quaternion.clone()); o.quaternion.multiply(q1.setFromEuler(EU.set(x, y, z))); }
+  // cabelo: mola que fica para trás do movimento da cabeça
+  cabelo(dt, t) { if (!this.ossos.CabeloC1) return; const o = this.ossos.Head; o.getWorldPosition(a1); if (!this.cabecaAnt || this.cabecaAnt.distanceToSquared(a1) > 4) this.cabecaAnt = a1.clone(); a2.copy(a1).sub(this.cabecaAnt).divideScalar(Math.max(dt, .004)); this.cabecaAnt.copy(a1); this.raiz.getWorldQuaternion(q2).invert(); a2.applyQuaternion(q2).clampLength(0, 16); a2.x += Math.sin(t * 1.3) * .5; a2.z += Math.sin(t * 1.7 + 1) * .4;
+    const [p, v] = this.mola; for (const e of ['x', 'y', 'z']) { v[e] += ((a2[e] - p[e]) * 120 - v[e] * 9) * Math.min(dt, .033); p[e] += v[e] * Math.min(dt, .033); } const fx = Math.max(-.12, Math.min(.42, p.z * .036 - p.y * .03)), fz = Math.max(-.3, Math.min(.3, -p.x * .04)); for (const l of ['C', 'L', 'R']) for (let i = 1; i <= 3; i++) this.somar('Cabelo' + l + i, fx * (.5 + i * .3), 0, fz * (.5 + i * .3) + (l === 'L' ? 1 : l === 'R' ? -1 : 0) * Math.max(0, -p.y) * .02); }
   tocar(nome, { t0 = 0, t1 = null, v = 1, entra = .07, sai = .16, segura = false } = {}) { const a = this.acoes[nome]; if (!a) return; this.camada = { a, nome, t: t0, t0, t1: t1 ?? a.getClip().duration, v, entra, sai, p: this.camada?.nome === nome ? .5 : 0, segura, d: 0 }; }
   parar() { if (this.camada) { this.camada.fim = true; } }
   // alvo: {nome: peso} da locomoção
   animar(dt, alvo, ritmo = 1, lerp = 12) {
-    const k = 1 - Math.exp(-lerp * dt); let soma = 0;
+    for (const [o, q] of this.mexidos) o.quaternion.copy(q); this.mexidos.clear(); const k = 1 - Math.exp(-lerp * dt); let soma = 0;
     for (const n in this.acoes) { const p = this.pesos[n] = (this.pesos[n] || 0) + ((alvo[n] || 0) - (this.pesos[n] || 0)) * k; soma += p; }
     const c = this.camada; let pc = 0; if (c) { c.t += dt * c.v; const fim = c.fim || (c.t >= c.t1 && !c.segura); c.t = Math.min(c.t, c.t1); c.p += ((fim ? 0 : 1) - c.p) * (1 - Math.exp(-dt / (fim ? c.sai : c.entra) * 3)); pc = c.p; if (fim && c.p < .02) this.camada = null; }
     for (const n in this.acoes) { const a = this.acoes[n]; let w = soma > .001 ? this.pesos[n] / soma * (1 - pc) : 0; a.timeScale = n === 'andar' || n === 'correr' ? ritmo : 1; if (c && this.camada && a === c.a) { a.timeScale = 0; a.time = Math.min(c.t, a.getClip().duration - .001); w = pc; } a.weight = w; a.enabled = w > .002; }
-    this.mixer.update(dt); this.raiz.updateMatrixWorld(true);
+    this.mixer.update(dt); this.aposClipe?.(dt); this.raiz.updateMatrixWorld(true); this.cabelo(dt, (this.tempo = (this.tempo || 0) + dt)); this.raiz.updateMatrixWorld(true);
   }
   prender(obj, osso, pos, rot, e = 1) { const o = this.ossos[osso]; this.raiz.updateMatrixWorld(true); const s = o.getWorldScale(V()).x; const g = new THREE.Group(); g.scale.setScalar(e / s); g.position.set(...pos).divideScalar(s); g.rotation.set(...rot); g.add(obj); o.add(g); return g; }
 }
@@ -58,7 +57,7 @@ export class Lenco {
   constructor(cena, dono, cor = '#ffc62e', n = 8, comp = .13, larg = .13, lados = 2) {
     this.dono = dono; this.fitas = []; this.comp = comp; this.n = n; const mt = comum(new THREE.MeshLambertMaterial({ color: cor, side: THREE.DoubleSide }), null, 'lenco'); this.material = mt; dono.lenco = this;
     for (let l = 0; l < lados; l++) { const g = new THREE.BufferGeometry(), P = new Float32Array((n + 1) * 6), I = []; for (let i = 0; i < n; i++) { const o = i * 2; I.push(o, o + 1, o + 2, o + 2, o + 1, o + 3); } g.setAttribute('position', new THREE.BufferAttribute(P, 3)); g.setAttribute('normal', new THREE.BufferAttribute(new Float32Array((n + 1) * 6).fill(.57), 3)); g.setIndex(I); const m = new THREE.Mesh(g, mt); m.frustumCulled = false; m.castShadow = true; cena.add(m); this.fitas.push({ m, larg, lado: l ? 1 : -1, p: Array.from({ length: n + 1 }, V), v: Array.from({ length: n + 1 }, V), n: n - l * 2 }); }
-    this.gola = new THREE.Mesh(new THREE.TorusGeometry(.082, .032, 8, 18), mt); this.gola.castShadow = true; dono.prender(this.gola, 'Neck', [0, .015, .012], [1.45, 0, 0]);
+    this.gola = new THREE.Mesh(new THREE.TorusGeometry(.078, .03, 10, 22), mt); this.gola.castShadow = true; dono.prender(this.gola, 'Neck', [0, .015, .012], [1.45, 0, 0]);
   }
   animar(dt, t) {
     const o = this.dono.ossos.Neck; o.getWorldPosition(a1); this.dono.raiz.getWorldQuaternion(q1);
@@ -68,7 +67,7 @@ export class Lenco {
       const P = f.m.geometry.attributes.position.array, N = f.m.geometry.attributes.normal.array; a2.set(1, 0, .15 * f.lado).applyQuaternion(q1); for (let i = 0; i <= this.n; i++) { const p = f.p[Math.min(i, f.n)], w = f.larg * (.38 + .62 * Math.min(1, i / f.n)) * .5; P[i * 6] = p.x - a2.x * w; P[i * 6 + 1] = p.y - a2.y * w; P[i * 6 + 2] = p.z - a2.z * w; P[i * 6 + 3] = p.x + a2.x * w; P[i * 6 + 4] = p.y + a2.y * w; P[i * 6 + 5] = p.z + a2.z * w; const o = f.p[Math.max(0, Math.min(i, f.n) - 1)], n = f.p[Math.min(i + 1, f.n)]; a3.copy(n).sub(o).cross(a2).normalize(); for (const k of [0, 3]) { N[i * 6 + k] = a3.x; N[i * 6 + k + 1] = a3.y; N[i * 6 + k + 2] = a3.z; } } f.m.geometry.attributes.position.needsUpdate = f.m.geometry.attributes.normal.needsUpdate = true; }
   }
 }
-export async function carregarPersonagens(ler, imagem) {
-  const L = new GLTFLoader(), g = async (n, h) => { const [b, t] = await Promise.all([ler(n + '.glb', 'bin'), imagem(n + '_cor.jpg')]); return new Personagem(await L.parseAsync(b, ''), t, h); };
-  return Promise.all([g('brisa', true), g('ravi', false)]);
+export async function carregarPersonagens(ler) {
+  const [ix, b, eB, eR] = await Promise.all([ler('bonecos.json', 'json'), ler('bonecos.bin', 'bin'), ler('brisa.glb', 'bin'), ler('ravi.glb', 'bin')]); indice = ix; buf = b; const L = new GLTFLoader(), g = async (id, e) => new Personagem(await L.parseAsync(e.slice(0), ''), id), r = {};
+  for (const id of ['brisa', 'bento', 'celeste', 'tome']) r[id] = await g(id, eB); r.ravi = await g('ravi', eR); return r;
 }

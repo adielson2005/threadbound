@@ -2,7 +2,7 @@
 // Camada = índice da técnica em ferramentas/escultor.py. cor: rgb pintado + alfa (quanto cobre a cor
 // do modelo); rel: relevo (normal xy), claridade.
 import * as THREE from 'three';
-export const T = 256, CAMADAS = 12;
+export const T = 256, CAMADAS = 15;
 const G = (a, b = a) => { const c = document.createElement('canvas'); c.width = a; c.height = b; return c; };
 let semente = 7; const R = () => (semente = (semente * 16807) % 2147483647) / 2147483647;
 // repete o desenho nas 9 posições em volta: a estampa emenda sem costura
@@ -59,6 +59,12 @@ const desenhos = {
     x.putImageData(a, 0, 0); h.putImageData(b, 0, 0);
   },
   10(x, h) { x.fillStyle = 'rgba(255,255,255,.62)'; for (let i = 0; i < 4; i++) x.fillRect(0, i * 64, T, 32); h.fillStyle = '#5c5c5c'; for (let i = 0; i < 8; i++) h.fillRect(0, i * 32, T, 3); },
+  13(x, h) { // cabelo: fios em pé, com mechas claras e escuras
+    for (let i = 0; i < 90; i++) { const a = R() * T, w = 1 + R() * 4, k = R(), c = k > .5 ? `rgba(255,205,150,${.02 + R() * .045})` : `rgba(20,5,10,${.03 + R() * .07})`, f = 1 + (R() * 2 | 0), q = 3 + R() * 5, g = R() * 6; emenda(x, x => { h.save(); h.setTransform(x.getTransform()); for (const [z, o] of [[x, c], [h, k > .5 ? 'rgba(215,215,215,.5)' : 'rgba(40,40,40,.5)']]) { z.strokeStyle = o; z.lineWidth = w; z.beginPath(); for (let y = 0; y <= T; y += 8) z.lineTo(a + Math.sin(y / T * 6.283 * f + g) * q, y); z.stroke(); } h.restore(); }); }
+  },
+  14(x, h) { // brim: diagonal miúda e pesponto
+    for (let i = -32; i < 64; i++) for (const [z, o] of [[x, i % 2 ? 'rgba(255,255,255,.13)' : 'rgba(10,10,50,.12)'], [h, i % 2 ? '#a8a8a8' : '#585858']]) { z.strokeStyle = o; z.lineWidth = 4; z.beginPath(); z.moveTo(i * 8, 0); z.lineTo(i * 8 + T, T); z.stroke(); }
+  },
 };
 export function criarEstampas() {
   const cor = new Uint8Array(T * T * 4 * CAMADAS), rel = new Uint8Array(T * T * 4 * CAMADAS);
@@ -66,9 +72,9 @@ export function criarEstampas() {
     const x = G(T).getContext('2d', { willReadFrequently: true }), h = G(T).getContext('2d', { willReadFrequently: true }); h.fillStyle = '#808080'; h.fillRect(0, 0, T, T);
     desenhos[c]?.(x, h);
     const a = x.getImageData(0, 0, T, T).data, b = h.getImageData(0, 0, T, T).data, H = new Float32Array(T * T);
-    const forca = c === 4 || c === 9 ? .9 : c === 8 || c === 5 ? 1.5 : 1;
+    const liso = c === 4 || c === 9 || c >= 11, forca = c === 13 ? .7 : c === 14 ? .6 : c === 4 || c === 9 ? .9 : c === 8 || c === 5 ? 1.5 : 1;
     // trama do pano em cima de tudo que não é madeira nem pedra
-    for (let i = 0; i < T * T; i++) { const u = i % T, v = i / T | 0; H[i] = b[i * 4] / 255 * 3 * forca + (c === 4 || c === 9 ? 0 : .17 * (((u >> 1) + (v >> 1)) % 2 ? Math.sin((u % 4) * 1.57) : Math.sin((v % 4) * 1.57))); }
+    for (let i = 0; i < T * T; i++) { const u = i % T, v = i / T | 0; H[i] = b[i * 4] / 255 * 3 * forca + (liso ? 0 : .17 * (((u >> 1) + (v >> 1)) % 2 ? Math.sin((u % 4) * 1.57) : Math.sin((v % 4) * 1.57))); }
     const o = c * T * T * 4;
     for (let v = 0; v < T; v++) for (let u = 0; u < T; u++) {
       const i = v * T + u, dx = H[v * T + (u + 1) % T] - H[v * T + (u + T - 1) % T], dy = H[((v + 1) % T) * T + u] - H[((v + T - 1) % T) * T + u];

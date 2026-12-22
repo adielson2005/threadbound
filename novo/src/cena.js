@@ -11,7 +11,7 @@ export function criarCena(canvas, nome) {
   R.shadowMap.enabled = true; R.shadowMap.type = THREE.PCFSoftShadowMap; R.info.autoReset = false;
   const cena = new THREE.Scene(); cena.fog = new THREE.FogExp2(0xbfe3f2, U.densidade.value); U.corNevoa.value = cena.fog.color; cena.fog.color.set('#bfe6f4');
   const sol = new THREE.DirectionalLight('#ffe6bd', 3.0), hemi = new THREE.HemisphereLight('#b5dcff', '#d0a08c', 1.65); cena.add(sol, sol.target, hemi);
-  sol.castShadow = true; sol.shadow.mapSize.set(nivel.sombra, nivel.sombra); const A = 27; Object.assign(sol.shadow.camera, { left: -A, right: A, top: A, bottom: -A, near: 1, far: 130 }); sol.shadow.normalBias = .06; sol.shadow.bias = -.0004; sol.shadow.radius = 3;
+  sol.castShadow = true; sol.shadow.mapSize.set(nivel.sombra, nivel.sombra); const A = 27; Object.assign(sol.shadow.camera, { left: -A, right: A, top: A, bottom: -A, near: 1, far: 130 }); sol.shadow.normalBias = .035; sol.shadow.bias = -.0002; sol.shadow.radius = 3;
   const cam = new THREE.PerspectiveCamera(52, 1, .15, 900); let escala = 1, rt, b1, b2; const tela = new THREE.Vector2();
   const q = new THREE.Mesh(new THREE.BufferGeometry().setAttribute('position', new THREE.Float32BufferAttribute([-1, -1, 0, 3, -1, 0, -1, 3, 0], 3))), cq = new THREE.OrthographicCamera(); q.frustumCulled = false;
   const pas = (f, u) => new THREE.ShaderMaterial({ depthTest: false, depthWrite: false, toneMapped: false, uniforms: Object.fromEntries(Object.entries(u).map(([k, v]) => [k, { value: v }])), vertexShader: 'varying vec2 u; void main(){ u=position.xy*.5+.5; gl_Position=vec4(position.xy,0.,1.); }', fragmentShader: f });
@@ -32,6 +32,7 @@ export function criarCena(canvas, nome) {
       // no modo leve a sombra é refeita quadro sim, quadro não (a luz só anda junto com ela)
       const refaz = nivel.pos || (quadro = !quadro); R.shadowMap.autoUpdate = false; R.shadowMap.needsUpdate = refaz;
       const p = 2 * A / nivel.sombra * 4; if (refaz) { foco.set(Math.round(alvo.x / p) * p, Math.round(alvo.y / p) * p, Math.round(alvo.z / p) * p); sol.target.position.copy(foco); sol.position.copy(foco).addScaledVector(U.sol.value, 60); }
+      R.info.render.frame++; // sem isto o three pula a pose dos ossos nos quadros em que a sombra não é refeita
       R.info.reset(); if (!nivel.pos) { R.setRenderTarget(null); R.render(cena, cam); return; }
       R.setRenderTarget(rt); R.render(cena, cam); claro.uniforms.t.value = rt.texture; claro.uniforms.px.value.set(1.5 / tela.x, 1.5 / tela.y); passo(claro, b1);
       for (let i = 0; i < 2; i++) { const e = 1 + i * 1.6; borra.uniforms.t.value = b1.texture; borra.uniforms.d.value.set(e / b1.width, 0); passo(borra, b2); borra.uniforms.t.value = b2.texture; borra.uniforms.d.value.set(0, e / b1.height); passo(borra, b1); }

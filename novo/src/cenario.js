@@ -3,7 +3,8 @@ import * as THREE from 'three';
 import { X0, Z0, LARG, PROF, CEL, NX, NZ, H, altura, caminho, ruido, fbm, inclinacao, LUGAR } from './mapa.js';
 import { U, comum, estampas, GLSL_CONTRALUZ, materialPano } from './materiais.js';
 import { instancias, boneco, PANO } from './modelos.js';
-import { cilindro, caixa, ventos } from './fisica.js';
+import { cilindro, caixa, ventos, formas, remover } from './fisica.js';
+import { naObra } from './brinquedos.js';
 const V = (x, y, z) => new THREE.Vector3(x, y, z);
 let sem = 11; export const rnd = (a = 0, b = 1) => { sem = (sem * 16807) % 2147483647; return a + (b - a) * sem / 2147483647; };
 let texAlt, texRuido;
@@ -84,7 +85,7 @@ function ceu(cena) {
       c+=vec3(1.,.8,.5)*(pow(s,900.)*7.+pow(s,60.)*.35+pow(s,8.)*.12);
       if(d.y>.01){ // nuvens de algodão, com barriga lilás e borda acesa
         vec2 p=d.xz/(d.y+.16); vec2 w=uTempo*vec2(.0016,.0006); float a=N(p*.085+w)*.62+N(p*.23+w*1.6)*.28+N(p*.6-w)*.12; float b=N((p+uSol.xz*.35)*.085+w)*.62+N((p+uSol.xz*.35)*.23+w*1.6)*.28+N(p*.6-w)*.12;
-        float n=smoothstep(.50,.60,a); float luz=clamp(.62+(a-b)*5.5,0.,1.); vec3 nu=mix(mix(vec3(.62,.66,.90),vec3(.40,.22,.42),uTinta),mix(vec3(1.05,1.0,.95),vec3(1.0,.62,.5),uTinta),luz); nu+=vec3(1.,.8,.55)*pow(s,6.)*.35; c=mix(c,nu,n*smoothstep(.02,.16,d.y)*.95); }
+        float n=smoothstep(.50,.60,a); float luz=clamp(.62+(a-b)*5.5,0.,1.); vec3 nu=mix(mix(vec3(.74,.79,1.0),vec3(.40,.22,.42),uTinta),mix(vec3(1.05,1.0,.95),vec3(1.0,.62,.5),uTinta),luz); nu+=vec3(1.,.8,.55)*pow(s,6.)*.35; c=mix(c,nu,n*smoothstep(.02,.16,d.y)*.95); }
       gl_FragColor=vec4(c,1.);
       #include <tonemapping_fragment>
       #include <colorspace_fragment>
@@ -166,6 +167,8 @@ export function criarCenario(cena, nivel) {
   const arv = [], coq = [], cores = ['#5da648', '#7dbb4a', '#4a9a5a', '#f7bd1e', '#f7bd1e', '#ef7fae', '#93c24b', '#c79be8'];
   const livre = (x, z, d) => altura(x, z) > 2 && caminho(x, z) < .04 && Math.hypot(x, z - 16) > 21.5 && Math.hypot(x + 46, z + 22) > 9 && Math.hypot(x - 2, z + 52) > 10 && Math.hypot(x + 36, z + 8) > 9 && !casas.some(c => Math.hypot(c[1] - x, c[2] - z) < 5.5) && !arv.some(a => Math.hypot(a.x - x, a.z - z) < d);
   for (let i = 0; i < 900 && arv.length < 74; i++) { const nb = i < 420, a = rnd(0, 6.283), r = rnd(16.5, 27), x = nb ? 46 + Math.cos(a) * r : rnd(-62, 66), z = nb ? -12 + Math.sin(a) * r : rnd(-60, 52); if (nb && arv.length > 34) continue; if (Math.hypot(x - 46, z + 12) < 15.5 || !livre(x, z, nb ? 3.4 : 5)) continue; const e = rnd(1.0, 1.65); arv.push({ x, z, y: altura(x, z) - .1, ry: rnd(0, 6), e, cor: cores[Math.floor(rnd(0, 7.99))] }); cilindro(x, z, .34 * e, altura(x, z) - 1, altura(x, z) + 2.6 * e, { vaza: true }); }
+  // abre espaço para os brinquedos
+  const limpa = (lista, r) => { for (let i = lista.length - 1; i >= 0; i--) { const q = lista[i]; if (!naObra(q.x, q.z, r)) continue; const f = formas.find(f => f.x === q.x && f.z === q.z); if (f) remover(f); lista.splice(i, 1); } }; limpa(arv, 2.2); for (const n of ['pedra1', 'novelo', 'carretel', 'alfineteiro']) limpa(L[n], .8);
   L.tronco = arv;
   for (const [x, z] of [[-9, 63], [9, 66], [-16, 66], [18, 60], [-5, 77], [25, 56], [-26, 52], [32, 53], [-44, 42], [-49, 28], [44, 40], [-107, 21], [-117, 31], [-113, 34], [15, 71], [57, 14]]) { const y = altura(x, z); if (y < .3) continue; const e = rnd(.95, 1.35); coq.push({ x, z, y: y - .1, ry: rnd(0, 6), e }); cilindro(x, z, .26, y - 1, y + 3, { vaza: true }); }
   L.coqueiro = coq; folhagem(cena, arv, coq);

@@ -1,3 +1,5 @@
+// Hoje só o esqueleto e as animações destes arquivos são usados: a malha vem de bonecos.py, e as
+// texturas e malhas antigas foram tiradas dos .glb.
 const { chromium } = require('playwright'); const fs=require('fs'), path=require('path');
 (async()=>{
  const REPO=path.join(__dirname,'../..'), S=process.argv[2]; // S: pasta com f/node_modules/three

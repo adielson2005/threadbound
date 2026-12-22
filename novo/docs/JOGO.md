@@ -17,12 +17,14 @@ Tema: remendar não é esconder o rasgo.
 
 | Quem | Papel | Roupa e forma |
 |---|---|---|
-| **Brisa** [demo] | Heroína, boneca de pano | Vestido lilás, cachecol amarelo que balança, agulha nas costas |
-| **Dona Celeste** [demo] | Dá a agulha e a sombrinha; troca roupas por fuxico | Óculos, coque, avental de chita |
-| **Bento** [demo] | Neto de Celeste, primeira missão | Boné vermelho e amarelo |
-| **Tomé** [demo] | Faroleiro, conta o segredo do fio | Capa e chapéu de chuva amarelos |
+| **Brisa** [demo] | Heroína, boneca de pano | Vestido lilás com remendo de coração, laço, cabelo longo que balança, cachecol amarelo |
+| **Dona Celeste** [demo] | Dá a agulha e a sombrinha; troca roupas por fuxico | Óculos dourados, coque, xale de tricô, vestido de chita |
+| **Bento** [demo] | Neto de Celeste, primeira missão | Boné, jardineira jeans, sempre atrás de uma bola |
+| **Tomé** [demo] | Faroleiro, conta o segredo do fio | Barba branca, capa e chapéu de chuva amarelos |
 | **Nuvem** [demo] | Pônei alado de lã, leva para a próxima fase | Crina colorida |
 | **Zefa Rendeira** | Fase 3, ensina a renda | A desenhar |
+
+Todos têm corpo inteiro animado e rosto vivo: piscam, seguem quem está perto com os olhos e mexem a boca ao falar. Brisa se espreguiça, procura e dança quando fica parada, e festeja quando ganha algo.
 
 Roupas de Brisa [demo]: Lilás de Aurélia, Chita Vermelha, Renda do Mar, Noite de São João, Fio de Ouro (com os 5 botões dourados).
 
@@ -83,6 +85,11 @@ Cada fase apresenta uma ideia em lugar seguro, usa a ideia com risco, mistura co
 
 Extras: 5 botões de ouro, baús, telhados e uma ilhota.
 
+**Brinquedos infláveis** (opcionais, empurram e não tiram vida):
+- *Escorregador:* do platô do moinho até a praça. Dá para desviar para os lados e pular no meio.
+- *Circuito da Feira*, no campo leste: almofadas, ponte com três bolas que balançam, gira-gira com duas barras e o arco final, que guarda o melhor tempo.
+- *Bolas soltas:* chutar, bater ou quicar em cima.
+
 ## Rumo do projeto
 
 1. **Agora:** testar a demo em celular real e ajustar controle, câmera e desempenho.
@@ -92,6 +99,6 @@ Extras: 5 botões de ouro, baús, telhados e uma ilhota.
 
 ## Mapa do código
 
-`src/jogo.js` laço principal e câmera · `heroi.js` física e golpes · `fisica.js` colisões e vento · `mapa.js` relevo · `cenario.js` vila, mar e plantas · `historia.js` missões, falas e fases · `inimigos.js` e `chefe.js` · `hud.js` controles e telas · `materiais.js` e `estampas.js` tecidos · `personagens.js` bonecos e roupas · `som.js` música e efeitos.
+`src/jogo.js` laço principal e câmera · `heroi.js` física e golpes · `fisica.js` colisões e vento · `mapa.js` relevo · `cenario.js` vila, mar e plantas · `historia.js` missões, falas e fases · `inimigos.js` e `chefe.js` · `hud.js` controles e telas · `materiais.js` e `estampas.js` tecidos · `personagens.js` corpos, cabelo e roupas · `rosto.js` olhos, boca e expressões · `moradores.js` rotina dos moradores · `brinquedos.js` escorregador, circuito e bolas · `som.js` música e efeitos.
 
-`ferramentas/modelos.py` esculpe os modelos, `gerar-apk.sh` monta o APK e `pagina-unica.js` junta tudo numa página só.
+`ferramentas/modelos.py` esculpe o cenário, `bonecos.py` esculpe os personagens no esqueleto, `gerar-apk.sh` monta o APK e `pagina-unica.js` junta tudo numa página só.
