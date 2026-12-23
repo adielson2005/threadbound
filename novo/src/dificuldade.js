@@ -1,0 +1,2 @@
+// folga: tempo sem levar dano depois de um golpe; aviso: quanto o inimigo demora para bater; juntos: quantos atacam ao mesmo tempo
+export const DIF = { facil: { nome: 'Fácil', vida: 7, forca: 1.5, folga: 2, aviso: 1.35, juntos: 1 }, normal: { nome: 'Normal', vida: 5, forca: 1, folga: 1.3, aviso: 1, juntos: 2 }, dificil: { nome: 'Difícil', vida: 4, forca: .75, folga: 1.1, aviso: .8, juntos: 3 } };

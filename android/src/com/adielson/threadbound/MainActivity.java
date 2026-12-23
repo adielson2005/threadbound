@@ -59,6 +59,7 @@ public class MainActivity extends Activity {
             @Override
             @SuppressWarnings("deprecation")
             public boolean shouldOverrideUrlLoading(WebView view, String url) {
+                if (url.startsWith("sair:")) { finishAndRemoveTask(); return true; } // o botão Sair do menu
                 if (Uri.parse(url).getHost() != null && Uri.parse(url).getHost().equals(HOST)) return false;
                 try { startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(url))); } catch (Exception e) { /* sem navegador */ }
                 return true;

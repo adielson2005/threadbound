@@ -62,8 +62,12 @@ Uma ideia só: a letra de caneta com que Bento escreveu o nome de Nara na mão. 
 
 - **Durante o jogo** só aparece o que muda: corações pequenos; conchas quando o número muda; objetivo por alguns segundos, de volta se o jogador fica parado; alvos como pontos com a distância; o direcional só com o dedo na tela. Botões são círculos vazados. Espada e laço só existem quando servem.
 - **Pausa:** uma lista grande e, embaixo, objetivo, conchas e luas. **Configurações** em três abas que cabem sem rolar: Som (música, efeitos, vibração), Controles (câmera, tamanho dos botões, botões na esquerda) e Tela (gráficos, mapa). Os controles são riscos de caneta: linha, volta e visto. O menu inicial abre as mesmas.
-- **Ao abrir:** abertura da Pavulagem Studios (`dados/abertura.mp4`, um toque pula), tela de carregamento, menu. Trocar o gráfico ou sair para o menu não repete a abertura. No navegador, o som pede um toque antes.
-- Começar um jogo novo com outro salvo pede confirmação. Funciona deitado e em pé.
+- **Ao abrir:** abertura da Pavulagem Studios (`dados/abertura.mp4`, um toque pula), tela de carregamento, menu. Sair para o menu não repete a abertura. No navegador, o som pede um toque antes.
+- **Menu:** Jogar (Novo jogo ou Salvos), Configurações, Créditos e Sair.
+- **Salvos:** três vagas (`fiapo2-save-1` a `-3`). O jogo salva sozinho a cada avanço, em "Salvar e sair" e quando o aplicativo vai para o fundo. Jogo novo usa a primeira vaga livre; com as três cheias, pergunta qual apagar e confirma.
+- **Dificuldade** (`dificuldade.js`), escolhida no começo de cada jogo: muda corações, força dos golpes, tempo do aviso dos inimigos e quantos atacam juntos.
+- **Gráficos** trocam na hora, sem recarregar.
+- Funciona deitado e em pé.
 
 **Mundo:** fosco como guache, luz com borda marcada e contorno de tinta igual ao dos personagens (nos gráficos Médio e Alto). Vermelho-telha, areia, ocre e azul-petróleo. O rosa fica só na Árvore do Céu e o amarelo-ipê, no bosque, para que sirvam de referência no mapa.
 

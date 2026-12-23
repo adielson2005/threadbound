@@ -26,7 +26,7 @@ export function criarChefe(J) {
   e.passo = (dt, t) => {
     const h = J.heroi; P.raiz.visible = !!(e.ativo || e.mostrar); P.lenco.fitas.forEach(f => f.m.visible = P.raiz.visible); if (!P.raiz.visible) return;
     e.t += dt; e.flash = Math.max(0, e.flash - dt * 6); const rumo = Math.atan2(h.p.x - e.p.x, h.p.z - e.p.z), d = Math.hypot(h.p.x - e.p.x, h.p.z - e.p.z), alvo = {}; let vel = 0; const f = e.f ??= {}, uma = (n, q) => { if (!f[n]) { f[n] = 1; q(); } }, vira = (k = 6) => { e.yaw = giraPara(e.yaw, rumo, Math.min(1, k * dt)); }, anda = (s, y = e.yaw) => { e.p.x += Math.sin(y) * s * dt; e.p.z += Math.cos(y) * s * dt; vel = Math.abs(s); };
-    const r = 1 - (e.fase - 1) * .13; let pose = null, y = base;
+    const r = (1 - (e.fase - 1) * .13) * (1 + (J.D.aviso - 1) * .6); let pose = null, y = base;
     if (e.ativo && !h.morta && J.estado === 'jogo') switch (e.est) {
       case 'espera': vira(); if (d > 5) anda(3.4); else if (d < 2.4) anda(-1.6); else anda(1.3, e.yaw + 1.57); if (e.t > 1.15 * r) escolhe(); break;
       case 'combo': // três cortes seguidos; o último abre a guarda

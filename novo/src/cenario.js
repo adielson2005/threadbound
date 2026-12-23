@@ -135,7 +135,7 @@ function folhagem(cena, arvores, coqueiros) {
 function fio(cena, pts, r, cor, brilho = 1, seg = 60) { const g = new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), seg, r, 6), m = new THREE.MeshBasicMaterial({ color: new THREE.Color(cor).multiplyScalar(brilho) }); comum(m, null, 'basico'); const o = new THREE.Mesh(g, m); cena.add(o); return o; }
 
 export function criarCenario(cena, nivel) {
-  riscar.liga = nivel.pos; const doCenario = n => nivel.pos ? bonecoTinta(n, PANO) : boneco(n); texturas(); ceu(cena); terreno(cena); const agua = mar(cena);
+  riscar.liga = nivel.pos; const doCenario = n => { const g = bonecoTinta(n, PANO); g.riscos.forEach(o => riscar.por(o)); return g; }; texturas(); ceu(cena); terreno(cena); const agua = mar(cena);
   const M = { animar: [], objetos: {} }, L = {}, por = (n, x, z, o = {}) => { const q = { x, z, y: altura(x, z) + (o.dy || 0), ...o }; (L[n] ??= []).push(q); return q; };
   const olhar = (x, z, a, b) => Math.atan2(a - x, b - z);
   // --- vila em volta da praça ---
@@ -186,5 +186,5 @@ export function criarCenario(cena, nivel) {
     M.animar.push(t => { if (!o.visible) return; t0 ??= t; const T = t - t0; q.forEach((s, i) => { const k = volta ? Math.min(1, Math.max(0, (T - i * .1) * 2.4)) : 1 - Math.min(1, Math.max(0, (T - .7 - i * .27) * 2.6)), p = k * k * (3 - 2 * k); ob.position.set(s.x, s.y, s.z); ob.rotation.set(0, Math.sin(t * .8 + i) * .35, Math.sin(t * .5 + i * 2) * .2); ob.scale.setScalar(Math.max(.001, s.e * p * (1 + Math.sin(t * 3 + i) * .06 + Math.sin(k * 3.14) * .5))); ob.updateMatrix(); o.setMatrixAt(i, ob.matrix); }); o.instanceMatrix.needsUpdate = true; }); }
   // --- ventos (colunas de ar que levantam a sombrinha) ---
   M.vento = (x, z, r, y0, y1, forca = 1) => { ventos.push({ x, z, r, y0, y1, forca }); const g = new THREE.CylinderGeometry(r, r * .85, y1 - y0, 20, 1, true), m = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, side: THREE.DoubleSide, uniforms: { uTempo: U.tempo }, vertexShader: 'varying vec2 vUv; void main(){ vUv=uv; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }', fragmentShader: 'varying vec2 vUv; uniform float uTempo; void main(){ float a=0.; for(int i=0;i<3;i++){ float k=float(i); float l=fract(vUv.y*1.4-uTempo*(.55+k*.13)+vUv.x*(2.+k)+k*.37); a+=smoothstep(.09,.0,abs(l-.5))*smoothstep(.25,.6,fract(vUv.x*3.+k*.31+uTempo*.05)); } a*=smoothstep(0.,.12,vUv.y)*smoothstep(1.,.65,vUv.y); gl_FragColor=vec4(vec3(1.,1.,.95),a*.5); }' }), o = new THREE.Mesh(g, m); o.position.set(x, (y0 + y1) / 2, z); o.renderOrder = 4; cena.add(o); };
-  M.grama = tufos(cena, nivel.grama, nivel.raioGrama, false); M.flores = tufos(cena, Math.round(nivel.grama * .1), nivel.raioGrama, true); M.agua = agua; M.arv = arv; return M;
+  const plantar = n => { for (const o of [M.grama, M.flores]) if (o) { cena.remove(o); o.geometry.dispose(); o.material.dispose(); } M.grama = tufos(cena, n.grama, n.raioGrama, false); M.flores = tufos(cena, Math.round(n.grama * .1), n.raioGrama, true); }; plantar(nivel); M.trocar = n => { riscar.trocar(n.pos); plantar(n); }; M.agua = agua; M.arv = arv; return M;
 }
