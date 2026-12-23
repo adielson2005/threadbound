@@ -2,7 +2,7 @@
 import * as THREE from 'three';
 import { altura, inclinacao } from './mapa.js';
 import { chao, paredes, teto, ventos } from './fisica.js';
-import { boneco } from './modelos.js';
+import { boneco, bonecoTinta } from './modelos.js';
 import { mirar, Lenco } from './personagens.js';
 import { som } from './som.js';
 import { comum } from './materiais.js';
@@ -18,8 +18,8 @@ const GOLPES = [
 export function criarHeroi(J) {
   const P = J.brisa, h = { p: V(0, 0, 0), v: V(), yaw: Math.PI, alvoYaw: Math.PI, noChao: true, tAr: 0, coiote: 0, guardaPulo: 0, pulos: 0, planando: false, golpe: null, combo: 0, tCombo: 0, filaGolpe: 0, dash: 0, recDash: 0, inv: 0, vida: 5, max: 5, linha: null, morta: false, temAgulha: false, temSombrinha: false, dano: 1, seguro: V(), mergulho: false, afrouxa: 0, agua: 0, preso: 0, formaChao: null, parada: 0, quique: 0, corrida: 0 };
   J.cenaRaiz.add(P.raiz); new Lenco(J.cenaRaiz, P); J.cenaRaiz.add(P.raiz);
-  const agMao = P.prender(boneco('agulha'), 'RightHand', [.0, .07, .03], [Math.PI / 2, 0, 0], 1), agCosta = P.prender(boneco('agulha'), 'Spine2', [-.2, .27, -.26], [Math.PI, 0, -.62], 1);
-  const somb = P.prender(boneco('sombrinha'), 'RightHand', [0, .07, .02], [0, 0, 0], .92); h.agMao = agMao; let abre = 0, sacada = 0, esq = 0, vira = 0, tPasso = 0;
+  const agMao = P.prender(bonecoTinta('agulha'), 'RightHand', [.0, .07, .03], [Math.PI / 2, 0, 0], 1), agCosta = P.prender(bonecoTinta('agulha'), 'Spine2', [-.2, .27, -.26], [Math.PI, 0, -.62], 1);
+  const somb = P.prender(bonecoTinta('sombrinha'), 'RightHand', [0, .07, .02], [0, 0, 0], .92); h.agMao = agMao; let abre = 0, sacada = 0, esq = 0, vira = 0, tPasso = 0;
   const linhaM = new THREE.Mesh(new THREE.CylinderGeometry(.022, .022, 1, 5).translate(0, .5, 0), comum(new THREE.MeshBasicMaterial({ color: new THREE.Color('#ffb52e').multiplyScalar(2) }), null, 'basico')); linhaM.visible = false; linhaM.frustumCulled = false; J.cenaRaiz.add(linhaM);
   const mancha = new THREE.Mesh(new THREE.CircleGeometry(.42, 20).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: '#1c1030', transparent: true, opacity: .3, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -3 })); mancha.renderOrder = 1; J.cenaRaiz.add(mancha);
   h.ir = (x, z, yaw = 0, y = null) => { h.trilho = null; h.p.set(x, y ?? chao(x, 60, z).y, z); h.v.set(0, 0, 0); h.yaw = h.alvoYaw = yaw; h.seguro.copy(h.p); h.linha = null; h.golpe = null; h.noChao = true; J.cam.yaw = yaw; J.cam.pos0 = true; };

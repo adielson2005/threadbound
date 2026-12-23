@@ -19,12 +19,12 @@ Tema: remendar não é esconder o rasgo.
 |---|---|---|
 | **Brisa** [demo] | Heroína, boneca de pano | Vestido lilás com remendo de coração, laço, cabelo longo que balança, cachecol amarelo |
 | **Dona Celeste** [demo] | Dá a agulha e a sombrinha; troca roupas por fuxico | Óculos dourados, coque, xale de tricô, vestido de chita |
-| **Bento** [demo] | Neto de Celeste, primeira missão | Boné, jardineira jeans, sempre atrás de uma bola |
+| **Bento** [demo] | Neto de Celeste, primeira missão | Boné verde-água virado para trás, jardineira laranja, sempre atrás de uma bola |
 | **Tomé** [demo] | Faroleiro, conta o segredo do fio | Barba branca, capa e chapéu de chuva amarelos |
 | **Nuvem** [demo] | Pônei alado de lã, leva para a próxima fase | Crina colorida |
 | **Zefa Rendeira** | Fase 3, ensina a renda | A desenhar |
 
-Todos têm corpo inteiro animado e rosto vivo: piscam, seguem quem está perto com os olhos e mexem a boca ao falar. Brisa se espreguiça, procura e dança quando fica parada, e festeja quando ganha algo.
+Traço de desenho animado: contorno de tinta, cor chapada com sombra seca, cabeça grande, corpo fino e olhos enormes. O cenário continua macio, de pano. Todos têm corpo inteiro animado e rosto vivo: piscam, seguem quem está perto com os olhos e mexem a boca ao falar. Brisa se espreguiça, procura e dança quando fica parada, e festeja quando ganha algo.
 
 Roupas de Brisa [demo]: Lilás de Aurélia, Chita Vermelha, Renda do Mar, Noite de São João, Fio de Ouro (com os 5 botões dourados).
 
@@ -102,3 +102,5 @@ Extras: 5 botões de ouro, baús, telhados e uma ilhota.
 `src/jogo.js` laço principal e câmera · `heroi.js` física e golpes · `fisica.js` colisões e vento · `mapa.js` relevo · `cenario.js` vila, mar e plantas · `historia.js` missões, falas e fases · `inimigos.js` e `chefe.js` · `hud.js` controles e telas · `materiais.js` e `estampas.js` tecidos · `personagens.js` corpos, cabelo e roupas · `rosto.js` olhos, boca e expressões · `moradores.js` rotina dos moradores · `brinquedos.js` escorregador, circuito e bolas · `som.js` música e efeitos.
 
 `ferramentas/modelos.py` esculpe o cenário, `bonecos.py` esculpe os personagens no esqueleto, `gerar-apk.sh` monta o APK e `pagina-unica.js` junta tudo numa página só.
+
+**Interface:** tudo parece costurado (pano creme, pesponto, botões de roupa). Menu com Brisa ao vivo; na pausa e na mochila a câmera vira para ela e o painel fica do outro lado. Começar um jogo novo com outro salvo pede confirmação.

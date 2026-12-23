@@ -2,7 +2,7 @@
 import * as THREE from 'three';
 import { altura } from './mapa.js';
 import { chao, paredes } from './fisica.js';
-import { boneco } from './modelos.js';
+import { boneco, bonecoTinta } from './modelos.js';
 import { materialPano } from './materiais.js';
 import { giraPara } from './heroi.js';
 import { som } from './som.js';
@@ -10,7 +10,7 @@ const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), a = V(), b = V();
 export function criarInimigos(J) {
   const L = []; let atacando = 0;
   const I = { L };
-  I.novo = (tipo, x, z, o = {}) => { const m = materialPano(), g = boneco(tipo, m), forte = o.forte; if (forte) m.userData.uTinge.value.set('#ff9a6a'); const e = { tipo, g, m, p: V(x, chao(x, (o.y ?? 60), z).y + (tipo === 'traca' ? 2.4 : 0), z), v: V(), casa: V(x, 0, z), yaw: Math.random() * 6, vida: forte ? 7 : tipo === 'traca' ? 2 : 3, r: forte ? .75 : .5, esc: forte ? 1.55 : 1, est: 'patrulha', t: Math.random() * 2, fase: Math.random() * 6, flash: 0, alcance: o.alcance || 11, grupo: o.grupo, surge: 1, forte, alvo: true, alt: forte ? 2 : 1.3 }; e.max = e.vida; J.cenaRaiz.add(g); L.push(e); if (o.surgir) { J.E.solta(a.copy(e.p).setY(e.p.y + .6), 14, { cor: ['#7a4fa3', '#e0653a', '#fff'], v: 3, up: 3, e: .4 }); som('morre'); e.surge = 0; e.est = 'alerta'; e.t = 0; } else e.surge = 1; return e; };
+  I.novo = (tipo, x, z, o = {}) => { const m = materialPano({ cel: true }), g = bonecoTinta(tipo, m), forte = o.forte; if (forte) m.userData.uTinge.value.set('#ff9a6a'); const e = { tipo, g, m, p: V(x, chao(x, (o.y ?? 60), z).y + (tipo === 'traca' ? 2.4 : 0), z), v: V(), casa: V(x, 0, z), yaw: Math.random() * 6, vida: forte ? 7 : tipo === 'traca' ? 2 : 3, r: forte ? .75 : .5, esc: forte ? 1.55 : 1, est: 'patrulha', t: Math.random() * 2, fase: Math.random() * 6, flash: 0, alcance: o.alcance || 11, grupo: o.grupo, surge: 1, forte, alvo: true, alt: forte ? 2 : 1.3 }; e.max = e.vida; J.cenaRaiz.add(g); L.push(e); if (o.surgir) { J.E.solta(a.copy(e.p).setY(e.p.y + .6), 14, { cor: ['#7a4fa3', '#e0653a', '#fff'], v: 3, up: 3, e: .4 }); som('morre'); e.surge = 0; e.est = 'alerta'; e.t = 0; } else e.surge = 1; return e; };
   I.vivos = g => L.filter(e => e.est !== 'morto' && (!g || e.grupo === g)).length;
   I.limpar = f => { for (let i = L.length - 1; i >= 0; i--) if (!f || f(L[i])) { L[i].aviso = null; J.cenaRaiz.remove(L[i].g); L.splice(i, 1); } };
   I.ferir = (e, d, de, emp) => { if (e.est === 'morto' || e.surge < .7) return false; e.vida -= d; e.flash = 1; b.copy(e.p).sub(de).setY(0).normalize(); e.v.x = b.x * emp * (e.forte ? .4 : 1); e.v.z = b.z * emp * (e.forte ? .4 : 1); if (e.tipo !== 'traca') e.v.y = 2.5; som('acerto'); a.copy(e.p); a.y += e.tipo === 'traca' ? 0 : .8 * e.esc; J.E.solta(a, 9, { cor: ['#ffd23f', '#fff'], v: 5, up: 2, e: .22, f: 1, br: 1.8, T: .35 }); J.E.solta(a, 6, { cor: ['#7a4fa3', '#e0653a', '#f6e6c4'], v: 4, up: 3, e: .13, f: 3, g: 9 });
@@ -29,7 +29,7 @@ export function criarInimigos(J) {
         case 'bate': { esq = -.2; const al = e.forte ? 3 : 1.15; if (!e.bateu && e.t < .4 && d < al && Math.abs(h.p.y - (voa ? e.p.y - .7 : e.p.y)) < (e.forte ? .7 : 1.35)) { e.bateu = h.ferir(1, e.p); } if (e.t > .5) { e.est = 'cansado'; e.t = 0; } break; }
         case 'cansado': if (e.t > (e.forte ? 1.2 : .8)) { e.est = 'persegue'; e.t = 0; } break;
         case 'tonto': esq = Math.sin(e.t * 26) * .12 * Math.exp(-e.t * 6); if (e.t > .42) { e.est = 'persegue'; e.t = .2; } break;
-        case 'morto': { const k = e.t / .55; e.m.userData.uSome.value = k; g.scale.setScalar(e.esc * (1 + k * .25)); g.rotation.y += dt * 9; g.position.y += dt * 1.5; if (k > 1) { J.cenaRaiz.remove(g); e.m.dispose(); L.splice(i, 1); } continue; }
+        case 'morto': { for (const r of g.riscos) r.visible = false; const k = e.t / .55; e.m.userData.uSome.value = k; g.scale.setScalar(e.esc * (1 + k * .25)); g.rotation.y += dt * 9; g.position.y += dt * 1.5; if (k > 1) { J.cenaRaiz.remove(g); e.m.dispose(); L.splice(i, 1); } continue; }
       }
       // física: empurrão com atrito, gravidade, paredes e distância entre eles
       const at = Math.exp(-(e.est === 'bate' ? 1.6 : 6) * dt); e.v.x *= at; e.v.z *= at; e.p.x += (vx + e.v.x) * dt; e.p.z += (vz + e.v.z) * dt;
