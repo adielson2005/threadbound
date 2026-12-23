@@ -5,6 +5,7 @@ import sys, os, json, pickle
 from multiprocessing import Pool
 import numpy as np
 from escultor import *
+from modelos import estrela5
 
 CREME, OURO = '#fff3dc', '#f7b92e'
 ROUPA, SAPATO = 20, 40  # somados à técnica: partes que trocam com a roupa
@@ -20,12 +21,12 @@ def esq(d):
     for n, q in d.get('cabelo', {}).items():
         for i in range(3): r[f'Cabelo{n}{i + 1}'] = (np.array(q[i]), np.array(q[i + 1]))
     return r
-BRISA = esq(dict(cx=.005, tronco=[(.768, -.007), (.852, -.007), (.946, -.007), (1.039, -.015), (1.166, -.003), (1.242, .002), (1.6, .0)],
+NARA = esq(dict(cx=.005, tronco=[(.768, -.007), (.852, -.007), (.946, -.007), (1.039, -.015), (1.166, -.003), (1.242, .002), (1.6, .0)],
     braco=[(.042, 1.115, -.024), (.17, 1.132, -.024), (.241, .954, -.01), (.364, .771, .024)], perna=[(.085, .717, -.007), (.085, .386, -.024), (.085, .098, -.041), (.085, .022, .078)],
     cabelo=dict(C=[(.005, 1.344, -.092), (.005, 1.174, -.185), (.005, 1.005, -.202), (.005, .87, -.21)], L=[(.115, 1.344, -.058), (.183, 1.174, -.1), (.191, 1.005, -.109), (.195, .87, -.11)], R=[(-.105, 1.344, -.058), (-.173, 1.174, -.1), (-.181, 1.005, -.109), (-.185, .87, -.11)])))
 RAVI = esq(dict(cx=.005, tronco=[(.886, -.041), (.963, -.041), (1.064, -.041), (1.166, -.049), (1.386, -.058), (1.449, -.044), (1.8, -.04)],
     braco=[(.051, 1.302, -.058), (.203, 1.296, -.066), (.326, 1.073, -.073), (.457, .861, -.02)], perna=[(.11, .844, -.041), (.125, .462, -.015), (.127, .086, -.075), (.127, .022, .036)]))
-OSSOS = {id(BRISA): BRISA, id(RAVI): RAVI}
+OSSOS = {id(NARA): NARA, id(RAVI): RAVI}
 
 def pesos(E, nomes, pot=7, folga=.012):
     """pesos pela distância a cada osso permitido"""
@@ -143,8 +144,8 @@ M = {}
 def modelo(f): M[f.__name__] = f; return f
 
 @modelo
-def brisa():
-    E, r, X = BRISA, [], .005; pele, cab, luz = '#c08a70', '#74401f', '#b06a3c'; lil, tom, esc_ = '#a98bf0', '#ef5a8f', '#7c5fd0'
+def nara():
+    E, r, X = NARA, [], .005; pele, cab, luz = '#c08a70', '#74401f', '#b06a3c'; lil, tom, esc_ = '#a98bf0', '#ef5a8f', '#7c5fd0'
     C, R = (X, 1.452, .012), (.2, .206, .19)
     h = pe('cabeca', 4600, rigido('Head'), passo=.0056); cabeca(h, C, R, pele, (.083, 1.44), .02, mand=1.12, orelha=.04)
     r.append(h)
@@ -173,7 +174,7 @@ def brisa():
     b = pe('faixa', 1900, pesos(E, ['Hips', 'Spine', 'Spine1'], 5), passo=.006); b.mais(pregas(toro((X, .862, -.004), .092, .03, None, 1.05), .004, 26, .9, .8), tom, .006, TRICO + SAPATO, 6); laco(b, (X, .87, -.135), .085, tom, TRICO + SAPATO, (0, 180, 0)); r.append(b)
     s = pe('saia', 4200, saia(.76, .5), passo=.007); s.mais(cone_ondas(.545, .87, .285, .085, 10, .024, pot=1.75), lil, .01, BOLINHA + ROUPA, 5); r.append(s)
     f = pe('barrado', 2600, saia(.76, .5), passo=.0062); f.mais(cone_ondas(.52, .553, .294, .286, 10, .0245, esp=.012, pot=1), '#fffaf0', .004, LISO); f.mais(cone_ondas(.574, .586, .288, .284, 10, .0235, esp=.0125, pot=1), tom, .002, VINIL + SAPATO); r.append(f)
-    k = pe('coracao', 1200, saia(.76, .5), passo=.0042); z = frente(s, X + .1, .7); k.mais(coracaoRelevo((X + .1, .7, z + .004), .047, .009, (-26, 24, 0)), '#fffaf0', .002, LISO).mais(coracaoRelevo((X + .1015, .702, z + .009), .037, .009, (-26, 24, 0)), '#ff4f6d', .001, TRICO, 8); r.append(k)
+    k = pe('estrela', 1300, saia(.76, .5), passo=.0042); z = frente(s, X + .1, .7); k.mais(estrela5((X + .1, .7, z + .004), .06, .009, (-26, 24, 0), .56), '#fffaf0', .002, LISO).mais(estrela5((X + .1015, .702, z + .009), .046, .009, (-26, 24, 0), .56), '#ffc62e', .001, VINIL); r.append(k)
     a = pe('anagua', 1100, saia(.76, .5), passo=.01); a.mais(cone_ondas(.505, .84, .245, .08, 10, .016), '#fffaf0', .01, LISO); r.append(a)
     for l in ('Left', 'Right'):
         q = 1 if l == 'Left' else -1; A, F, H = E[l + 'Arm'][0], E[l + 'ForeArm'][0], E[l + 'Hand'][0]; wb = pesos(E, ['Spine2'] + bracos(l), 6)
@@ -198,12 +199,8 @@ def ravi():
         d = base.campo(p); x, y = p[:, 0] - X, p[:, 1]; u = np.abs((x - .078) / .082) ** 2.5 + np.abs((y - 1.642 + (x - .078) * .25) / .108) ** 2.5; b = (np.maximum(u, 1e-6) ** .4 - 1) * .075 + folga
         return np.maximum(np.maximum(np.abs(d - .0085) - .0025, b), .005 - p[:, 2]) - .0035
     lou = lambda p: meia(p, .006); lou.cx = (np.array([X + .06, 1.65, .07]), .2); m = pe('mascara', 3000, rigido('Head'), passo=.0042); m.mais(lou, '#fff6e8', .004, VINIL)
-    z = frente(m, X + .06, 1.632); m.menos(elip((X + .06, 1.632, z + .012), (.034, .038, .024), (0, 24, 0)), .008, '#3a1020'); r.append(m)
-    m = pe('mascaraOlho', 2200, rigido('Head'), passo=.0038); o = np.array([X + .059, 1.632, z + .0005]); m.mais(elip(o, (.03, .03, .0085), (0, 24, 0)), '#e0263f', .002, VINIL).mais(toro(o + [.001, 0, .003], .0265, .0062, (86, 24, 0)), '#ff5a5a', .002, VINIL)
-    for a in range(4): q = o + np.array([np.cos(a * 1.571 + .785) * .0095, np.sin(a * 1.571 + .785) * .0095, .0085 - np.cos(a * 1.571 + .785) * .004]); m.tinta(elip(q, .0052), '#4a0a18', LISO, 1, .001)
-    for i in range(5):  # pontos que seguram a louça
-        y = 1.75 - i * .021; x = X + .012 + .004 * i; zz = frente(h, x, y); m.mais(caps((x - .011, y - .003, zz + .004), (x + .014, y + .004, zz + .0145), .0032), vin, .001, TRICO, 6)
-    r.append(m)
+    r.append(m); z = frente(m, X + .06, 1.636); o = np.array([X + .06, 1.636, z + .003]); m = pe('mascaraOlho', 1800, rigido('Head'), passo=.0036)  # lua minguante pintada em relevo, no lugar do olho
+    lua, vao = elip(o, (.04, .04, .011), (0, 24, 0)), elip(o + [.017, .009, .0], (.032, .032, .05), (0, 24, 0)); m.mais(lua, '#e0263f', .002, VINIL).menos(vao, .002); r.append(m)
     CC, CR = (X, 1.665, -.045), (.163, .158, .162); N = nuca(CC, CR); eixo = (X, 1.62, -.05); c = pe('cabelo', 6200, rigido('Head'), passo=.0066)
     c.mais(elip(CC, np.array(CR) * .95), cab, .02, CABELO, 1.6).menos(elip((X, 1.585, .125), (.135, .15, .13)), .02).mais(elip((X, 1.55, -.1), (.12, .12, .08)), cab, .04, CABELO, 1.6)
     M_ = lambda pts, wd, e=.026, cor_=cab, **k: c.mais(mecha(pts, wd, e, eixo, **k), cor_, .004, CABELO, 1.6)
@@ -261,7 +258,7 @@ def braco_simples(r, E, l, pele, manga, tec, esc, rb=.045, longa=False, m_=.035,
 
 @modelo
 def bento():
-    E, r, X = BRISA, [], .005; pele, ver, azul, ama, creme = '#b07c60', '#22a596', '#ee7a3c', '#ffc62e', '#fffaf0'
+    E, r, X = NARA, [], .005; pele, ver, azul, ama, creme = '#b07c60', '#22a596', '#ee7a3c', '#ffc62e', '#fffaf0'
     C, R = (X, 1.462, .012), (.216, .208, .198); h = pe('cabeca', 4600, rigido('Head'), passo=.0058); cabeca(h, C, R, pele, (.088, 1.447), .026, mand=1.2, orelha=.062)
     r.append(h); eixo = (X, 1.45, -.03); N = nuca((X, 1.5, -.035), (.232, .2, .214))
     c = pe('cabelo', 5000, rigido('Head'), passo=.0082); c.mais(elip((X, 1.5, -.035), (.222, .19, .205)), '#5a3324', .02, CABELO, 2).menos(elip((X, 1.375, .19), (.19, .18, .155)), .02); g = np.random.default_rng(4)
@@ -293,7 +290,7 @@ def bento():
 
 @modelo
 def celeste():
-    E, r, X = BRISA, [], .005; pele, cab, ver, verde, creme = '#a87459', '#f0ebf5', '#dc2f56', '#2f9f8a', '#fffaf0'
+    E, r, X = NARA, [], .005; pele, cab, ver, verde, creme = '#a87459', '#f0ebf5', '#dc2f56', '#2f9f8a', '#fffaf0'
     C, R = (X, 1.442, .015), (.19, .194, .182); h = pe('cabeca', 4600, rigido('Head'), passo=.0055); cabeca(h, C, R, pele, (.078, 1.44), .028, mand=1.02, orelha=.042)
     r.append(h)
     o = pe('oculos', 2600, rigido('Head'), passo=.0042)
@@ -309,7 +306,7 @@ def celeste():
     r.append(c)
     f = pe('flor', 2000, rigido('Head'), passo=.0052); f.mais(toro(topo + [0, -.004, 0], .083, .017), ver, .004, VINIL); q0 = np.array([X + .145, 1.645, .1])
     for a in range(6): f.mais(elip(q0 + [np.cos(a * 1.047) * .03, np.sin(a * 1.047) * .03, .004 - np.cos(a * 1.047) * .018], (.019, .019, .009), (0, 32, 0)), '#ffd23f', .003, LISO)
-    f.mais(elip(q0 + [.004, 0, .01], (.016, .016, .012), (0, 32, 0)), '#ff7a3c', .002, TRICO, 7).mais(caps(topo + [-.15, .1, .02], topo + [.15, .0, .03], .0065), OURO, .002, VINIL).mais(elip(topo + [-.155, .102, .02], .02), verde, .002, VINIL); r.append(f)
+    f.mais(elip(q0 + [.004, 0, .01], (.016, .016, .012), (0, 32, 0)), '#ff7a3c', .002, TRICO, 7); r.append(f)
     t = pe('tronco', 2400, pesos(E, TRONCO, 5), passo=.0076); t.mais(caps((X, 1.1, 0), (X, 1.29, .006), .056, .05), pele, .01, PELE).mais(elip((X, 1.03, .008), (.158, .12, .128)), ver, .01, CHITA, 3).mais(elip((X, .9, .01), (.166, .15, .148)), ver, .06, CHITA, 3); r.append(t)
     x = pe('xale', 4200, pesos(E, ['Spine1', 'Spine2', 'LeftShoulder', 'RightShoulder', 'Neck'], 4), passo=.0068); sh = elip((X, 1.035, .004), (.216, .134, .196)); sh2 = elip((X, .985, .004), (.2, .132, .17))
     def xale(p): a = np.arctan2(p[:, 0] - X, p[:, 2]); ba = .985 - .06 * np.cos(a) + .008 * np.sin(a * 14); return np.maximum(np.maximum(sh(p), -sh2(p) - .012), ba - p[:, 1])
@@ -321,15 +318,15 @@ def celeste():
     def av(p): return np.maximum(b_(p), np.maximum(.02 - p[:, 2], np.abs(p[:, 0] - X) - .18 + np.clip(.42 - p[:, 1], 0, 1) ** 2 * 1.1))
     av.cx = b_.cx; a.mais(av, '#a5ecd9', .01, BOLINHA, 5); r.append(a)
     d = pe('faixa', 3000, saia(.78, .3, .8), passo=.0064); d.mais(toro((X, .862, .012), .168, .024, None, 1.05), verde, .006, TRICO, 6); laco(d, (X, .87, -.16), .085, verde, TRICO, (0, 180, 0)); z = frente(a, X, .6); d.mais(caixa((X, .6, z + .002), (.075, .052, .012), .011, (-14, 0, 0)), verde, .003, BOLINHA, 6)
-    d.mais(caps((X + .03, .6, z + .012), (X + .045, .71, z + .004), .0055), OURO, .001, VINIL).mais(elip((X - .03, .652, z + .004), (.024, .024, .02)), ver, .001, TRICO, 9); r.append(d)
+    r.append(d)
     for l in ('Left', 'Right'):
         braco_simples(r, E, l, pele, ver, CHITA, 3, .049, m_=.035, punho=OURO); x_ = E[l + 'Foot'][0][0]
         g = pe('pe' + l, 1100, pesos(E, pernas(l), 6), passo=.0072); g.mais(caps((x_, .3, -.025), (x_, .08, -.03), .05), creme, .004, TRICO, 6).mais(elip((x_, .052, .035), (.064, .046, .11)), '#8a3f5c', .02, VINIL).mais(caixa((x_, .012, .024), (.064, .013, .114), .012), '#4a2036', .004, VINIL); r.append(g)
     return r
 
 @modelo
-def tome():
-    E, r, X = BRISA, [], .005; pele, am, azul, bar, creme = '#e6b698', '#ffc526', '#2b6ea6', '#fffaf2', '#fff3dc'
+def jatoba():
+    E, r, X = NARA, [], .005; pele, am, azul, bar, creme = '#e6b698', '#5cab52', '#8a5636', '#fffaf2', '#fff3dc'
     C, R = (X, 1.446, .012), (.188, .192, .178); h = pe('cabeca', 4600, rigido('Head'), passo=.0055); cabeca(h, C, R, pele, (.072, 1.458), .05, mand=1.15, orelha=.05); r.append(h)
     b = pe('barba', 5200, rigido('Head'), passo=.0068); eixo = (X, 1.4, -.05); b.mais(elip((X, 1.33, .06), (.165, .1, .115)), bar, .02, CABELO, 1.6).menos(elip((X, 1.42, .2), (.085, .075, .1)), .02); B_ = lambda pts, w, e=.024, **k: b.mais(mecha(pts, w, e, eixo, **k), bar, .005, CABELO, 1.6)
     for x, y0, y1, z0, z1 in [(-.16, 1.42, 1.23, .05, .1), (-.085, 1.33, 1.15, .15, .15), (0, 1.31, 1.07, .17, .18), (.085, 1.33, 1.15, .15, .15), (.16, 1.42, 1.23, .05, .1)]:
@@ -343,8 +340,8 @@ def tome():
     def copa(p): a = np.arctan2(p[:, 0] - X, p[:, 2] + .02); return np.maximum(f(p) + .004 * np.exp(-(np.sin(a * 2) / .1) ** 2), 1.552 - p[:, 1])
     copa.cx = f.cx; ab = elip((X, 1.545, -.03), (.34, .1, .37))
     def aba(p): r_ = np.hypot(p[:, 0] - X, (p[:, 2] + .035) / 1.1); u = np.maximum(r_ - .19, 0); y = 1.6 - .2 * u - 1.6 * u * u + .1 * p[:, 2]; return np.maximum(np.maximum(np.abs(p[:, 1] - y) * .85 - .003, r_ - .285), .17 - r_) - .009
-    aba.cx = ab.cx; c.mais(copa, am, .01, VINIL).mais(aba, am, .02, VINIL); r.append(c)
-    c = pe('fitaChapeu', 1100, rigido('Head'), passo=.0068); c.mais(pregas(toro((X, 1.635, -.022), .197, .0165, None, 1.6), .001, 30, 0, 0.1), azul, .004, TRICO, 6); r.append(c)
+    aba.cx = ab.cx; c.mais(copa, '#efc878', .01, PALHA, 5).mais(aba, '#efc878', .02, PALHA, 5); r.append(c)
+    c = pe('fitaChapeu', 1100, rigido('Head'), passo=.0068); c.mais(pregas(toro((X, 1.635, -.022), .197, .0165, None, 1.6), .001, 30, 0, 0.1), '#d8484a', .004, TRICO, 6); r.append(c)
     w0 = pesos(E, TRONCO, 5); w1 = saia(.8, .4, .85)
     def wc(p):
         a, b, k = w0(p), w1(p), suave(.88, .76, p[:, 1]); d = {n: v * (1 - k) for n, v in a.items()}
@@ -355,11 +352,11 @@ def tome():
     def corte(p): y = p[:, 1]; return np.where(p[:, 2] > .02, np.abs(p[:, 0] - X) - np.maximum(np.clip(y - .98, 0, 1) * .55, np.clip(.62 - y, 0, 1) * .22) + .003, 9.)
     u = lambda p: np.maximum(np.minimum(np.minimum(j(p), k_(p)), 9), .8 - p[:, 1]); u.cx = (np.array([X, .97, 0]), .24)
     v = lambda p: np.maximum(u(p), -corte(p)); v.cx = u.cx; s_ = lambda p: np.maximum(ab_(p), -corte(p)); s_.cx = ab_.cx; c.mais(onda(v, .002, 16, 1), am, .02, VINIL).mais(onda(s_, .002, 16, 1), am, .05, VINIL); r.append(c)
-    d = pe('detalhes', 3600, wc, passo=.0062); d.mais(cone_ondas(.33, .352, .264, .262, 6, .0145, .94, .006, .019, 1), '#e8a015', .003, VINIL).menos(caps((X, .2, .25), (X, .45, .25), .06), .004)
+    d = pe('detalhes', 3600, wc, passo=.0062); d.mais(cone_ondas(.33, .352, .264, .262, 6, .0145, .94, .006, .019, 1), '#3f8a48', .003, VINIL).menos(caps((X, .2, .25), (X, .45, .25), .06), .004)
     for y in (.72, .82, .92): z = frente(c, X + .03, y); d.mais(caps((X - .012, y, z + .007), (X + .052, y, z + .005), .0085), '#7a4a2a', .002, MADEIRA, 5).mais(elip((X + .02, y, z + .008), (.01, .015, .011)), creme, .002, TRICO, 8)
     for s in (-1, 1):
-        z = frente(c, X + s * .125, .6); d.mais(caixa((X + s * .125, .585, z), (.052, .052, .013), .012, (-7, s * 27, 0)), am, .004, VINIL).mais(caixa((X + s * .125, .632, z + .004), (.056, .016, .014), .012, (-7, s * 27, 0)), '#e8a015', .003, VINIL)
-        d.mais(mecha([(X + s * .06, 1.15, -.03), (X + s * .1, 1.115, .06), (X + s * .07, 1.05, .125), (X + s * .025, .985, .15)], .036, .013, (X, 1.0, 0), n=12, ponta=.5, vinco=0), '#e8a015', .003, VINIL)
+        z = frente(c, X + s * .125, .6); d.mais(caixa((X + s * .125, .585, z), (.052, .052, .013), .012, (-7, s * 27, 0)), am, .004, VINIL).mais(caixa((X + s * .125, .632, z + .004), (.056, .016, .014), .012, (-7, s * 27, 0)), '#3f8a48', .003, VINIL)
+        d.mais(mecha([(X + s * .06, 1.15, -.03), (X + s * .1, 1.115, .06), (X + s * .07, 1.05, .125), (X + s * .025, .985, .15)], .036, .013, (X, 1.0, 0), n=12, ponta=.5, vinco=0), '#3f8a48', .003, VINIL)
     r.append(d); l = pe('gola', 1200, w0, passo=.0072); l.mais(pregas(toro((X, 1.14, -.004), .088, .038, (8, 0, 0), .8), .006, 14, 1.0, .99), '#d8484a', .02, TRICO, 5); r.append(l)
     for l in ('Left', 'Right'):
         braco_simples(r, E, l, pele, am, VINIL, 1, .047, True, .038, azul); K, P = E[l + 'Leg'][0], E[l + 'Foot'][0]; x = P[0]; w = pesos(E, pernas(l), 6)
@@ -368,10 +365,10 @@ def tome():
         g = pe('sola' + l, 1000, w, passo=.006); g.mais(toro((x, .295, -.026), .067, .0165), creme, .003, VINIL).mais(caixa((x, .015, .024), (.074, .017, .126), .015), creme, .003, VINIL); r.append(g)
     return r
 
-CABECA = dict(brisa=(1.4, 1.225, .0), bento=(1.42, 1.235, .035), celeste=(1.34, 1.23, .035), tome=(1.34, 1.23, .03), ravi=(1.62, 1.44, .0))  # escala, altura do pescoço, quanto desce
-FINO = dict(brisa=(.74, .66), bento=(.74, .72), celeste=(.78, .8), tome=(.88, .85), ravi=(.8, .72))  # grossura de braços e pernas
+CABECA = dict(nara=(1.4, 1.225, .0), bento=(1.42, 1.235, .035), celeste=(1.34, 1.23, .035), jatoba=(1.34, 1.23, .03), ravi=(1.62, 1.44, .0))  # escala, altura do pescoço, quanto desce
+FINO = dict(nara=(.74, .66), bento=(.74, .72), celeste=(.78, .8), jatoba=(.88, .85), ravi=(.8, .72))  # grossura de braços e pernas
 def cartum(n, p, V):
-    k, y0, dy = CABECA[n]; E = RAVI if n == 'ravi' else BRISA
+    k, y0, dy = CABECA[n]; E = RAVI if n == 'ravi' else NARA
     if getattr(p.w, 'osso', '') == 'Head' or p.nome == 'cabelo': c = np.array([.005, y0, -.02 if n != 'ravi' else -.05]); return c + (V - c) * k - np.array([0, dy, 0])
     for l in ('Left', 'Right'):
         if not p.nome.endswith(l): continue

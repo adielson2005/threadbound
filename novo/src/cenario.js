@@ -1,8 +1,8 @@
-// O mundo visível: terreno de colcha costurada, mar, céu, grama, árvores e as construções.
+// O mundo visível: terreno macio em manchas de cor, mar, céu, grama, árvores e as construções.
 import * as THREE from 'three';
 import { X0, Z0, LARG, PROF, CEL, NX, NZ, H, altura, caminho, ruido, fbm, inclinacao, LUGAR } from './mapa.js';
 import { U, comum, estampas, GLSL_CONTRALUZ, materialPano } from './materiais.js';
-import { instancias, boneco, PANO } from './modelos.js';
+import { instancias, boneco, geometria, PANO } from './modelos.js';
 import { cilindro, caixa, ventos, formas, remover } from './fisica.js';
 import { naObra } from './brinquedos.js';
 const V = (x, y, z) => new THREE.Vector3(x, y, z);
@@ -30,20 +30,18 @@ function terreno(cena) {
       float h1(vec2 p){ return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5); }`)
       .replace('#include <color_fragment>', `{
       vec4 R1=texture2D(tRuido,vP.xz*.021), R2=texture2D(tRuido,vP.xz*.13); vec4 A=texture2D(tAlt,${uvAlt('vP.x', 'vP.z')});
-      vec2 q=vP.xz/6.4+(R1.gb-.5)*.55; vec2 c=floor(q),f=fract(q); float k=h1(c), k2=h1(c+7.3);
-      vec3 gA=vec3(.29,.56,.13),gB=vec3(.46,.66,.15),gC=vec3(.17,.47,.19),gD=vec3(.62,.70,.20); vec3 gr=k<.3?gA:k<.58?gB:k<.86?gC:gD; gr=mix(gr,gA,.3); 
-      float borda=min(min(f.x,1.-f.x),min(f.y,1.-f.y))*6.4; float ao=smoothstep(0.,.55,borda);
-      float ao2=ao; float ladoX=step(min(f.x,1.-f.x),min(f.y,1.-f.y)); float fio=fract((ladoX>.5?q.y:q.x)*6.4*2.4); float ponto=smoothstep(.045,.02,abs(borda-.3))*smoothstep(.08,.16,fio)*smoothstep(.72,.64,fio);
-      vec3 re=texture(tRel,vec3(vP.xz*.55,8.)).xyz-vec3(.502,.502,.627); float pc=k2<.33?1.:k2<.6?3.:0.; 
+      float n=R1.r+(R2.r-.5)*.1; vec3 gA=vec3(.33,.60,.13); // manchas de cor soltas, sem grade
+      vec3 gr=mix(vec3(.20,.50,.17),gA,smoothstep(.36,.40,n)); gr=mix(gr,vec3(.46,.68,.15),smoothstep(.50,.54,n)); gr=mix(gr,vec3(.60,.72,.20),smoothstep(.63,.67,n));
+      vec3 re=(texture(tRel,vec3(vP.xz*.55,8.)).xyz-vec3(.502,.502,.627))*.3; 
       gr*=(.86+.3*R2.r)*(1.+re.z*.8); 
-      vec3 cor=gr*mix(.66,1.,ao); cor=mix(cor,vec3(1.,.93,.74),ponto*.85);
+      vec3 cor=gr; 
       vec3 areia=vec3(.93,.74,.46)*(.86+.28*R2.r); areia*=1.-.1*smoothstep(.35,.65,sin((vP.x+vP.z*.4+R1.r*9.)*2.6)*.5+.5);
-      float hh=vP.y+(R2.r-.5)*.9; cor=mix(areia,cor,smoothstep(1.45,1.8,hh)); cor=mix(cor,vec3(1.,.93,.74),smoothstep(.07,.03,abs(hh-1.86))*step(.4,fract((vP.x+vP.z)*1.1))*.8);
+      float hh=vP.y+(R2.r-.5)*.9; cor=mix(areia,cor,smoothstep(1.45,1.8,hh));
       vec4 pd=texture(tCor,vec3(vP.xz*.2,9.)); vec3 pr=texture(tRel,vec3(vP.xz*.2,9.)).xyz-vec3(.502,.502,.627); vec3 trilha=mix(sqrt(vec3(.86,.62,.42)),sqrt(pd.rgb/max(pd.a,.01)),pd.a); trilha*=trilha*(1.+pr.z)*(.85+.3*R2.r);
       float cm=smoothstep(.35,.55,A.g+(R2.r-.5)*.3); cor=mix(cor,trilha,cm); re=mix(re,pr,cm);
-      // barranco: camadas de feltro empilhadas
+      // barranco: camadas de terra empilhadas
       float ing=smoothstep(.80,.70,vNo.y); float cy=vP.y*1.15+(R1.r-.5)*2.2, fa=floor(cy), fr=fract(cy); float kk=h1(vec2(fa,3.)); vec3 b1=kk<.25?vec3(.80,.36,.22):kk<.5?vec3(.93,.62,.36):kk<.75?vec3(.62,.27,.30):vec3(.96,.78,.52);
-      float lado=abs(vNo.x)>abs(vNo.z)?vP.z:vP.x; float pt=smoothstep(.05,.02,abs(fr-.82))*smoothstep(.1,.16,fract(lado*1.3))*smoothstep(.75,.68,fract(lado*1.3)); b1*=(.62+.45*smoothstep(0.,.5,fr))*(.85+.3*R2.r); b1=mix(b1,vec3(1.,.93,.78),pt*.8);
+      b1*=(.62+.45*smoothstep(0.,.5,fr))*(.85+.3*R2.r); 
       cor=mix(cor,b1,ing); re*=1.-ing; float molhado=smoothstep(.75,.1,vP.y); cor*=mix(1.,.62,molhado); gN=vec3(re.x,0.,re.y)*(1.-molhado);
       diffuseColor.rgb=cor; }`)
       .replace('#include <normal_fragment_maps>', 'normal=normalize(normal+(viewMatrix*vec4(gN,0.)).xyz*.8);')
@@ -134,7 +132,7 @@ function folhagem(cena, arvores, coqueiros) {
   const o2 = new THREE.InstancedMesh(g2, mat(null), coqueiros.length); coqueiros.forEach((a, i) => { ob.position.set(a.x, a.y, a.z); ob.rotation.set(0, a.ry, 0); ob.scale.setScalar(a.e); ob.updateMatrix(); o2.setMatrixAt(i, ob.matrix); o2.setColorAt(i, cr.set(i % 3 ? '#5fae4a' : '#8cc04a')); }); o2.castShadow = o2.receiveShadow = true; o2.computeBoundingSphere(); cena.add(o2);
 }
 
-export function fio(cena, pts, r, cor, brilho = 1, seg = 60) { const g = new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), seg, r, 6), m = new THREE.MeshBasicMaterial({ color: new THREE.Color(cor).multiplyScalar(brilho) }); comum(m, null, 'basico'); const o = new THREE.Mesh(g, m); cena.add(o); return o; }
+function fio(cena, pts, r, cor, brilho = 1, seg = 60) { const g = new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), seg, r, 6), m = new THREE.MeshBasicMaterial({ color: new THREE.Color(cor).multiplyScalar(brilho) }); comum(m, null, 'basico'); const o = new THREE.Mesh(g, m); cena.add(o); return o; }
 
 export function criarCenario(cena, nivel) {
   texturas(); ceu(cena); terreno(cena); const agua = mar(cena);
@@ -145,17 +143,17 @@ export function criarCenario(cena, nivel) {
   for (const [n, x, z, e] of casas) { const ry = olhar(x, z, ...(Math.hypot(x, z - 16) < 24 ? [0, 16] : [x * .4, 20])); const q = por(n, x, z, { ry, e, dy: -.05 }); const [w, h, d] = n === 'casaA' ? [1.9, 1.45, 1.7] : n === 'casaB' ? [1.6, 1.75, 1.5] : [2.2, 1.35, 1.6]; const y = q.y; caixa(x, z, (w + .32) * e, (d + .3) * e, ry, y - 1, y + (h + 1.85) * e, { telha: 1.35 / w }); }
   const f = por('fonte', 0, 16, { e: 1 }); cilindro(0, 16, 2.35, f.y - 1, f.y + .66); cilindro(0, 16, .5, f.y, f.y + 2.6);
   { const b = por('barraca', 8.6, 21.5, { ry: olhar(8.6, 21.5, 0, 16) }); caixa(b.x, b.z, 1.7, 1.15, b.ry, b.y - 1, b.y + 1.1); caixa(b.x, b.z, 1.85, 1.45, b.ry, b.y + 2.35, b.y + 3.0, { telha: 0, plataforma: true }); }
-  { const q = por('farol', ...LUGAR.farol, { ry: 0, dy: -.1 }); cilindro(q.x, q.z, 2.35, q.y - 1, q.y + 10.9); cilindro(q.x, q.z, 1.75, q.y + 10.5, q.y + 10.95); cilindro(q.x, q.z, .8, q.y + 10.9, q.y + 13); }
+  { const q = por('arvoreCeu', ...LUGAR.arvore, { ry: 0, dy: -.2 }); cilindro(q.x, q.z, 2.1, q.y - 1, q.y + 7.5); }
   { const [x, z] = LUGAR.moinho, m = boneco('moinho'); m.position.set(x, altura(x, z) - .1, z); m.rotation.y = .7; m.scale.setScalar(1.15); cena.add(m); cilindro(x, z, 2.35, m.position.y - 1, m.position.y + 7.4, { cone: .75 }); M.moinho = m; M.animar.push(t => { m.pecas.pas.rotation.z = -t * .55; }); }
   // --- cercas, postes, tralhas ---
   for (const [x, z, a] of [[-9.5, 27.5, .3], [9.6, 29, -.35], [15.5, 18.5, 1.57], [-15.5, 17.5, 1.57], [25, 31, .6], [-24, 33, -.5], [-27.5, 36, .8]]) { const q = por('cerca', x, z, { ry: a }); caixa(x, z, 1.55, .14, a, q.y - .5, q.y + .85, { vaza: true }); }
   for (const [x, z, a] of [[5.5, 9, 2.2], [-5.5, 9, .9], [6.2, 27, -2.2], [-6, 24.5, -.6], [-24, 7.5, 0], [25.5, 8, 3], [3.2, 44, 3.1], [-1.2, -13, 0], [-5, -27, 0], [5, -43, 2.6]]) { const q = por('poste', x, z, { ry: a, e: Math.hypot(x, z - 16) < 14 ? 1.75 : 1.12 }); cilindro(x, z, .2, q.y - 1, q.y + 3.2, { vaza: true }); }
   for (const [n, x, z, r, h] of [['barril', 13.6, 22, .5, 1.05], ['barril', 14.6, 21, .5, 1.05], ['caixote', 11.8, 24.4, .5, 1], ['barril', -15.4, 14.2, .5, 1.05], ['caixote', -54, 36.2, .5, 1], ['barril', -53, 31.8, .5, 1.05], ['caixote', 8, 62, .5, 1]]) { const q = por(n, x, z, { ry: x * 1.3 }); n === 'barril' ? cilindro(x, z, r, q.y - .5, q.y + h) : caixa(x, z, r, r, x * 1.3, q.y - .5, q.y + h); }
   for (const [x, z, a] of [[1.9, 53, 0], [-16.5, 8.6, 3.6], [16.4, 8.6, -.5], [-2.6, 1, 1.4], [-17, 23.2, 2.9]]) por('placa', x, z, { ry: a });
-  for (const [x, z, e, h] of [[-26, -12, 1, 2], [-24, -16.5, .8, 1.6], [32, -26, 1.25, 2.5], [59, -2, 1.1, 2.2], [-13, 58, 1, 2], [-98, 37, 1.5, 3], [14, -106, 1.3, 2.6], [-14, -121, 1.2, 2.4]]) { const q = por('carretel', x, z, { ry: x, e, dy: -.12 }); cilindro(x, z, e, q.y, q.y + h); }
-  for (const [x, z, e] of [[-29, 14, 1.3], [27, 15, 1.1], [55, -24, 1.5], [-9, -36, 1.2], [13, -46, 1.3], [-56, -14, 1.2]]) { const q = por('alfineteiro', x, z, { ry: x, e }); cilindro(x, z, .85 * e, q.y - .5, q.y + 1.0 * e); }
-  for (const [x, z, a] of [[34, 6, .4], [-14, -40, -.5], [62, -16, 1.4], [-116, 20, .5]]) { const q = por('tesourao', x, z, { ry: a, rz: .1, dy: -.5, e: 1.15 }); cilindro(x, z, .55, q.y, q.y + 4); }
-  for (let i = 0; i < 5; i++) { const q = por('novelo', [10, -8, 24, -20, 40][i], [50, 52, -6, -24, 12][i], { e: [1.1, .8, 1.2, .9, 1][i], rx: i, dy: .6 }); cilindro(q.x, q.z, q.e * .92, q.y - 1, q.y + q.e * .8); }
+  for (const [x, z, e, h] of [[-26, -12, 1, 2], [-24, -16.5, .8, 1.6], [32, -26, 1.25, 2.5], [59, -2, 1.1, 2.2], [-13, 58, 1, 2], [-98, 37, 1.5, 3], [14, -106, 1.3, 2.6], [-14, -121, 1.2, 2.4]]) { const q = por('vaso', x, z, { ry: x, e, dy: -.12 }); cilindro(x, z, e, q.y, q.y + h); }
+  for (const [x, z, e] of [[-29, 14, 1.3], [27, 15, 1.1], [55, -24, 1.5], [-9, -36, 1.2], [13, -46, 1.3], [-56, -14, 1.2]]) { const q = por('arbusto', x, z, { ry: x, e }); cilindro(x, z, .85 * e, q.y - .5, q.y + 1.0 * e); }
+  for (const [x, z, a] of [[34, 6, .4], [-14, -40, -.5], [62, -16, 1.4], [-116, 20, .5]]) { const q = por('cristal', x, z, { ry: a, rz: .1, dy: -.5, e: 1.15 }); cilindro(x, z, .55, q.y, q.y + 4); }
+  for (let i = 0; i < 5; i++) { const q = por('bola', [10, -8, 24, -20, 40][i], [50, 52, -6, -24, 12][i], { e: [1.1, .8, 1.2, .9, 1][i], rx: i, dy: .6 }); cilindro(q.x, q.z, q.e * .92, q.y - 1, q.y + q.e * .8); }
   // --- píer e barcos ---
   M.pier = []; for (let i = 0; i < 4; i++) { const x = -56 - i * 4, z = 34; (L.pier ??= []).push({ x, z, y: 1.35, ry: Math.PI / 2 }); } caixa(-62, 34, 8, 1.1, 0, -3, 1.36);
   const barcos = [[-66, 39, .5], [14, 74, 1.1], [-20, 76, -.7]].map(([x, z, a]) => { const b = boneco('barco'); b.position.set(x, 0, z); b.rotation.y = a; b.scale.setScalar(1.25); cena.add(b); return b; }); M.animar.push(t => barcos.forEach((b, i) => { b.position.y = -.35 + Math.sin(t * .9 + i * 2) * .12; b.rotation.z = Math.sin(t * .8 + i) * .06; b.rotation.x = Math.sin(t * .63 + i) * .04; }));
@@ -168,22 +166,24 @@ export function criarCenario(cena, nivel) {
   const livre = (x, z, d) => altura(x, z) > 2 && caminho(x, z) < .04 && Math.hypot(x, z - 16) > 21.5 && Math.hypot(x + 46, z + 22) > 9 && Math.hypot(x - 2, z + 52) > 10 && Math.hypot(x + 36, z + 8) > 9 && !casas.some(c => Math.hypot(c[1] - x, c[2] - z) < 5.5) && !arv.some(a => Math.hypot(a.x - x, a.z - z) < d);
   for (let i = 0; i < 900 && arv.length < 74; i++) { const nb = i < 420, a = rnd(0, 6.283), r = rnd(16.5, 27), x = nb ? 46 + Math.cos(a) * r : rnd(-62, 66), z = nb ? -12 + Math.sin(a) * r : rnd(-60, 52); if (nb && arv.length > 34) continue; if (Math.hypot(x - 46, z + 12) < 15.5 || !livre(x, z, nb ? 3.4 : 5)) continue; const e = rnd(1.0, 1.65); arv.push({ x, z, y: altura(x, z) - .1, ry: rnd(0, 6), e, cor: cores[Math.floor(rnd(0, 7.99))] }); cilindro(x, z, .34 * e, altura(x, z) - 1, altura(x, z) + 2.6 * e, { vaza: true }); }
   // abre espaço para os brinquedos
-  const limpa = (lista, r) => { for (let i = lista.length - 1; i >= 0; i--) { const q = lista[i]; if (!naObra(q.x, q.z, r)) continue; const f = formas.find(f => f.x === q.x && f.z === q.z); if (f) remover(f); lista.splice(i, 1); } }; limpa(arv, 2.2); for (const n of ['pedra1', 'novelo', 'carretel', 'alfineteiro']) limpa(L[n], .8);
+  const limpa = (lista, r) => { for (let i = lista.length - 1; i >= 0; i--) { const q = lista[i]; if (!naObra(q.x, q.z, r)) continue; const f = formas.find(f => f.x === q.x && f.z === q.z); if (f) remover(f); lista.splice(i, 1); } }; limpa(arv, 2.2); for (const n of ['pedra1', 'bola', 'vaso', 'arbusto']) limpa(L[n], .8);
   L.tronco = arv;
   for (const [x, z] of [[-9, 63], [9, 66], [-16, 66], [18, 60], [-5, 77], [25, 56], [-26, 52], [32, 53], [-44, 42], [-49, 28], [44, 40], [-107, 21], [-117, 31], [-113, 34], [15, 71], [57, 14]]) { const y = altura(x, z); if (y < .3) continue; const e = rnd(.95, 1.35); coq.push({ x, z, y: y - .1, ry: rnd(0, 6), e }); cilindro(x, z, .26, y - 1, y + 3, { vaza: true }); }
   L.coqueiro = coq; folhagem(cena, arv, coq);
   // --- arena do chefe ---
-  { const [x, z] = LUGAR.arena; for (let i = 0; i < 9; i++) { const a = i / 9 * 6.283 + .35; if (Math.abs(Math.sin(a) - 1) < .1) continue; const X = x + Math.cos(a) * 17.6, Z = z + Math.sin(a) * 17.6; if (Z > z + 15) continue; const q = por(i % 2 ? 'tesourao' : 'carretel', X, Z, { ry: a, e: i % 2 ? 1.3 : 1.6, dy: -.4 }); cilindro(X, Z, i % 2 ? .7 : 1.6, q.y - 1, q.y + 4); } }
-  for (const n in L) { const qtd = { casaA: 2, casaB: 2, casaC: 2, farol: 2 }[n] || 1; const blocos = new Map(); for (const q of L[n]) { const ch = n === 'ilhaLonge' ? 0 : Math.floor(q.x / 48) + ',' + Math.floor(q.z / 48); blocos.has(ch) ? blocos.get(ch).push(q) : blocos.set(ch, [q]); }
+  { const [x, z] = LUGAR.arena; for (let i = 0; i < 9; i++) { const a = i / 9 * 6.283 + .35; if (Math.abs(Math.sin(a) - 1) < .1) continue; const X = x + Math.cos(a) * 17.6, Z = z + Math.sin(a) * 17.6; if (Z > z + 15) continue; const q = por('cristal', X, Z, { ry: a, e: i % 2 ? 1.3 : .95, dy: -.4 }); cilindro(X, Z, i % 2 ? .7 : 1.6, q.y - 1, q.y + 4); } }
+  for (const n in L) { const qtd = { casaA: 2, casaB: 2, casaC: 2, arvoreCeu: 2 }[n] || 1; const blocos = new Map(); for (const q of L[n]) { const ch = n === 'ilhaLonge' ? 0 : Math.floor(q.x / 48) + ',' + Math.floor(q.z / 48); blocos.has(ch) ? blocos.get(ch).push(q) : blocos.set(ch, [q]); }
     for (const b of blocos.values()) for (let k = 0; k < qtd; k++) { const o = instancias(n, b, PANO, k); if (n === 'pedra2' || n === 'ilhaLonge') o.castShadow = false; cena.add(o); } }
   // --- bandeirinhas de festa junina na praça ---
   { const B = [], cs = ['#e0452f', '#ffc62e', '#2f7fb8', '#4fae7a', '#f7a8c6', '#ffffff'], P0 = [[5.5, 9], [-5.5, 9], [-6, 24.5], [6.2, 27]].map(([x, z]) => V(x, altura(x, z) + 5.35, z)); const pares = [[P0[0], P0[1]], [P0[1], P0[2]], [P0[2], P0[3]], [P0[3], P0[0]], [P0[0], P0[2]], [P0[1], P0[3]]];
     for (const [a, b] of pares) { const n = Math.round(a.distanceTo(b) / .5), pt = []; for (let i = 0; i <= n; i++) { const t = i / n, p = a.clone().lerp(b, t); p.y -= Math.sin(t * Math.PI) * a.distanceTo(b) * .045; pt.push(p); if (i && i < n) B.push({ x: p.x, y: p.y, z: p.z, ry: Math.atan2(b.x - a.x, b.z - a.z) + Math.PI / 2, e: 1.05, cor: cs[(B.length * 7) % 6] }); } fio(cena, pt, .012, '#fff3d6', 1, 24); }
     const o = instancias('bandeirinha', B); cena.add(o); }
-  // --- o Fio do Mundo no céu: inteiro até as outras ilhas, menos um, cortado ---
-  const topoF = V(2, altura(2, -52) + 14.2, -52); M.topoFarol = topoF;
-  fio(cena, [topoF, V(-60, 75, -100), V(-140, 60, -130), V(-196, 24, -130)], .34, '#ffb52e', 1.7); fio(cena, [topoF, V(60, 80, -110), V(140, 62, -150), V(186, 34, -150)], .34, '#ffb52e', 1.7);
-  fio(cena, [topoF, V(8, 40, -80), V(22, 46, -108), V(26, 30, -122), V(24, 20, -124)], .3, '#ff5a3c', 1.5);
+  // --- estrelas: aparecem na abertura (e se apagam uma a uma) e voltam no fim do capítulo ---
+  const topoF = V(2, altura(2, -52) + 14.2, -52); M.topoArvore = topoF;
+  { const N = 26, q = Array.from({ length: N }, (_, i) => { const a = i * 2.4, r = 22 + 92 * Math.sqrt((i + .5) / N); return { x: 6 + Math.cos(a) * r * 1.35, y: 66 + Math.sin(a) * r * .42, z: -168 + Math.sin(i * 7.3) * 14, e: 3.6 + (i * 5 % 4) * 1.1 }; });
+    const o = new THREE.InstancedMesh(geometria('estrela'), new THREE.MeshBasicMaterial({ color: new THREE.Color('#ffd75a').multiplyScalar(1.7), fog: false }), N), ob = new THREE.Object3D(); o.frustumCulled = false; o.visible = false; cena.add(o); let t0 = null, volta = true;
+    M.acenderCeu = v => { t0 = null; volta = v; o.visible = true; }; M.apagaCeu = () => { o.visible = false; };
+    M.animar.push(t => { if (!o.visible) return; t0 ??= t; const T = t - t0; q.forEach((s, i) => { const k = volta ? Math.min(1, Math.max(0, (T - i * .1) * 2.4)) : 1 - Math.min(1, Math.max(0, (T - .7 - i * .27) * 2.6)), p = k * k * (3 - 2 * k); ob.position.set(s.x, s.y, s.z); ob.rotation.set(0, Math.sin(t * .8 + i) * .35, Math.sin(t * .5 + i * 2) * .2); ob.scale.setScalar(Math.max(.001, s.e * p * (1 + Math.sin(t * 3 + i) * .06 + Math.sin(k * 3.14) * .5))); ob.updateMatrix(); o.setMatrixAt(i, ob.matrix); }); o.instanceMatrix.needsUpdate = true; }); }
   // --- ventos (colunas de ar que levantam a sombrinha) ---
   M.vento = (x, z, r, y0, y1, forca = 1) => { ventos.push({ x, z, r, y0, y1, forca }); const g = new THREE.CylinderGeometry(r, r * .85, y1 - y0, 20, 1, true), m = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, side: THREE.DoubleSide, uniforms: { uTempo: U.tempo }, vertexShader: 'varying vec2 vUv; void main(){ vUv=uv; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }', fragmentShader: 'varying vec2 vUv; uniform float uTempo; void main(){ float a=0.; for(int i=0;i<3;i++){ float k=float(i); float l=fract(vUv.y*1.4-uTempo*(.55+k*.13)+vUv.x*(2.+k)+k*.37); a+=smoothstep(.09,.0,abs(l-.5))*smoothstep(.25,.6,fract(vUv.x*3.+k*.31+uTempo*.05)); } a*=smoothstep(0.,.12,vUv.y)*smoothstep(1.,.65,vUv.y); gl_FragColor=vec4(vec3(1.,1.,.95),a*.5); }' }), o = new THREE.Mesh(g, m); o.position.set(x, (y0 + y1) / 2, z); o.renderOrder = 4; cena.add(o); };
   M.grama = tufos(cena, nivel.grama, nivel.raioGrama, false); M.flores = tufos(cena, Math.round(nivel.grama * .1), nivel.raioGrama, true); M.agua = agua; M.arv = arv; return M;

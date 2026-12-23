@@ -4,10 +4,10 @@ import * as THREE from 'three';
 import { comum, GLSL_CEL } from './materiais.js';
 // alturas na pose de origem do esqueleto (m)
 const ROSTOS = { // medidas da cabeça antes da escala de cartum (a escala vem com a malha)
-  brisa: { olho: [.074, 1.44, .066, .078], iris: '#e08a1e', pele: '#c08a70', cilio: 1, boca: [1.318, .062, .05], sob: ['#1c1024', 1.55, .042, .0095] },
+  nara: { olho: [.074, 1.44, .066, .078], iris: '#e08a1e', pele: '#c08a70', cilio: 1, boca: [1.318, .062, .05], sob: ['#1c1024', 1.55, .042, .0095] },
   bento: { olho: [.076, 1.447, .068, .07], iris: '#a35a24', pele: '#b07c60', cilio: 0, boca: [1.322, .08, .06], sob: ['#1c1024', 1.54, .046, .013] },
   celeste: { olho: [.08, 1.44, .056, .058], iris: '#8a5226', pele: '#a87459', cilio: 1, boca: [1.31, .06, .046], sob: ['#efe9f5', 1.522, .04, .011] },
-  tome: { olho: [.064, 1.47, .052, .054], iris: '#2f8fd0', pele: '#e6b698', cilio: 0, boca: [1.33, .05, .045], sob: ['#ffffff', 1.55, .05, .019] },
+  jatoba: { olho: [.064, 1.47, .052, .054], iris: '#2f8fd0', pele: '#e6b698', cilio: 0, boca: [1.33, .05, .045], sob: ['#ffffff', 1.55, .05, .019] },
   ravi: { olho: [.064, 1.632, .052, .058], iris: '#d8263f', pele: '#e3b99b', cilio: 0, boca: [1.532, .056, .044], sob: ['#1c1024', 1.708, .044, .0115], um: -1 },
 };
 const lisa = o => new THREE.MeshLambertMaterial({ transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2, ...o });

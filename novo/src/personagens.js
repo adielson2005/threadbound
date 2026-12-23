@@ -6,11 +6,11 @@ import { comum, contorno, materialPano } from './materiais.js';
 import { Rosto } from './rosto.js';
 const EU = new THREE.Euler(), V = () => new THREE.Vector3(), a1 = V(), a2 = V(), a3 = V(), q1 = new THREE.Quaternion(), q2 = new THREE.Quaternion(), q3 = new THREE.Quaternion();
 export const ROUPAS = {
-  lilas: { nome: 'Lilás de Aurélia', cor: null, sapato: null, lenco: '#ffc62e', preco: 0 },
+  lilas: { nome: 'Vestido Lilás', cor: null, sapato: null, lenco: '#ffc62e', preco: 0 },
   chita: { nome: 'Chita Vermelha', cor: '#d8203f', est: 1, esc: 2.6, sapato: '#ffc62e', lenco: '#2f9f6a', preco: 15 },
-  mar: { nome: 'Renda do Mar', cor: '#1f83c4', est: 3, esc: 5, sapato: '#ffffff', lenco: '#ff7a5a', preco: 20 },
+  mar: { nome: 'Onda do Mar', cor: '#1f83c4', est: 3, esc: 5, sapato: '#ffffff', lenco: '#ff7a5a', preco: 20 },
   junina: { nome: 'Noite de São João', cor: '#f0842a', est: 2, esc: 4.5, sapato: '#6b4aa0', lenco: '#6b4aa0', preco: 25 },
-  ouro: { nome: 'Fio de Ouro', cor: '#f2b01e', est: 7, esc: 2.4, sapato: '#b3123b', lenco: '#b3123b', preco: -1 },
+  ouro: { nome: 'Luar de Ouro', cor: '#f2b01e', est: 7, esc: 2.4, sapato: '#b3123b', lenco: '#b3123b', preco: -1 },
 };
 let indice, buf; // malhas esculpidas
 function malhaDe(id, esqueleto) {
@@ -69,6 +69,6 @@ export class Lenco {
   }
 }
 export async function carregarPersonagens(ler) {
-  const [ix, b, eB, eR] = await Promise.all([ler('bonecos.json', 'json'), ler('bonecos.bin', 'bin'), ler('brisa.glb', 'bin'), ler('ravi.glb', 'bin')]); indice = ix; buf = b; const L = new GLTFLoader(), g = async (id, e) => new Personagem(await L.parseAsync(e.slice(0), ''), id), r = {};
-  for (const id of ['brisa', 'bento', 'celeste', 'tome']) r[id] = await g(id, eB); r.ravi = await g('ravi', eR); return r;
+  const [ix, b, eB, eR] = await Promise.all([ler('bonecos.json', 'json'), ler('bonecos.bin', 'bin'), ler('nara.glb', 'bin'), ler('ravi.glb', 'bin')]); indice = ix; buf = b; const L = new GLTFLoader(), g = async (id, e) => new Personagem(await L.parseAsync(e.slice(0), ''), id), r = {};
+  for (const id of ['nara', 'bento', 'celeste', 'jatoba']) r[id] = await g(id, eB); r.ravi = await g('ravi', eR); return r;
 }

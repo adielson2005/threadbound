@@ -39,14 +39,8 @@ const desenhos = {
     for (let i = 0; i < 8; i++) for (let j = 0; j < 8; j++) { const v = (i + j) % 2, a = i * 32, b = j * 32; for (let k = 0; k < 4; k++) { x.fillStyle = `rgba(${k % 2 ? '255,235,180' : '110,60,20'},.25)`; h.fillStyle = `rgb(${[120, 200, 190, 110][k]},0,0)`.replace(/rgb\((\d+),0,0\)/, 'rgb($1,$1,$1)'); const q = v ? [a + 1, b + k * 8, 30, 7] : [a + k * 8, b + 1, 7, 30]; x.fillRect(...q); h.fillRect(...q); } }
   },
   6(x, h) { emenda(x, x => { for (let i = 0; i < 4; i++) for (let j = 0; j < 4; j++) { const a = i * 64 + 32, b = j * 64 + 32; x.strokeStyle = 'rgba(214,150,110,.8)'; x.lineWidth = 4; x.beginPath(); x.arc(a, b, 22, 0, 7); x.stroke(); for (let k = 0; k < 6; k++) disco(x, a + Math.cos(k * 1.047) * 12, b + Math.sin(k * 1.047) * 12, 4.5, 'rgba(190,110,90,.85)'); disco(x, a + 32, b + 32, 8, 'rgba(190,110,90,.7)'); } }); h.drawImage(x.canvas, 0, 0); },
-  7(x, h) { // telhado de colcha: retalhos com pesponto
-    const cs = ['255,255,255', '120,30,20', '255,214,90', '60,20,60', '255,150,140', '255,255,255'];
-    for (let i = 0; i < 4; i++) for (let j = 0; j < 4; j++) { const a = i * 64, b = j * 64, k = (i * 7 + j * 3 + (i * j) % 3) % 6; x.fillStyle = `rgba(${cs[k]}${k === 0 || k === 5 ? ',.05)' : ',.13)'}`; x.fillRect(a, b, 64, 64);
-      if (k === 0) for (let m = 0; m < 4; m++) for (let n = 0; n < 4; n++) disco(x, a + 8 + m * 16, b + 8 + n * 16, 3.4, 'rgba(255,255,255,.75)');
-      if (k === 2) { x.fillStyle = 'rgba(255,255,255,.4)'; for (let m = 0; m < 4; m++) x.fillRect(a + m * 16, b, 7, 64); }
-      if (k === 4) flor(x, x.canvas.getContext('2d'), a + 32, b + 32, 22, 'rgba(255,240,220,.8)', '#ffc62e', i);
-      const g = h.createRadialGradient(a + 32, b + 32, 4, a + 32, b + 32, 42); g.addColorStop(0, '#d8d8d8'); g.addColorStop(1, '#303030'); h.fillStyle = g; h.fillRect(a, b, 64, 64);
-      x.strokeStyle = 'rgba(255,246,224,.95)'; x.lineWidth = 2.6; x.setLineDash([7, 5]); x.strokeRect(a + 5, b + 5, 54, 54); x.setLineDash([]); }
+  7(x, h) { // telhas em escama
+    for (let j = 8; j >= -1; j--) for (let i = -1; i < 5; i++) { const a = i * 64 + (j & 1) * 32 + 32, b = j * 32, k = ((i + 4) % 4 * 7 + (j + 8) % 8 * 3) % 5; for (const [z, c, s] of [[x, k > 2 ? 'rgba(255,255,255,.1)' : 'rgba(110,20,30,.09)', 'rgba(70,10,30,.32)'], [h, '#b8b8b8', '#303030']]) { z.fillStyle = c; z.strokeStyle = s; z.lineWidth = 4; z.beginPath(); z.arc(a, b, 32, 0, Math.PI); z.fill(); z.stroke(); } }
   },
   8(x, h) { // tricô: fileiras de V
     for (let i = 0; i < 16; i++) for (let j = 0; j < 16; j++) for (const l of [-1, 1]) for (const [c, o] of [[x, 'rgba(255,255,255,.03)'], [h, '#e8e8e8']]) { c.save(); c.translate(i * 16 + 8 + l * 3.7, j * 16 + 8); c.rotate(l * .5); c.fillStyle = o; c.beginPath(); c.ellipse(0, 0, 3.6, 9, 0, 0, 7); c.fill(); c.restore(); }
@@ -59,10 +53,10 @@ const desenhos = {
     x.putImageData(a, 0, 0); h.putImageData(b, 0, 0);
   },
   10(x, h) { x.fillStyle = 'rgba(255,255,255,.62)'; for (let i = 0; i < 4; i++) x.fillRect(0, i * 64, T, 32); h.fillStyle = '#5c5c5c'; for (let i = 0; i < 8; i++) h.fillRect(0, i * 32, T, 3); },
-  13(x, h) { // cabelo: fios em pé, com mechas claras e escuras
+  13(x, h) { // cabelo: estrelas em pé, com mechas claras e escuras
     for (let i = 0; i < 90; i++) { const a = R() * T, w = 1 + R() * 4, k = R(), c = k > .5 ? `rgba(255,205,150,${.01 + R() * .02})` : `rgba(20,5,10,${.012 + R() * .03})`, f = 1 + (R() * 2 | 0), q = 3 + R() * 5, g = R() * 6; emenda(x, x => { h.save(); h.setTransform(x.getTransform()); for (const [z, o] of [[x, c], [h, k > .5 ? 'rgba(215,215,215,.5)' : 'rgba(40,40,40,.5)']]) { z.strokeStyle = o; z.lineWidth = w; z.beginPath(); for (let y = 0; y <= T; y += 8) z.lineTo(a + Math.sin(y / T * 6.283 * f + g) * q, y); z.stroke(); } h.restore(); }); }
   },
-  14(x, h) { // brim: diagonal miúda e pesponto
+  14(x, h) { // brim: diagonal miúda
     for (let i = -32; i < 64; i++) for (const [z, o] of [[x, i % 2 ? 'rgba(255,255,255,.13)' : 'rgba(10,10,50,.12)'], [h, i % 2 ? '#a8a8a8' : '#585858']]) { z.strokeStyle = o; z.lineWidth = 4; z.beginPath(); z.moveTo(i * 8, 0); z.lineTo(i * 8 + T, T); z.stroke(); }
   },
 };

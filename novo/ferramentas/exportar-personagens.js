@@ -31,7 +31,7 @@ const { chromium } = require('playwright'); const fs=require('fs'), path=require
    let s='';const u=new Uint8Array(glb);for(let i=0;i<u.length;i+=32768)s+=String.fromCharCode(...u.subarray(i,i+32768));
    return {b64:btoa(s),info,attrs,tris:(g.index?g.index.count:g.attributes.position.count)/3,verts:g.attributes.position.count,vel:B.velocidades,ossos:B.rig.lista.map(o=>o.name),mundoY:new THREE.Box3().setFromObject(B.malha).min.y};
   },q);
-  fs.writeFileSync(`${S}/${q}.glb`,Buffer.from(out.b64,'base64')); delete out.b64; console.log(q,fs.statSync(`${S}/${q}.glb`).size,JSON.stringify(out));
+  fs.writeFileSync(`${S}/${q==='brisa'?'nara':q}.glb`,Buffer.from(out.b64,'base64')); delete out.b64; console.log(q,fs.statSync(`${S}/${q}.glb`).size,JSON.stringify(out));
  }
  await b.close();
 })();

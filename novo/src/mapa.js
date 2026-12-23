@@ -4,7 +4,7 @@ const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v)), suave = (a, b, v
 const hash = (x, y) => { const s = Math.sin(x * 127.1 + y * 311.7) * 43758.5453; return s - Math.floor(s); };
 export function ruido(x, y) { const i = Math.floor(x), j = Math.floor(y), u = suave(0, 1, x - i), v = suave(0, 1, y - j); return lerp(lerp(hash(i, j), hash(i + 1, j), u), lerp(hash(i, j + 1), hash(i + 1, j + 1), u), v); }
 export const fbm = (x, y) => ruido(x, y) * .5 + ruido(x * 2.1 + 9, y * 2.1) * .3 + ruido(x * 4.3, y * 4.3 + 5) * .2;
-export const LUGAR = { inicio: [0, 71], praca: [0, 16], moinho: [-46, -22], bosque: [46, -12], farol: [2, -52], arena: [0, -114], pier: [-58, 34], ilhota: [-112, 26] };
+export const LUGAR = { inicio: [0, 71], praca: [0, 16], moinho: [-46, -22], bosque: [46, -12], arvore: [2, -52], arena: [0, -114], pier: [-58, 34], ilhota: [-112, 26] };
 // [x, z, raio, altura, borda]
 const ZONAS = [
   [0, 4, 58, 2.6, 15], [0, 60, 20, 1.4, 14], [0, 16, 24, 4, 9], [-36, -10, 25, 7, 6], [-46, -22, 15, 13, 3.2], [46, -12, 26, 6.5, 8], [2, -52, 15, 11, 5],
