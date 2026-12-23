@@ -29,6 +29,7 @@ public class MainActivity extends Activity {
         TIPOS.put("json", "application/json"); TIPOS.put("wasm", "application/wasm");
         TIPOS.put("png", "image/png"); TIPOS.put("jpg", "image/jpeg"); TIPOS.put("jpeg", "image/jpeg");
         TIPOS.put("ktx2", "image/ktx2"); TIPOS.put("woff2", "font/woff2"); TIPOS.put("svg", "image/svg+xml");
+        TIPOS.put("mp4", "video/mp4");
     }
 
     private WebView web;
@@ -58,6 +59,7 @@ public class MainActivity extends Activity {
             @Override
             @SuppressWarnings("deprecation")
             public boolean shouldOverrideUrlLoading(WebView view, String url) {
+                if (url.startsWith("sair:")) { finishAndRemoveTask(); return true; } // o botão Sair do menu
                 if (Uri.parse(url).getHost() != null && Uri.parse(url).getHost().equals(HOST)) return false;
                 try { startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(url))); } catch (Exception e) { /* sem navegador */ }
                 return true;

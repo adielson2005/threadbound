@@ -99,14 +99,19 @@ class Peca:
     def menos(s, f, k=0.02, c=None): s.ops.append(('-', f, None if c is None else cor(c), k, LISO, 1)); return s
     def tinta(s, f, c, tec=LISO, esc=1.0, borda=0.004): s.ops.append(('t', f, cor(c), borda, tec, esc)); return s
 
-    def campo(s, p, cores=False):
+    def campo(s, p, cores=False, rapido=False):
+        """rapido: longe de cada forma usa a distância à esfera que a envolve (basta para a grade)"""
         d = np.full(len(p), 1e3); C = np.zeros((len(p), 3)); T = np.zeros(len(p)); E = np.ones(len(p))
         for op, f, c, k, tec, esc in s.ops:
             if op == 't':
                 if cores:
                     w = np.clip(0.5 - f(p) / (2 * k), 0, 1); C = C + (c - C) * w[:, None]; m = w > 0.5; T[m] = tec; E[m] = esc
                 continue
-            di = f(p)
+            if rapido and hasattr(f, 'cx'):
+                di = np.linalg.norm(p - f.cx[0], axis=1) - f.cx[1]; m = di < max(.012, 2 * k)
+                if m.any(): di[m] = f(p[m])
+                elif op == '-': continue
+            else: di = f(p)
             if op == '+':
                 h = np.clip(0.5 + 0.5 * (d - di) / k, 0, 1); novo = d + (di - d) * h - k * h * (1 - h)
                 if cores:
@@ -122,7 +127,7 @@ class Peca:
         lo = np.min([f.cx[0] - f.cx[1] for o, f, *_ in s.ops if o == '+'], 0); hi = np.max([f.cx[0] + f.cx[1] for o, f, *_ in s.ops if o == '+'], 0)
         tam = (hi - lo); st = s.passo or max(tam.max() / 110, (tam.prod() / 1.4e6) ** (1 / 3)); lo = lo - 3 * st; hi = hi + 3 * st
         ax = [np.arange(lo[i], hi[i] + st, st) for i in range(3)]; G = np.stack(np.meshgrid(*ax, indexing='ij'), -1).reshape(-1, 3)
-        D = np.concatenate([s.campo(G[i:i + 300000]) for i in range(0, len(G), 300000)]).reshape([len(a) for a in ax])
+        D = np.concatenate([s.campo(G[i:i + 60000], rapido=True) for i in range(0, len(G), 60000)]).reshape([len(a) for a in ax])
         V, F, _, _ = marching_cubes(D, 0); V = V * st + lo; F = F[:, ::-1]
         if len(F) > s.alvo:
             V, F = fast_simplification.simplify(V.astype(np.float32), F.astype(np.int32), target_reduction=1 - s.alvo / len(F), agg=4)

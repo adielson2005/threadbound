@@ -7,7 +7,7 @@ export const NIVEIS = {
   lindo: { dpr: 1.8, sombra: 2048, grama: 15000, raioGrama: 28, pos: true, aa: 4 },
 };
 export function criarCena(canvas, nome) {
-  let quadro = false; const nivel = NIVEIS[nome], R = new THREE.WebGLRenderer({ canvas, antialias: !nivel.pos, powerPreference: 'high-performance' });
+  let quadro = false, nivel = NIVEIS[nome]; const R = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
   R.shadowMap.enabled = true; R.shadowMap.type = THREE.PCFSoftShadowMap; R.info.autoReset = false;
   const cena = new THREE.Scene(); cena.fog = new THREE.FogExp2(0xbfe3f2, U.densidade.value); U.corNevoa.value = cena.fog.color; cena.fog.color.set('#bfe6f4');
   const sol = new THREE.DirectionalLight('#ffe6bd', 3.0), hemi = new THREE.HemisphereLight('#b5dcff', '#d0a08c', 1.65); cena.add(sol, sol.target, hemi);
@@ -17,16 +17,21 @@ export function criarCena(canvas, nome) {
   const pas = (f, u) => new THREE.ShaderMaterial({ depthTest: false, depthWrite: false, toneMapped: false, uniforms: Object.fromEntries(Object.entries(u).map(([k, v]) => [k, { value: v }])), vertexShader: 'varying vec2 u; void main(){ u=position.xy*.5+.5; gl_Position=vec4(position.xy,0.,1.); }', fragmentShader: f });
   const claro = pas('varying vec2 u; uniform sampler2D t; uniform vec2 px; void main(){ vec3 c=vec3(0.); for(int i=0;i<4;i++){ vec2 o=vec2(float(i%2)*2.-1.,float(i/2)*2.-1.); c+=min(texture2D(t,u+o*px).rgb,vec3(6.)); } c*=.25; float l=max(c.r,max(c.g,c.b)); gl_FragColor=vec4(c*smoothstep(.85,1.7,l),1.); }', { t: null, px: new THREE.Vector2() });
   const borra = pas('varying vec2 u; uniform sampler2D t; uniform vec2 d; void main(){ vec3 c=texture2D(t,u).rgb*.227; c+=(texture2D(t,u+d*1.38).rgb+texture2D(t,u-d*1.38).rgb)*.316; c+=(texture2D(t,u+d*3.23).rgb+texture2D(t,u-d*3.23).rgb)*.07; gl_FragColor=vec4(c,1.); }', { t: null, d: new THREE.Vector2() });
-  const fim = pas(TOM + 'varying vec2 u; uniform sampler2D t,b; uniform float uDano,uTinta; void main(){ vec3 c=texture2D(t,u).rgb+texture2D(b,u).rgb*.55; c=tomJogo(c); float l=dot(c,vec3(.3,.6,.1)); c=mix(vec3(l),c,1.1); c=mix(c*vec3(.96,.98,1.05),c*vec3(1.03,1.0,.95),smoothstep(.1,.75,l)); vec2 v=u-.5; float vg=dot(v,v); c*=1.-vg*.34; c=mix(c,vec3(.85,.08,.12),uDano*smoothstep(.08,.5,vg)); c=clamp(c,0.,1.); gl_FragColor=vec4(mix(c*12.92,1.055*pow(c,vec3(1./2.4))-.055,step(.0031308,c)),1.); }', { t: null, b: null, uDano: 0, uTinta: 0 });
-  if (!nivel.pos) { R.toneMapping = THREE.CustomToneMapping; }
+  const fim = pas(TOM + 'varying vec2 u; uniform sampler2D t,b; uniform float uDano,uTinta; void main(){ vec3 c=texture2D(t,u).rgb+texture2D(b,u).rgb*.16; c=tomJogo(c); float l=dot(c,vec3(.3,.6,.1));  c=mix(c*vec3(.96,.98,1.05),c*vec3(1.03,1.0,.95),smoothstep(.1,.75,l)); vec2 v=u-.5; float vg=dot(v,v); c*=1.-vg*.12; c=mix(c,vec3(.85,.08,.12),uDano*smoothstep(.08,.5,vg)); c=clamp(c,0.,1.); gl_FragColor=vec4(mix(c*12.92,1.055*pow(c,vec3(1./2.4))-.055,step(.0031308,c)),1.); }', { t: null, b: null, uDano: 0, uTinta: 0 });
+  const tom = () => R.toneMapping = nivel.pos ? THREE.NoToneMapping : THREE.CustomToneMapping; tom();
   function medir() {
     const w = innerWidth, h = innerHeight, d = Math.min(devicePixelRatio || 1, nivel.dpr) * escala; R.setPixelRatio(d); R.setSize(w, h, false); R.getDrawingBufferSize(tela); cam.aspect = w / h; cam.fov = w / h > 1.9 ? 48 : w / h < 1 ? 66 : 52; cam.updateProjectionMatrix();
-    if (nivel.pos) { rt?.dispose(); b1?.dispose(); b2?.dispose(); rt = new THREE.WebGLRenderTarget(tela.x, tela.y, { type: THREE.HalfFloatType, samples: nivel.aa }); const a = Math.max(8, tela.x >> 2), b = Math.max(8, tela.y >> 2); b1 = new THREE.WebGLRenderTarget(a, b, { type: THREE.HalfFloatType, depthBuffer: false }); b2 = b1.clone(); }
+    rt?.dispose(); b1?.dispose(); b2?.dispose(); rt = b1 = b2 = null; if (nivel.pos) { rt = new THREE.WebGLRenderTarget(tela.x, tela.y, { type: THREE.HalfFloatType, samples: nivel.aa }); const a = Math.max(8, tela.x >> 2), b = Math.max(8, tela.y >> 2); b1 = new THREE.WebGLRenderTarget(a, b, { type: THREE.HalfFloatType, depthBuffer: false }); b2 = b1.clone(); }
   }
   addEventListener('resize', medir); medir();
   const passo = (m, alvo) => { q.material = m; R.setRenderTarget(alvo); R.render(q, cq); };
   const foco = new THREE.Vector3();
-  return { R, cena, cam, sol, hemi, nivel, fim, medir, escalar(e) { escala = e; medir(); }, get escala() { return escala; },
+  return { R, cena, cam, sol, hemi, fim, medir, get nivel() { return nivel; },
+    // troca na hora: o que muda é resolução, sombra, pós-processamento e o tom de cor
+    trocar(n) { nivel = NIVEIS[n]; escala = 1; tom(); sol.shadow.mapSize.set(nivel.sombra, nivel.sombra); sol.shadow.map?.dispose(); sol.shadow.map = null; medir(); },
+    // compila os materiais já para o destino certo (tela ou pós-processamento), sem travar
+    preparar() { R.setRenderTarget(rt || null); const p = R.compileAsync(cena, cam); R.setRenderTarget(null); return p; },
+    escalar(e) { escala = e; medir(); }, get escala() { return escala; },
     desenhar(alvo) {
       // a sombra anda aos saltos do tamanho de um ponto do mapa, para não tremer
       // no modo leve a sombra é refeita quadro sim, quadro não (a luz só anda junto com ela)

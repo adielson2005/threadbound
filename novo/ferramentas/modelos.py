@@ -6,51 +6,52 @@ from escultor import *
 M = {}
 def modelo(f): M[f.__name__] = f; return f
 def P(nome, alvo=2500, piv=(0, 0, 0), **k): p = Peca(nome, alvo, **k); p.piv = piv; return p
-def botao(p, c, r, corB, g=(90, 0, 0), k=0.005):
-    """botão costurado: disco com aba, 4 furos e linha em cruz"""
-    c = np.array(c, float); R = rot(*g)
-    p.mais(cone(c, r * .16, r, r, r * .1, g), corB, k).mais(toro(c + R @ [0, r * .14, 0], r * .84, r * .13, g), corB, k)
-    for sx in (-1, 1):
-        for sz in (-1, 1): p.tinta(elip(c + R @ [sx * r * .27, r * .16, sz * r * .27], r * .15), '#2a1a22')
-    return p
+def estrela5(c, R, e, g=None, m=.5, r=.1):
+    """estrela fofa de cinco pontas, de frente para +Z: raio R, meia espessura e, m = quão cheia"""
+    c = np.array(c, float); M_ = rot(*g) if g else np.eye(3); r = r * R; R_ = R - r * 1.6
+    A = np.array([0, R_]); B = np.array([np.sin(np.pi / 5), np.cos(np.pi / 5)]) * R_ * m; AB = B - A; L = np.linalg.norm(AB); N_ = np.array([AB[1], -AB[0]]) / L
+    if N_ @ A < 0: N_ = -N_
+    def f(p):
+        q = (p - c) @ M_; a = np.arctan2(q[:, 0], q[:, 1]); a = np.abs((a + np.pi / 5) % (2 * np.pi / 5) - np.pi / 5); h = np.hypot(q[:, 0], q[:, 1]); P2 = np.stack([np.sin(a) * h, np.cos(a) * h], 1)
+        t = np.clip((P2 - A) @ AB / L ** 2, 0, 1); d = np.linalg.norm(P2 - A - t[:, None] * AB, axis=1); d = np.where((P2 - A) @ N_ < 0, -d, d)
+        w = np.stack([d, np.abs(q[:, 2]) - np.maximum(e - r, .001) * np.clip(1.15 - h / R, .3, 1)], 1); return (np.linalg.norm(np.maximum(w, 0), axis=1) + np.minimum(w.max(1), 0) - r) * .85
+    f.cx = (c, R * 1.1); return f
 
 CREME, TINTA, OURO, PELE, PELE2 = '#f6e6c4', '#33202c', '#f2b433', '#c98a5e', '#8a5636'
 
 # ---------- inimigos ----------
 @modelo
-def retalho():
+def borrao():  # criatura do Breu: um pingo de escuridão com olhos acesos e barriga de céu
     c = P('corpo', 3200)
-    c.mais(onda(elip((0, .52, 0), (.42, .46, .36)), .012, 9), '#7a4fa3', .05, CHITA, 1.6)
-    c.mais(elip((0, .95, .02), (.33, .3, .3)), '#8f63bd', .14, LISO)
-    for a in range(7):  # barra rasgada
-        t = a / 7 * 6.283; c.mais(caps((np.sin(t) * .3, .3, np.cos(t) * .26), (np.sin(t) * .4, .03 + .05 * (a % 2), np.cos(t) * .34), .1, .045), ['#5d3885', '#e0653a', '#7a4fa3'][a % 3], .06, [LISO, XADREZ, CHITA][a % 3], 2)
-    c.mais(caixa((.2, .62, .3), (.13, .12, .05), .03, (0, 32, 8)), '#e0653a', .03, XADREZ, 2)   # remendo
-    c.mais(caps((-.12, 1.2, 0), (-.3, 1.44, -.06), .085, .03), '#8f63bd', .06).mais(caps((.12, 1.2, 0), (.34, 1.36, .02), .085, .03), '#e0653a', .06, LISTRA, 3)
-    c.menos(caps((-.15, .83, .34), (.15, .83, .34), .03), .02, '#2a1230')                      # boca costurada
-    for i in range(-2, 3): c.mais(caps((i * .065, .875, .3), (i * .065, .79, .32), .011), CREME, .005)
-    botao(c, (-.13, .99, .29), .1, '#ffd23f', (82, -18, 0)); botao(c, (.14, 1.0, .285), .075, '#ff5a4d', (82, 20, 0))
+    c.mais(onda(elip((0, .54, 0), (.42, .46, .37)), .01, 7), '#4b2f96', .05).mais(elip((0, .95, .02), (.34, .31, .31)), '#5d3cb5', .16)
+    for a in range(7): t = a / 7 * 6.283; c.mais(caps((np.sin(t) * .3, .28, np.cos(t) * .26), (np.sin(t) * .42, .04 + .06 * (a % 2), np.cos(t) * .36), .12, .06), '#38217a', .08)
+    c.mais(caps((0, 1.2, 0), (.06, 1.42, -.05), .13, .07), '#5d3cb5', .08).mais(caps((.06, 1.42, -.05), (.22, 1.52, -.1), .07, .03), '#7b5bd6', .05)
+    for x, y, r in ((-.16, .55, .07), (.13, .42, .055), (.04, .66, .045), (-.02, .36, .035)): c.tinta(elip((x, y, .36), (r, r, .12)), '#8fd6ff')
+    for l, r in ((-1, .115), (1, .095)): c.mais(elip((l * .145, 1.0, .27), (r, r * 1.2, .06), (0, l * 20, 0)), '#ffd84a', .008).tinta(elip((l * .13, .985, .335), (r * .34, r * .62, .06)), '#2a1230')
+    for l in (-1, 1): c.mais(caps((l * .25, 1.17, .25), (l * .07, 1.1, .33), .03, .022), '#38217a', .01)
+    c.menos(caps((-.12, .8, .33), (.12, .8, .33), .035), .012, '#22104a')
+    for x in (-.075, .0, .075): c.mais(cone((x, .815, .315), .03, .004, .026, .004, (180, 0, 0)), '#ffffff', .003)
     r = [c]
     for l, n in ((-1, 'bracoE'), (1, 'bracoD')):
-        b = P(n, 700, (l * .36, .72, 0)); b.mais(caps((l * .36, .72, 0), (l * .62, .5, .1), .1, .075), '#7a4fa3', .04, LISTRA, 3).mais(elip((l * .68, .45, .13), .12), '#e0653a', .05)
-        for i in range(3): b.mais(caps((l * .7, .43 + i * .05 - .05, .17), (l * .74, .42 + i * .07 - .07, .3), .036, .014), CREME, .02)
+        b = P(n, 700, (l * .36, .72, 0)); b.mais(caps((l * .36, .72, 0), (l * .62, .5, .1), .1, .08), '#4b2f96', .04).mais(elip((l * .68, .45, .13), .13), '#5d3cb5', .05)
+        for i in range(3): b.mais(caps((l * .7, .43 + i * .05 - .05, .17), (l * .74, .42 + i * .07 - .07, .3), .04, .018), '#8fd6ff', .02)
         r.append(b)
     return r
 
 @modelo
-def traca():
+def mariposa():  # come luz: por isso o Breu a cria
     c = P('corpo', 2200)
-    c.mais(onda(elip((0, 0, -.12), (.2, .19, .36)), .012, 16), '#d8b98a', .04, TRICO, 4).mais(elip((0, .06, .22), (.23, .21, .2)), CREME, .07, TRICO, 4)
-    c.mais(toro((0, .04, .1), .17, .09, (80, 0, 0)), '#f4e9d2', .05, TRICO, 4)
-    for z, k in ((-.18, .2), (-.32, .165)): c.tinta(toro((0, 0, z), k * .95, .035, (90, 0, 0)), '#8a4b2c', LISO)
+    c.mais(onda(elip((0, 0, -.12), (.2, .19, .36)), .008, 12), '#6a4bc4', .04).mais(elip((0, .06, .22), (.23, .21, .2)), '#8a6be0', .07).mais(toro((0, .04, .1), .17, .09, (80, 0, 0)), '#e6dcff', .05)
+    for z, k in ((-.18, .2), (-.32, .165)): c.tinta(toro((0, 0, z), k * .95, .035, (90, 0, 0)), '#38217a', LISO)
     for l in (-1, 1):
-        c.mais(elip((l * .12, .1, .37), (.085, .1, .06)), '#b3123b', .01).tinta(elip((l * .1, .14, .43), .028), '#ffffff')
-        c.mais(caps((l * .08, .24, .24), (l * .2, .42, .3), .018, .012), '#8a4b2c', .02).mais(elip((l * .21, .44, .31), .04), '#f08a3c', .02)
-        for i in range(3): c.mais(caps((l * .1, -.1, .1 - i * .13), (l * .2, -.26, .14 - i * .13), .022, .012), '#8a4b2c', .02)
+        c.mais(elip((l * .12, .1, .37), (.09, .105, .06)), '#ffd84a', .01).tinta(elip((l * .1, .09, .43), (.035, .06, .04)), '#2a1230')
+        c.mais(caps((l * .08, .24, .24), (l * .2, .42, .3), .018, .012), '#38217a', .02).mais(elip((l * .21, .44, .31), .045), '#8fd6ff', .02)
+        for i in range(3): c.mais(caps((l * .1, -.1, .1 - i * .13), (l * .2, -.26, .14 - i * .13), .022, .012), '#38217a', .02)
     r = [c]
     for l, n in ((-1, 'asaE'), (1, 'asaD')):
         a = P(n, 1100, (l * .1, .08, 0), passo=.014)
-        a.mais(elip((l * .5, .1, .12), (.46, .022, .3), (0, l * -18, 0)), '#e9c27e', .05).mais(elip((l * .36, .08, -.24), (.32, .02, .24), (0, l * 24, 0)), '#d99a52', .05)
-        a.tinta(cone((l * .62, .1, .14), .1, .17, .17), '#7b2d5b').tinta(cone((l * .62, .1, .14), .1, .1, .1), '#ffcf5c').tinta(cone((l * .62, .1, .14), .1, .045, .045), '#33202c').tinta(cone((l * .38, .1, -.27), .1, .09, .09), '#7b2d5b')
+        a.mais(elip((l * .5, .1, .12), (.46, .022, .3), (0, l * -18, 0)), '#7b5bd6', .05).mais(elip((l * .36, .08, -.24), (.32, .02, .24), (0, l * 24, 0)), '#5a3bb0', .05)
+        a.tinta(cone((l * .62, .1, .14), .1, .17, .17), '#2f1c6b').tinta(cone((l * .62, .1, .14), .1, .11, .11), '#8fd6ff').tinta(cone((l * .66, .1, .17), .1, .095, .095), '#2f1c6b').tinta(cone((l * .38, .1, -.27), .1, .08, .08), '#ffd84a')
         r.append(a)
     return r
 
@@ -83,18 +84,25 @@ def nuvem():
 
 # ---------- acessórios de personagem ----------
 @modelo
-def agulha():  # na mão: empunhadura na origem, lâmina para +Y
-    a = P('m', 1100, passo=.012)
-    a.mais(caps((0, -.12, 0), (0, .2, 0), .032), '#d6325a', .008, LISTRA, 9).mais(caps((0, .2, 0), (0, 1.12, 0), .026, .006), '#dfe9f2', .01).mais(toro((0, -.2, 0), .062, .02, (90, 0, 0)), OURO, .01).mais(cone((0, .21, 0), .018, .075, .075, .01), OURO, .006)
+def espada():  # Espada-Estrela: empunhadura na origem, lâmina para +Y
+    a = P('m', 1900, passo=.0105); ama, az = '#ffc62e', '#bfeaff'
+    a.mais(caps((0, -.13, 0), (0, .12, 0), .031), '#3a5fc9', .008).mais(elip((0, -.18, 0), .052), ama, .01)
+    a.mais(caixa((0, .62, 0), (.058, .42, .013), .012), az, .01).mais(prisma((0, 1.03, 0), (.058, .17, .013), .01), az, .02).mais(caixa((0, .6, 0), (.014, .4, .021), .01), '#ffffff', .006)
+    for z in (-1, 1): a.mais(estrela5((0, .2, z * .012), .135, .034, (0, 0 if z > 0 else 180, 0), .55), ama, .006)
     return [a]
 
 @modelo
-def tesoura():  # meia tesoura do Ravi
-    a = P('m', 1700, passo=.016)
-    a.mais(toro((0, -.2, 0), .13, .038, (90, 0, 0), 1), '#b3123b', .02).mais(caps((0, -.05, 0), (0, .22, 0), .042), '#b3123b', .03, LISTRA, 7)
-    a.mais(caixa((.03, .86, 0), (.085, .66, .014), .012), '#c9d3de', .02).menos(caixa((.17, 1.2, 0), (.1, .7, .1), .01, (0, 0, 13)), .01, '#f4f8fc').mais(cone((0, .22, 0), .03, .075, .075, .012, (90, 0, 0)), OURO, .01)
+def foice():  # a lua minguante do Ravi
+    a = P('m', 2100, passo=.015)
+    a.mais(caps((0, -.42, 0), (0, .78, 0), .034), '#2c2350', .01).mais(elip((0, -.46, 0), .06), OURO, .01)
+    for y in (-.1, .06, .22): a.mais(toro((0, y, 0), .034, .012), '#b3123b', .006)
+    lua, vao = cone((.1, 1.02, 0), .02, .5, .5, .014, (90, 0, 0)), cone((.29, .9, 0), .2, .45, .45, .02, (90, 0, 0))
+    a.mais(lua, '#dfe8ff', .02).menos(vao, .012, '#ffffff').mais(cone((0, .74, 0), .05, .075, .075, .02), OURO, .01)
     return [a]
 
+@modelo
+def lasca():  # estrela apagada que chove na luta: ponta para +Y
+    a = P('m', 900, passo=.02); a.mais(cone((0, .75, 0), .5, .13, .012, .01), '#6a4bc4', .03).mais(cone((0, .1, 0), .16, .05, .13, .01), '#6a4bc4', .03).mais(estrela5((0, .2, 0), .28, .09), '#ffd84a', .02); return [a]
 
 # ---------- cenário ----------
 def janela(c, x, y, z, corJ, g=(0, 0, 0), e=1.0):
@@ -109,7 +117,7 @@ def casa(corP, corJ, corT, patP, w=1.9, h=1.45, d=1.7, chamine=True, toldo=None)
     c = P('m', 2600, ao=.9); D = P('det', 5200, passo=.036, ao=.4)
     c.mais(caixa((0, h * .5 + .1, 0), (w, h * .5 + .35, d), .28), corP, .1, patP, .5).mais(caixa((0, .12, 0), (w + .1, .3, d + .1), .14), '#c9a27a', .08, PEDRA, .6)
     c.mais(prisma((0, h + .3, 0), (w * .98, 1.35, d - .02), .1), corP, .1, patP, .5)
-    # telhado de colcha, grosso e fofo
+    # telhado grosso e fofo
     n = np.degrees(np.arctan2(1.35, w))
     for l in (-1, 1): c.mais(caixa((l * (w * .5 + .1), h + 1.0, 0), (np.hypot(w, 1.35) * .5 + .28, .13, d + .32), .12, (0, 0, -l * n)), corT, .06, TELHA, .55)
     c.mais(caps((0, h + 1.75, -d - .3), (0, h + 1.75, d + .3), .17), corT, .06, TRICO, 1)
@@ -117,7 +125,7 @@ def casa(corP, corJ, corT, patP, w=1.9, h=1.45, d=1.7, chamine=True, toldo=None)
     c.mais(caixa((0, .06, d + .55), (.75, .1, .42), .07), '#c9a27a', .05, PEDRA, .6)
     janela(D, -1.18 * w / 1.9, 1.25, d + .02, corJ, e=.72); janela(D, 1.18 * w / 1.9, 1.25, d + .02, corJ, e=.72)
     for l in (-1, 1): janela(D, l * (w + .01), 1.25, 0, corJ, (0, l * 90, 0), .85)
-    botao(D, (0, h + .95, d + .03), .3, corJ, (90, 0, 0), .02)
+    D.mais(estrela5((0, h + .95, d + .06), .34, .07, None, .54), '#ffd23f', .01)
     if chamine: c.mais(caixa((w * .55, h + 1.55, -d * .4), (.24, .6, .24), .08), '#c96a4a', .05, PEDRA, .8).mais(caixa((w * .55, h + 2.15, -d * .4), (.31, .1, .31), .06), '#f6e6c4', .03)
     if toldo:
         D.mais(caixa((0, 1.98, d + .5), (.95, .06, .55), .05, (24, 0, 0)), toldo, .02, LISTRA, .9)
@@ -131,16 +139,19 @@ def casaB(): return casa('#8fd3c8', '#d6325a', '#f3b13c', LISO, 1.6, 1.75, 1.5)
 def casaC(): return casa('#f7a8b8', '#6b4aa0', '#3b8fc4', LISO, 2.2, 1.35, 1.6, toldo='#ffd23f')
 
 @modelo
-def farol():
-    c = P('m', 5000, ao=1.0); D = P('det', 5000, passo=.045, ao=.4)
-    for i in range(6):
-        y = i * 1.75; r0 = 2.1 - i * .17; c.mais(cone((0, y + .9, 0), .95, r0, r0 - .17, .12), '#fff3df' if i % 2 == 0 else '#e0452f', .09, LISO if i % 2 == 0 else CHITA, .5)
-    c.mais(cone((0, 10.75, 0), .16, 1.75, 1.75, .1), '#2f7fb8', .05); D.mais(toro((0, 11.65, 0), 1.6, .06), '#2f7fb8', .02)
-    for i in range(12): t = i / 12 * 6.283; D.mais(caps((np.cos(t) * 1.6, 10.8, np.sin(t) * 1.6), (np.cos(t) * 1.6, 11.65, np.sin(t) * 1.6), .045), '#2f7fb8', .02)
-    c.mais(cone((0, 11.7, 0), .85, .78, .78, .08), '#ffe58a', .02).mais(cone((0, 13.2, 0), .75, 1.35, .12, .1), '#e0653a', .05, TELHA, .5).mais(elip((0, 14.05, 0), .2), OURO, .05)
-    c.mais(cone((0, .15, 0), .3, 2.6, 2.4, .12), '#c9a27a', .1, PEDRA, .5)
-    D.mais(caixa((0, 1.0, 2.0), (.62, 1.05, .22), .14), '#2f7fb8', .04).mais(caixa((0, .92, 2.12), (.47, .9, .18), .1), '#8a4a2a', .01, MADEIRA, .7).mais(elip((.3, .9, 2.32), .06), OURO, .005)
-    for y, a in ((4.2, 20), (7.2, -30)): R = rot(0, a, 0); r = 2.05 - y * .1; janela(D, *(R @ [0, y, r]), '#2f7fb8', (0, a, 0), .7)
+def arvoreCeu():  # árvore antiga e larga, de galhos abertos: é nela que as estrelas nascem
+    c = P('m', 6500, passo=.12, ao=1.0); D = P('det', 5200, passo=.075, ao=.5); T1, T2 = '#8a5636', '#a86a42'
+    c.mais(caps((0, -.4, 0), (.35, 3.2, .1), 2.0, 1.35), T1, .5, MADEIRA, .35).mais(caps((.35, 3.2, .1), (-.2, 6.6, 0), 1.35, 1.1), T1, .5, MADEIRA, .35)
+    for i in range(8): t = i / 8 * 6.283 + .3; c.mais(caps((np.cos(t) * 1.2, .9, np.sin(t) * 1.2), (np.cos(t) * 3.1, -.1, np.sin(t) * 3.1), .55, .2), T1, .5, MADEIRA, .35)
+    galhos = [(-6.0, 9.6, 1.2), (6.2, 9.4, .8), (.6, 10.2, 4.6), (-2.6, 10.2, -4.4), (3.8, 10.4, -4.0), (0, 12, 0)]
+    for x, y, z in galhos: c.mais(caps((x * .06, 5.6, z * .06), (x * .55, 7.9, z * .55), .8, .5), T2, .5, MADEIRA, .35).mais(caps((x * .55, 7.9, z * .55), (x, y, z), .5, .25), T2, .3, MADEIRA, .35)
+    cop = ['#ff9ec6', '#ffb7d5', '#f783b4', '#ffc9de']
+    for i, (x, y, z) in enumerate(galhos): c.mais(onda(elip((x * 1.02, y + 1.0, z * 1.02), (3.2, 1.7, 2.9) if i < 5 else (4.4, 2.3, 4.0)), .12, 1.5, i), cop[i % 4], .35)
+    rr = np.random.default_rng(5)
+    for i in range(46):  # tufos claros de flor por cima da copa
+        x, y, z = galhos[i % 6]; a, r = rr.random() * 6.283, .4 + rr.random() * .6; k = (3.2, 1.7, 2.9) if i % 6 < 5 else (4.4, 2.3, 4.0); h = np.sqrt(max(0, 1 - (r * .85) ** 2))
+        D.mais(elip((x * 1.02 + np.cos(a) * r * .85 * k[0], y + 1.0 + h * k[1], z * 1.02 + np.sin(a) * r * .85 * k[2]), (.55 + rr.random() * .35,) * 3), ['#ffd8e8', '#fff0f6', '#ffc2da'][i % 3], .08)
+    for i in range(14): t = i / 14 * 6.283; D.mais(elip((np.cos(t) * 3.4, .1, np.sin(t) * 3.4), (.45, .28, .45)), ['#6fbf4a', '#8fd45a'][i % 2], .08)   # musgo em volta
     return [c, D]
 
 @modelo
@@ -157,30 +168,48 @@ def moinho():
     return [c, D, h]
 
 @modelo
-def carretel():  # carretel gigante em pé: 2 m de altura
-    c = P('m', 1500, ao=.6)
-    for y in (.16, 1.84): c.mais(cone((0, y, 0), .16, 1.0, 1.0, .07), '#c98a52', .03, MADEIRA, .7)
-    c.mais(cone((0, 1, 0), .72, .7, .7, .03), '#e0452f', .03, LISTRA, 0)
-    for i in range(9): c.mais(toro((0, .4 + i * .15, 0), .7, .085), '#e0452f' if i % 3 else '#c93422', .03, TRICO, 1.5)
+def vaso():  # vaso de barro gigante com faixas pintadas: 2 m de altura
+    c = P('m', 1700, ao=.6)
+    c.mais(elip((0, .82, 0), (1.0, .82, 1.0)), '#d9764a', .05).mais(cone((0, 1.68, 0), .24, .58, .66, .06), '#d9764a', .12).mais(toro((0, 1.9, 0), .66, .1), '#fff0d2', .03).menos(elip((0, 2.0, 0), (.55, .5, .55)), .03, '#6b3524')
+    for y, k in ((1.2, '#fff0d2'), (.45, '#2f7fb8')): c.tinta(caixa((0, y, 0), (2, .075, 2), .01), k)
+    for i in range(12): t = i / 12 * 6.283; c.tinta(elip((np.cos(t) * .98, .83, np.sin(t) * .98), .13), '#ffd23f' if i % 2 else '#fff0d2')
     return [c]
 
 @modelo
-def botaoAncora():  # botão flutuante onde a linha prende (de frente para +Z)
-    c = P('m', 1700, ao=.3); botao(c, (0, 0, 0), .62, '#ffc62e', (90, 0, 0), .03); return [c]
+def estrelaGuia():  # estrela-guia: o laço de luz prende nela
+    c = P('m', 1700, ao=.3); c.mais(estrela5((0, 0, 0), .72, .2, None, .54), '#ffc62e', .02).mais(estrela5((0, 0, .0), .42, .27, None, .54), '#fff0b0', .02); return [c]
 
 @modelo
-def tambor():  # trampolim: tambor de pano
+def estrela():  # estrela caída (a cor entra no jogo) e também as do céu
+    c = P('m', 1200, passo=.026, ao=.15); c.mais(estrela5((0, 0, 0), .62, .21, None, .54), '#ffffff', .02); return [c]
+
+@modelo
+def luaOuro():
+    c = P('m', 1000, passo=.017, ao=.15); c.mais(cone((0, 0, 0), .06, .34, .34, .055, (90, 0, 0)), '#ffc62e', .01).menos(cone((.17, .08, 0), .3, .26, .26, .02, (90, 0, 0)), .03, '#ffd95a').mais(estrela5((.14, .06, 0), .13, .05), '#fff0b0', .004); return [c]
+
+@modelo
+def folha():  # degrau da ponte: folha da Árvore do Céu, topo em y=0
+    c = P('m', 1500, passo=.05, ao=.4); f = elip((0, -.16, 0), (1.62, .17, 1.12)); g = lambda p: f(p) + .05 * np.abs(p[:, 0]) * (np.abs(p[:, 2]) < 9); g.cx = f.cx
+    c.mais(g, '#7fd45a', .03).mais(caps((-1.75, -.12, 0), (1.5, -.04, 0), .06, .03), '#d8f5a0', .02)
+    for i in range(4):
+        for l in (-1, 1): c.mais(caps((-.9 + i * .5, -.04, 0), (-.55 + i * .5, -.07, l * (.72 - .1 * abs(i - 1))), .035, .02), '#d8f5a0', .02)
+    return [c]
+
+@modelo
+def tambor():  # trampolim: tambor gigante
     c = P('m', 2600, ao=.6)
-    c.mais(cone((0, .42, 0), .42, 1.0, 1.12, .1), '#d6325a', .04, CHITA, .8).mais(toro((0, .84, 0), 1.08, .11), CREME, .03, TRICO, 1.6).mais(toro((0, .07, 0), 1.0, .09), CREME, .03, TRICO, 1.6)
+    c.mais(cone((0, .42, 0), .42, 1.0, 1.12, .1), '#d6325a', .04, CHITA, .8).mais(toro((0, .84, 0), 1.08, .11), CREME, .03).mais(toro((0, .07, 0), 1.0, .09), CREME, .03)
     c.mais(cone((0, .84, 0), .06, 1.0, 1.0, .04), '#fff0d2', .02, BOLINHA, .9)
     for i in range(10): t = i / 10 * 6.283; u = t + .31; c.mais(caps((np.cos(t) * 1.1, .8, np.sin(t) * 1.1), (np.cos(u) * 1.03, .1, np.sin(u) * 1.03), .035), OURO, .01).mais(caps((np.cos(u) * 1.03, .1, np.sin(u) * 1.03), (np.cos(t + .628) * 1.1, .8, np.sin(t + .628) * 1.1), .035), OURO, .01)
     return [c]
 
 @modelo
-def novelo():  # raio 1
-    c = P('m', 1500, ao=.3); c.mais(elip((0, 0, 0), .93), '#2f9fc4', .02, TRICO, 1.2)
-    rr = np.random.default_rng(3)
-    for i in range(16): c.mais(toro((0, 0, 0), .925, .07, tuple(rr.random(3) * 360)), ['#2f9fc4', '#4fb9d8', '#2787a8'][i % 3], .03, TRICO, 1.4)
+def bola():  # bola de praia, raio 1
+    c = P('m', 1300, ao=.3); c.mais(elip((0, 0, 0), .97), '#ffffff', .02, VINIL); cs = ['#e0452f', '#fff6e0', '#2f7fb8', '#fff6e0', '#ffc62e', '#fff6e0']
+    for i in range(6):
+        a = i * 60; n0 = rot(0, a - 30, 0) @ [1, 0, 0]; n1 = rot(0, a + 30, 0) @ [-1, 0, 0]
+        f = lambda p, n0=n0, n1=n1: np.maximum(-(p @ n0), -(p @ n1)); f.cx = (np.zeros(3), 1.2); c.tinta(f, cs[i], VINIL, borda=.006)
+    for y in (-1, 1): c.tinta(elip((0, y * .97, 0), .2), '#fff6e0', VINIL)
     return [c]
 
 @modelo
@@ -210,8 +239,8 @@ def fonte():
     c = P('m', 5000, ao=.8)
     c.mais(cone((0, .32, 0), .34, 2.35, 2.2, .14), '#f1d9b0', .03, PEDRA, .55).menos(cone((0, .56, 0), .4, 1.9, 1.95, .05), .05, '#4aa8c8').mais(cone((0, .25, 0), .1, 1.95, 1.95, .02), '#49b6d6', .01)
     c.mais(cone((0, .9, 0), .75, .36, .24, .06), '#f1d9b0', .06).mais(cone((0, 1.62, 0), .16, .5, 1.1, .08), '#f1d9b0', .06).menos(elip((0, 1.85, 0), (.95, .14, .95)), .03, '#49b6d6')
-    c.mais(cone((0, 1.95, 0), .3, .16, .12, .04), '#f1d9b0', .04).mais(elip((0, 2.45, 0), (.33, .3, .33)), '#e0653a', .05, TRICO, 1)
-    for i in range(8): t = i / 8 * 6.283; botao(c, (np.cos(t) * 2.3, .36, np.sin(t) * 2.3), .17, ['#d6325a', '#2f7fb8', '#f3b13c', '#4fae7a'][i % 4], (90, 90 - np.degrees(t), 0), .01)
+    c.mais(cone((0, 1.95, 0), .3, .16, .12, .04), '#f1d9b0', .04).mais(elip((0, 2.45, 0), (.2, .18, .2)), '#f1d9b0', .05).mais(estrela5((0, 2.72, 0), .44, .15, None, .54), '#ffd23f', .03)
+    for i in range(8): t = i / 8 * 6.283; c.mais(estrela5((np.cos(t) * 2.3, .36, np.sin(t) * 2.3), .2, .06, (0, 90 - np.degrees(t), 0), .54), ['#d6325a', '#2f7fb8', '#f3b13c', '#4fae7a'][i % 4], .01)
     return [c]
 
 @modelo
@@ -224,7 +253,8 @@ def barraca():
     for i in range(9):
         for l in (-1, 1): c.mais(elip((-1.64 + i * .41, 2.28, l * 1.4), (.2, .17, .05)), '#e0452f' if i % 2 else '#fff6e0', .015)
     cs = ['#2f9fc4', '#f3b13c', '#d6325a', '#4fae7a', '#8f63bd']
-    for i in range(5): c.mais(elip((-1.1 + i * .55, 1.27, .62 + .1 * (i % 2)), .19), cs[i], .01, TRICO, 3)
+    fr = ['#ff8a3c', '#f3c93c', '#e0452f', '#7ac74f', '#c04a8a']
+    for i in range(5): c.mais(elip((-1.1 + i * .55, 1.27, .62 + .1 * (i % 2)), (.19, .18, .19)), fr[i], .01, VINIL).mais(caps((-1.1 + i * .55, 1.42, .62 + .1 * (i % 2)), (-1.06 + i * .55, 1.52, .62 + .1 * (i % 2)), .03, .015), '#4a7a34', .01)   # frutas
     for i in range(4): c.mais(caixa((-1.0 + i * .62, .2 + .0, -.55), (.26, .2, .22), .08), cs[(i + 2) % 5], .02, [CHITA, XADREZ, BOLINHA, CHITA][i], 1.2)
     return [c]
 
@@ -241,19 +271,24 @@ def cerca():  # 3 m em x
     return [c]
 
 @modelo
-def alfineteiro():  # almofada de alfinetes (tomate)
-    c = P('m', 1700, ao=.5)
-    for i in range(8): t = i / 8 * 6.283; c.mais(elip((np.cos(t) * .42, .5, np.sin(t) * .42), (.5, .52, .5)), '#e0452f' if i % 2 else '#d13a28', .05, LISO)
-    for i in range(6): t = i / 6 * 6.283; c.mais(caps((0, 1.0, 0), (np.cos(t) * .5, .9, np.sin(t) * .5), .08, .02), '#4fae7a', .04)
-    for i, (x, z, k) in enumerate([(.3, .1, '#ffd23f'), (-.28, .3, '#4fb9d8'), (.05, -.38, '#fdf3f8'), (-.4, -.15, '#f7a8c6')]): c.mais(caps((x, .9, z), (x * 1.7, 1.55, z * 1.7), .018), '#dfe9f2', .003).mais(elip((x * 1.7, 1.6, z * 1.7), .085), k, .005)
+def arbusto():  # moita redonda e florida
+    c = P('m', 1700, ao=.6)
+    for i in range(6): t = i / 6 * 6.283; c.mais(elip((np.cos(t) * .42, .42, np.sin(t) * .42), (.48, .46, .48)), '#4fae5a' if i % 2 else '#5fbd5a', .07)
+    c.mais(elip((0, .72, 0), (.55, .45, .55)), '#74cb62', .08)
+    for i, (x, y, z) in enumerate([(.3, 1.06, .1), (-.28, 1.03, .3), (.05, 1.06, -.34), (-.72, .66, -.3), (.78, .6, .3), (.1, .7, .82), (.5, .72, -.66)]):
+        for a in range(5): t = a * 1.2566; c.mais(elip((x + np.cos(t) * .09, y, z + np.sin(t) * .09), .07), ['#ff7fae', '#ffd23f', '#ffffff'][i % 3], .015)
+        c.mais(elip((x, y + .03, z), .055), '#ff9a3c' if i % 3 != 1 else '#d6325a', .004)
     return [c]
 
 @modelo
-def tesourao():  # tesoura gigante fincada no chão
-    c = P('m', 3400, ao=.8)
-    for l in (-1, 1):
-        c.mais(toro((l * .95, 5.6, 0), .72, .19, (90, 0, 0)), '#b3123b', .06).mais(caps((l * .55, 5.0, 0), (0, 3.4, 0), .2, .17), '#b3123b', .1).mais(caixa((-l * .32, 1.65, l * .06), (.24, 1.95, .06), .05, (0, 0, -l * 10)), '#cfd8e2', .03)
-    c.mais(cone((0, 3.4, 0), .2, .24, .24, .05, (90, 0, 0)), OURO, .02); return [c]
+def cristal():  # cacho de cristal de céu, de onde caiu uma estrela
+    c = P('m', 2200, ao=.6)
+    def ponta(x, z, h, r, rx, rz, k):
+        R = rot(rx, 0, rz); o = np.array([x, 0, z]); V = [R @ [np.cos(t), 0, np.sin(t)] for t in np.arange(6) * 1.0472]; Y = R @ [0, 1, 0]
+        def f(p): q = p - o; y = q @ Y; d = np.max([q @ v for v in V], axis=0); return np.maximum(np.maximum(d - r, (d + (y - h) * .42) * .92), -y - .5) - .02
+        f.cx = (o + Y * h * .5, h * .62 + .6); c.mais(f, k, .015)
+    ponta(0, 0, 4.6, .62, 4, -5, '#7fc8ff'); ponta(.75, .2, 2.9, .42, 6, -24, '#a99bff'); ponta(-.7, .1, 3.2, .44, -4, 20, '#9fe3ff'); ponta(.1, .75, 2.0, .34, 26, 4, '#c5b6ff'); ponta(-.1, -.7, 2.3, .36, -24, -4, '#8fd6ff')
+    c.mais(onda(elip((0, .3, 0), (1.35, .42, 1.25)), .05, 2.4, 3), '#b9a6b8', .06, PEDRA, .5); return [c]
 
 @modelo
 def pedra1():
@@ -277,22 +312,25 @@ def coqueiro():
     return [c]
 
 @modelo
-def fuxico():  # a moeda: flor de retalho franzida
-    c = P('m', 900, passo=.017, ao=.15)
-    for i in range(9): t = i / 9 * 6.283; c.mais(elip((np.cos(t) * .15, np.sin(t) * .15, 0), (.1, .1, .055)), '#ff7a2e', .03, LISO)
-    c.mais(elip((0, 0, 0), (.15, .15, .06)), '#ff9a3c', .04).mais(elip((0, 0, .02), (.07, .07, .07)), '#ffd23f', .012).mais(elip((0, 0, -.02), (.07, .07, .07)), '#ffd23f', .012); return [c]
+def concha():  # a moeda da ilha: concha dourada, de frente para +Z
+    c = P('m', 900, passo=.0165, ao=.2)
+    for i in range(7): a = (i - 3) * .36; r = .3 - .018 * abs(i - 3); c.mais(caps((0, -.16, 0), (np.sin(a) * r, -.16 + np.cos(a) * r, 0), .03, .062), '#ffb52e' if i % 2 else '#ffd46a', .014)
+    c.mais(elip((0, -.17, 0), (.12, .055, .05)), '#ff9a3c', .02); return [c]
+
 @modelo
 def coracao():
     c = P('m', 900, passo=.02, ao=.15)
     for l in (-1, 1): c.mais(caps((0, -.17, 0), (l * .12, .09, 0), .06, .14), '#ff3f5e', .04)
     c.mais(caps((-.02, .17, .1), (.0, -.2, .1), .008), '#fff'.replace('#fff', '#ffffff'), .003); return [c]
 @modelo
-def tenda():  # carretel quebrado: trono/pedestal do chefe
-    c = P('m', 4200, ao=1)
-    c.mais(cone((0, .35, 0), .35, 3.1, 3.1, .14), '#c98a52', .05, MADEIRA, .5).mais(cone((0, 2.2, 0), 1.7, 1.9, 1.75, .1), '#5d3885', .06, TRICO, .8)
-    for i in range(9): c.mais(toro((0, .9 + i * .33, 0), 1.88, .17), '#7a4fa3' if i % 2 else '#5d3885', .06, TRICO, .8)
-    c.mais(cone((0, 4.2, 0), .3, 2.7, 2.7, .12), '#c98a52', .05, MADEIRA, .5).menos(caixa((2.4, 4.6, 1.2), (1.2, .8, 1), .1, (0, 30, 24)), .1, '#a45a34'); return [c]
-
+def trono():  # rochedo de cristal onde Ravi guarda as estrelas roubadas: topo em y=4,5
+    c = P('m', 5200, ao=1); D = P('det', 2600, passo=.05, ao=.4)
+    c.mais(onda(elip((0, .35, 0), (3.5, .95, 3.3)), .1, 1.3, 4), '#7d6aa8', .1).mais(onda(caixa((0, 2.6, 0), (1.75, 1.75, 1.6), .5, (0, 25, 0)), .16, 1.2, 7), '#6a5698', .7).mais(onda(caixa((.1, 4.0, 0), (2.15, .5, 1.95), .35, (0, 40, 0)), .06, 1.4, 9), '#8f7cc0', .4)
+    for x, z, h, e in ((-1.9, .7, 2.5, .8), (1.9, -.5, 3.1, .75), (.5, 2.0, 2.0, .85), (-.6, -1.9, 2.8, .7)): c.mais(onda(caixa((x, h * .5, z), (e, h * .55, e), .3, (8 * z, 20 * x, -8 * x)), .08, 1.8, int(h * 9)), '#7563a6', .3)
+    for i in range(7):
+        t = i / 7 * 6.283 + .2; R = rot(0, 90 - np.degrees(t), 0); D.mais(estrela5((np.cos(t) * 2.0, 2.0 + .75 * (i % 3 - 1), np.sin(t) * 2.0), .42, .2, (0, 90 - np.degrees(t), 12 * (-1) ** i), .54), ['#ffd84a', '#8fd6ff', '#ffe58a'][i % 3], .02)
+        D.mais(cone((np.cos(t + .45) * 2.7, .9, np.sin(t + .45) * 2.7), .75, .3, .03, .03, (np.sin(t + .45) * 14, 0, -np.cos(t + .45) * 14)), '#7fc8ff', .03)
+    return [c, D]
 
 @modelo
 def sombrinha():  # sombrinha de frevo: cabo na origem, copa em cima
@@ -310,11 +348,9 @@ def sombrinha():  # sombrinha de frevo: cabo na origem, copa em cima
 @modelo
 def almofada():  # plataforma: 3 x 3 m, topo em y=0
     c = P('m', 2600, ao=.5)
-    c.mais(onda(caixa((0, -.38, 0), (1.5, .4, 1.5), .36), .02, 3), '#f7a8c6', .05, CHITA, .55)
-    for x in (-1, 1): c.mais(caps((x * 1.42, -.38, -1.35), (x * 1.42, -.38, 1.35), .085), CREME, .03, TRICO, 1.5).mais(caps((-1.35, -.38, x * 1.42), (1.35, -.38, x * 1.42), .085), CREME, .03, TRICO, 1.5)
-    for x in (-1, 1):
-        for z in (-1, 1): c.mais(elip((x * 1.52, -.4, z * 1.52), .15), OURO, .05).mais(caps((x * 1.6, -.5, z * 1.6), (x * 1.66, -.95, z * 1.66), .06, .13), OURO, .04, LISTRA, 5)
-    botao(c, (0, -.02, 0), .28, '#6b4aa0', (0, 0, 0), .06); return [c]
+    c.mais(onda(caixa((0, -.38, 0), (1.5, .4, 1.5), .36), .02, 3), '#8fd0f5', .05)
+    for x in (-1, 1): c.mais(caps((x * 1.42, -.38, -1.35), (x * 1.42, -.38, 1.35), .085), CREME, .03).mais(caps((-1.35, -.38, x * 1.42), (1.35, -.38, x * 1.42), .085), CREME, .03)
+    c.tinta(estrela5((0, 0, 0), .95, .3, (90, 0, 0), .54), '#ffe58a', borda=.01); return [c]
 
 @modelo
 def bau():
@@ -323,7 +359,7 @@ def bau():
     for l in (-1, 1): c.mais(caixa((l * .4, .3, 0), (.055, .31, .45), .02), OURO, .01)
     t.mais(cone((0, .58, 0), .62, .43, .43, .06, (0, 0, 90)), '#d6325a', .02, CHITA, .9).menos(caixa((0, .25, 0), (.8, .32, .6), .01), .01, '#5d3885')
     for l in (-1, 1): t.mais(toro((l * .4, .6, 0), .42, .045, (0, 0, 90), 1), OURO, .01)
-    t.menos(caixa((0, .25, 0), (.8, .32, .6), .01), .01, '#5d3885'); botao(t, (0, .68, .43), .13, '#ffc62e', (90, 0, 0), .01); return [c, t]
+    t.menos(caixa((0, .25, 0), (.8, .32, .6), .01), .01, '#5d3885'); t.mais(estrela5((0, .7, .44), .17, .05, None, .54), '#ffc62e', .01); return [c, t]
 
 @modelo
 def barco():
@@ -345,14 +381,6 @@ def pier():  # 4 m em z, topo em y=0
 def placa():
     c = P('m', 1000, ao=.3); c.mais(caps((0, 0, 0), (0, 1.5, 0), .075), '#96603c', .02, MADEIRA, 1).mais(caixa((.1, 1.25, .08), (.62, .24, .05), .04), '#e8b86c', .01, MADEIRA, .8).mais(caixa((.72, 1.25, .08), (.17, .17, .05), .04, (0, 0, 45)), '#e8b86c', .02, MADEIRA, .8)
     for i in range(3): c.tinta(caps((-.3, 1.36 - i * .1, .14), (.4 - i * .12, 1.36 - i * .1, .14), .018), '#7a3b22')
-    return [c]
-
-@modelo
-def fio():  # o Fio de Cor: carretelzinho brilhante (cor trocada no jogo)
-    c = P('m', 1200, passo=.022, ao=.2)
-    for y in (-.36, .36): c.mais(cone((0, y, 0), .06, .32, .32, .03), OURO, .01)
-    c.mais(cone((0, 0, 0), .32, .2, .2, .03), '#ffffff', .01)
-    for i in range(6): c.mais(toro((0, -.25 + i * .1, 0), .21, .055), '#ffffff', .015)
     return [c]
 
 @modelo

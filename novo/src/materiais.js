@@ -3,10 +3,10 @@
 import * as THREE from 'three';
 import { criarEstampas } from './estampas.js';
 export const U = { tempo: { value: 0 }, sol: { value: new THREE.Vector3(.45, .62, .5).normalize() }, corNevoa: { value: new THREE.Color('#bfe3f2') }, corNevoaSol: { value: new THREE.Color('#ffe2b0') }, densidade: { value: .0052 }, vento: { value: 1 }, heroi: { value: new THREE.Vector3() }, tinta: { value: 0 } };
-export const TOM = `vec3 tomJogo(vec3 c){ c*=.97; float lu=dot(c,vec3(.3,.6,.1)); c=max(vec3(0.),mix(vec3(lu),c,1.13)); float x=min(c.r,min(c.g,c.b)); float o=x<.08?x-6.25*x*x:.04; c-=o; float p=max(c.r,max(c.g,c.b)); if(p<.72) return c; float n=1.-.28*.28/(p+.28-.72); c*=n/p; float g=1.-1./(.18*(p-n)+1.); return mix(c,vec3(n),g); }`;
+export const TOM = `vec3 tomJogo(vec3 c){ c*=.97; float lu=dot(c,vec3(.3,.6,.1)); c=max(vec3(0.),mix(vec3(lu),c,.94)); float x=min(c.r,min(c.g,c.b)); float o=x<.08?x-6.25*x*x:.04; c-=o; float p=max(c.r,max(c.g,c.b)); if(p<.72) return c; float n=1.-.28*.28/(p+.28-.72); c*=n/p; float g=1.-1./(.18*(p-n)+1.); return mix(c,vec3(n),g); }`;
 const C = THREE.ShaderChunk;
 C.tonemapping_pars_fragment = C.tonemapping_pars_fragment.replace('vec3 CustomToneMapping( vec3 color ) { return color; }', TOM + ' vec3 CustomToneMapping( vec3 color ) { return tomJogo(color*toneMappingExposure); }');
-C.lights_lambert_pars_fragment = C.lights_lambert_pars_fragment.replace('float dotNL = saturate( dot( geometryNormal, directLight.direction ) );', 'float nl = dot( geometryNormal, directLight.direction ); float dotNL = smoothstep(-.18,.95,nl)*1.02;');
+C.lights_lambert_pars_fragment = C.lights_lambert_pars_fragment.replace('float dotNL = saturate( dot( geometryNormal, directLight.direction ) );', 'float nl = dot( geometryNormal, directLight.direction ); float dotNL = mix(smoothstep(-.18,.95,nl),smoothstep(.02,.22,nl)*.86,.7);');
 C.fog_pars_vertex = '#ifdef USE_FOG\n varying vec3 vMundoF;\n#endif';
 C.fog_vertex = '#ifdef USE_FOG\n vMundoF = (vec4(mvPosition.xyz,0.)*viewMatrix).xyz;\n#endif';
 C.fog_pars_fragment = '#ifdef USE_FOG\n uniform vec3 fogColor; uniform float fogDensity; varying vec3 vMundoF; uniform vec3 uSol; uniform vec3 uNevoaSol;\n#endif';
@@ -23,7 +23,7 @@ export function comum(m, extra, chave = '') {
 export const GLSL_CONTRALUZ = `{ float nv=clamp(1.-dot(normal,normalize(vViewPosition)),0.,1.); vec3 cima=(vec4(normal,0.)*viewMatrix).xyz; outgoingLight+=diffuseColor.rgb*pow(nv,2.6)*(.25+.75*saturate(cima.y*.5+.6))*vec3(.62,.72,.85)*uContra; }`;
 // lustro: brilho do sol e reflexo do céu, mais forte em vinil, louça e verniz do que em pano
 export const GLSL_LUSTRO_F = `
-float lustro(float c){ return c>12.5&&c<13.5?.42:c>11.5&&c<12.5?.3:c>10.5&&c<11.5?1.:c>7.5&&c<8.5?.06:c>8.5&&c<9.5?.34:c>6.5&&c<7.5?.4:c>3.5&&c<4.5?.3:c>4.5&&c<5.5?.1:c>13.5?.1:.24; }
+float lustro(float c){ return c>12.5&&c<13.5?.08:c>11.5&&c<12.5?.3:c>10.5&&c<11.5?1.:c>7.5&&c<8.5?.06:c>8.5&&c<9.5?.34:c>6.5&&c<7.5?.4:c>3.5&&c<4.5?.3:c>4.5&&c<5.5?.1:c>13.5?.1:.24; }
 vec3 ceuR(vec3 r){ float y=r.y; vec3 c=mix(vec3(.95,.93,.86),vec3(.30,.62,1.),smoothstep(.0,.75,y)); c=mix(vec3(.42,.40,.30),c,smoothstep(-.25,.05,y)); return c+vec3(1.,.92,.75)*smoothstep(.55,.8,sin(r.x*3.+1.)*.5+y*.6)*.35; }`;
 export const GLSL_LUSTRO = `
 #if NUM_DIR_LIGHTS > 0
@@ -31,12 +31,28 @@ export const GLSL_LUSTRO = `
   float som=clamp(dot(reflectedLight.directDiffuse,vec3(.333))/(dot(diffuseColor.rgb,vec3(.333))*.8+.004),0.,1.);
   float esp=pow(nh,mix(14.,150.,gLustro))*mix(.25,2.6,gLustro*gLustro)+pow(nh,mix(6.,22.,gLustro))*.16*gLustro;
   vec3 Rw=(vec4(reflect(-Vv,normal),0.)*viewMatrix).xyz; float fr=.05+.95*pow(1.-nv,4.);
-  outgoingLight+=vec3(1.,.93,.8)*esp*som+ceuR(Rw)*fr*gLustro*.62*clamp(vLustroAO,0.,1.); }
+  outgoingLight+=vec3(1.,.93,.8)*esp*som*.1+ceuR(Rw)*fr*gLustro*.12*clamp(vLustroAO,0.,1.); }
 #endif
 `;
+// desenho animado: cor chapada em dois tons, com a sombra seca, e contorno de tinta
+export const GLSL_CEL = `
+vec3 chapado(vec3 cor,vec3 luz,vec3 n){ float l=0.;
+#if NUM_DIR_LIGHTS > 0
+ l=dot(luz,vec3(.333))/max(dot(directionalLights[0].color,vec3(.333))*.3183*dot(cor,vec3(.333)),1e-4);
+#endif
+ return cor*mix(vec3(.97,.91,1.02),vec3(1.46,1.42,1.36),smoothstep(.3,.36,l)); }`;
+export const contorno = (pele = false) => comum(new THREE.MeshBasicMaterial({ color: '#1c1024', side: THREE.BackSide }), s => {
+  s.vertexShader = s.vertexShader.replace('#include <beginnormal_vertex>', '').replace('#include <common>', `#include <common>
+${pele ? 'attribute vec4 aTec;' : ''}`).replace(/#if defined \( USE_ENVMAP \) \|\| defined \( USE_SKINNING \)[\s\S]*?#endif/, `${THREE.ShaderChunk.beginnormal_vertex}
+#include <morphnormal_vertex>
+#include <skinbase_vertex>
+#include <skinnormal_vertex>
+#include <defaultnormal_vertex>`).replace('#include <project_vertex>', `#include <project_vertex>
+    mvPosition.xyz-=normalize(transformedNormal)*clamp(-mvPosition.z*.0052,.004,.0175)${pele ? '*aTec.w' : ''}; gl_Position=projectionMatrix*mvPosition;`);
+}, 'contorno' + pele);
 let est = null; export const estampas = () => (est ??= criarEstampas());
 
-export function materialPano({ contra = 1, brilho = 0, corpo = false } = {}) {
+export function materialPano({ contra = 1, brilho = 0, corpo = false, cel = corpo } = {}) {
   const m = new THREE.MeshLambertMaterial({ color: 0xffffff }); const uDano = { value: 0 }, uTinge = { value: new THREE.Color(1, 1, 1) }, uBrilho = { value: brilho }, uSome = { value: 0 }, roupa = corpo ? { uRoupa: { value: new THREE.Color() }, uSapato: { value: new THREE.Color() }, uEst: { value: -1 }, uEscR: { value: 5 }, uTecS: { value: 11 } } : null;
   m.userData = { uDano, uTinge, uBrilho, uSome, ...roupa };
   return comum(m, s => {
@@ -52,7 +68,7 @@ export function materialPano({ contra = 1, brilho = 0, corpo = false } = {}) {
       precision highp sampler2DArray; float vLustroAO=1.; ${GLSL_LUSTRO_F} uniform sampler2DArray tCor; uniform sampler2DArray tRel; uniform float uDano,uBrilho,uContra,uSome; uniform vec3 uTinge; uniform float uTempo;
       varying vec4 vCorP; varying vec3 vObj; varying vec3 vNObj; flat varying vec3 vTec; vec3 gRel; float gLustro,gCam; ${corpo ? 'uniform vec3 uRoupa,uSapato; uniform float uEst,uEscR;' : ''}`)
       .replace('#include <color_fragment>', `
-      { vec3 nO=normalize(vNObj+1e-4); vec3 w=pow(abs(nO),vec3(5.)); w/=w.x+w.y+w.z; float cam=floor(vTec.x+.5), escT=vTec.y; vec3 corV=vCorP.rgb; ${corpo ? 'if(uEst>-.5){ if(vTec.z>1.5) corV=uSapato; else if(vTec.z>.5){ corV=uRoupa; cam=uEst; escT=uEscR; } }' : ''} vec3 p=vObj*escT*.8; gCam=cam; gLustro=lustro(cam);
+      { vec3 nO=normalize(vNObj+1e-4); vec3 w=pow(abs(nO),vec3(5.)); w/=w.x+w.y+w.z; float cam=floor(vTec.x+.5), escT=vTec.y; vec3 corV=vCorP.rgb; ${corpo ? 'if(uEst>-.5){ if(vTec.z>1.5) corV=uSapato; else if(vTec.z>.5){ corV=uRoupa; cam=uEst; escT=uEscR; } }' : ''} ${cel ? 'if(!(cam>.5&&cam<3.5||cam>6.5&&cam<7.5||cam>9.5&&cam<10.5)) cam=0.;' : ''} vec3 p=vObj*escT*.8; gCam=cam; gLustro=lustro(cam);
         vec4 a=texture(tCor,vec3(p.zy,cam)),b=texture(tCor,vec3(p.xz,cam)),c=texture(tCor,vec3(p.xy,cam)); vec4 e=a*w.x+b*w.y+c*w.z;
         vec3 ra=texture(tRel,vec3(p.zy,cam)).xyz-vec3(.502,.502,.627), rb=texture(tRel,vec3(p.xz,cam)).xyz-vec3(.502,.502,.627), rc=texture(tRel,vec3(p.xy,cam)).xyz-vec3(.502,.502,.627);
         gRel=vec3(0.,ra.y,ra.x)*w.x+vec3(rb.x,0.,rb.y)*w.y+vec3(rc.x,rc.y,0.)*w.z; float claro=1.+(ra.z*w.x+rb.z*w.y+rc.z*w.z)*.9;
@@ -60,12 +76,13 @@ export function materialPano({ contra = 1, brilho = 0, corpo = false } = {}) {
         #if defined(USE_COLOR)||defined(USE_INSTANCING_COLOR)
         base*=vColor;
         #endif
-        float ao=clamp(vCorP.a,0.,1.); vLustroAO=ao; diffuseColor.rgb=base*claro*mix(vec3(.42,.3,.46),vec3(1.),ao);
+        float ao=clamp(vCorP.a,0.,1.); vLustroAO=ao; ${cel ? 'diffuseColor.rgb=base; gRel=vec3(0.);' : 'diffuseColor.rgb=base*claro*mix(vec3(.42,.3,.46),vec3(1.),ao);'}
         if(uSome>0.){ float r=fract(sin(dot(floor(vObj*26.),vec3(12.99,78.2,37.7)))*43758.5); if(r<uSome) discard; } }`)
       .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
       normal=normalize(normal+normalize(normalMatrixF*(gRel+1e-5))*length(gRel)*.9);`)
       .replace('varying vec4 vCorP;', 'varying vec4 vCorP; varying mat3 normalMatrixF;')
-      .replace('#include <opaque_fragment>', GLSL_CONTRALUZ + GLSL_LUSTRO + `outgoingLight=mix(outgoingLight,vec3(1.,.95,.85)*1.3,uDano); if(gCam>11.5&&gCam<12.5) outgoingLight+=diffuseColor.rgb*vec3(.26,.14,.1)*.9; ${corpo ? 'outgoingLight+=diffuseColor.rgb*.13;' : ''} outgoingLight+=diffuseColor.rgb*uBrilho;\n#include <opaque_fragment>`);
+      .replace('#include <opaque_fragment>', (cel ? 'outgoingLight=chapado(diffuseColor.rgb,reflectedLight.directDiffuse,normal);' : GLSL_CONTRALUZ + GLSL_LUSTRO) + `outgoingLight=mix(outgoingLight,vec3(1.,.95,.85)*1.3,uDano); outgoingLight+=diffuseColor.rgb*uBrilho;\n#include <opaque_fragment>`)
+      .replace('void main() {', (cel ? GLSL_CEL : '') + '\nvoid main() {');
     s.vertexShader = s.vertexShader.replace('varying vec4 vCorP;', 'varying vec4 vCorP; varying mat3 normalMatrixF;').replace('#include <defaultnormal_vertex>', `#include <defaultnormal_vertex>
       normalMatrixF=normalMatrix;
       #ifdef USE_SKINNING
@@ -74,5 +91,5 @@ export function materialPano({ contra = 1, brilho = 0, corpo = false } = {}) {
       #ifdef USE_INSTANCING
       normalMatrixF=normalMatrix*mat3(instanceMatrix);
       #endif`);
-  }, 'pano' + contra + corpo);
+  }, 'pano' + contra + corpo + cel);
 }

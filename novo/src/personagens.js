@@ -2,22 +2,22 @@
 // código por cima (mirar ossos, cabelo que balança, rosto, roupas, lenço que voa, coisas na mão).
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
-import { comum, materialPano } from './materiais.js';
+import { comum, contorno, materialPano } from './materiais.js';
 import { Rosto } from './rosto.js';
 const EU = new THREE.Euler(), V = () => new THREE.Vector3(), a1 = V(), a2 = V(), a3 = V(), q1 = new THREE.Quaternion(), q2 = new THREE.Quaternion(), q3 = new THREE.Quaternion();
 export const ROUPAS = {
-  lilas: { nome: 'Lilás de Aurélia', cor: null, sapato: null, lenco: '#ffc62e', preco: 0 },
+  lilas: { nome: 'Vestido Lilás', cor: null, sapato: null, lenco: '#ffc62e', preco: 0 },
   chita: { nome: 'Chita Vermelha', cor: '#d8203f', est: 1, esc: 2.6, sapato: '#ffc62e', lenco: '#2f9f6a', preco: 15 },
-  mar: { nome: 'Renda do Mar', cor: '#1f83c4', est: 3, esc: 5, sapato: '#ffffff', lenco: '#ff7a5a', preco: 20 },
+  mar: { nome: 'Onda do Mar', cor: '#1f83c4', est: 3, esc: 5, sapato: '#ffffff', lenco: '#ff7a5a', preco: 20 },
   junina: { nome: 'Noite de São João', cor: '#f0842a', est: 2, esc: 4.5, sapato: '#6b4aa0', lenco: '#6b4aa0', preco: 25 },
-  ouro: { nome: 'Fio de Ouro', cor: '#f2b01e', est: 7, esc: 2.4, sapato: '#b3123b', lenco: '#b3123b', preco: -1 },
+  ouro: { nome: 'Luar de Ouro', cor: '#f2b01e', est: 7, esc: 2.4, sapato: '#b3123b', lenco: '#b3123b', preco: -1 },
 };
 let indice, buf; // malhas esculpidas
 function malhaDe(id, esqueleto) {
   const p = indice[id], g = new THREE.BufferGeometry(), i16 = new Int16Array(buf, p.o, p.v * 14), i8 = new Int8Array(buf, p.o, p.v * 28), u8 = new Uint8Array(buf, p.o, p.v * 28), pos = new Float32Array(p.v * 3), os = new Uint8Array(p.v * 4), pe = new Uint8Array(p.v * 4), mapa = p.ossos.map(n => esqueleto.bones.findIndex(b => b.name.replace('mixamorig', '') === n));
   for (let i = 0; i < p.v; i++) { for (let j = 0; j < 3; j++) pos[i * 3 + j] = i16[i * 14 + j] / 32767 * p.e * 100; for (let j = 0; j < 4; j++) { os[i * 4 + j] = mapa[u8[i * 28 + 20 + j]]; pe[i * 4 + j] = u8[i * 28 + 24 + j]; } }
   g.setAttribute('position', new THREE.BufferAttribute(pos, 3)); g.setAttribute('normal', new THREE.InterleavedBufferAttribute(new THREE.InterleavedBuffer(i8, 28), 3, 8, true)); const ib = new THREE.InterleavedBuffer(u8, 28); g.setAttribute('aCor', new THREE.InterleavedBufferAttribute(ib, 4, 12, true)); g.setAttribute('aTec', new THREE.InterleavedBufferAttribute(ib, 4, 16, true));
-  g.setAttribute('skinIndex', new THREE.BufferAttribute(os, 4)); g.setAttribute('skinWeight', new THREE.BufferAttribute(pe, 4, true)); g.setIndex(new THREE.BufferAttribute(new Uint16Array(buf, p.i, p.f), 1)); return g;
+  g.setAttribute('skinIndex', new THREE.BufferAttribute(os, 4)); g.setAttribute('skinWeight', new THREE.BufferAttribute(pe, 4, true)); g.setIndex(new THREE.BufferAttribute(new Uint16Array(buf, p.i, p.f), 1)); g.userData.cabeca = p.cab; g.userData.escala = p.cabeca; return g;
 }
 // vira o osso para que a ponta dele (filho) aponte para a direção (mundo), com peso p
 export function mirar(osso, filho, dir, p = 1) {
@@ -29,11 +29,12 @@ export class Personagem {
     this.raiz = new THREE.Group(); this.corpo = gltf.scene; this.raiz.add(this.corpo); this.raiz.rotation.order = 'YXZ'; this.ossos = {}; this.trans = 0;
     this.corpo.traverse(o => { if (o.isBone) this.ossos[o.name.replace('mixamorig', '')] = o; if (o.isSkinnedMesh) this.malha = o; });
     this.id = id; const esq = this.malha.skeleton; this.repouso = {}; esq.bones.forEach((b, i) => { const e = esq.boneInverses[i].clone().invert().elements; this.repouso[b.name.replace('mixamorig', '')] = { x: e[12] / 100, y: e[13] / 100, z: e[14] / 100 }; }); this.malha.geometry = malhaDe(id, esq); this.material = materialPano({ corpo: true }); this.malha.material = this.material; this.malha.boundingSphere = new THREE.Sphere(new THREE.Vector3(0, 90, 0), 135); this.malha.frustumCulled = true; this.malha.castShadow = this.malha.receiveShadow = true;
+    const c = this.contorno = new THREE.SkinnedMesh(this.malha.geometry, contorno(true)); c.position.copy(this.malha.position); c.quaternion.copy(this.malha.quaternion); c.scale.copy(this.malha.scale); c.bind(esq, this.malha.bindMatrix); c.boundingSphere = this.malha.boundingSphere; this.malha.parent.add(c);
     this.mixer = new THREE.AnimationMixer(this.corpo); this.acoes = {}; for (const c of gltf.animations) { const a = this.acoes[c.name] = this.mixer.clipAction(c); a.play(); a.weight = 0; a.enabled = true; }
     this.pesos = {}; this.atual = null; this.camada = null;
     this.mexidos = new Map(); this.raiz.updateMatrixWorld(true); this.rosto = new Rosto(this, id, this.malha.geometry); this.mola = [V(), V(), V()]; this.cabecaAnt = null;
   }
-  vestir(id) { const r = ROUPAS[id], u = this.material.userData; u.uEst.value = r.cor ? r.est : -1; if (r.cor) { u.uRoupa.value.set(r.cor); u.uSapato.value.set(r.sapato); u.uEscR.value = r.esc; } this.lenco?.material.color.set(r.lenco); }
+  vestir(id) { const r = ROUPAS[id], u = this.material.userData; u.uEst.value = r.cor ? r.est : -1; if (r.cor) { u.uRoupa.value.set(r.cor); u.uSapato.value.set(r.sapato); u.uEscR.value = r.esc; } this.lenco?.material.color.set(r.lenco); this.lenco?.material.emissive.set(r.lenco); }
   // clipe que toca uma vez por cima da locomoção: de t0 a t1 (s), na velocidade v
   // soma um giro por cima do clipe (desfeito no quadro seguinte, para não acumular)
   somar(osso, x, y = 0, z = 0) { const o = this.ossos[osso]; if (!o) return; if (!this.mexidos.has(o)) this.mexidos.set(o, o.quaternion.clone()); o.quaternion.multiply(q1.setFromEuler(EU.set(x, y, z))); }
@@ -55,7 +56,7 @@ export class Personagem {
 // lenço comprido no pescoço: corrente de pontos com peso, vento e arrasto
 export class Lenco {
   constructor(cena, dono, cor = '#ffc62e', n = 8, comp = .13, larg = .13, lados = 2) {
-    this.dono = dono; this.fitas = []; this.comp = comp; this.n = n; const mt = comum(new THREE.MeshLambertMaterial({ color: cor, side: THREE.DoubleSide }), null, 'lenco'); this.material = mt; dono.lenco = this;
+    this.dono = dono; this.fitas = []; this.comp = comp; this.n = n; const mt = comum(new THREE.MeshLambertMaterial({ color: cor, emissive: cor, emissiveIntensity: .28, side: THREE.DoubleSide }), null, 'lenco'); this.material = mt; dono.lenco = this;
     for (let l = 0; l < lados; l++) { const g = new THREE.BufferGeometry(), P = new Float32Array((n + 1) * 6), I = []; for (let i = 0; i < n; i++) { const o = i * 2; I.push(o, o + 1, o + 2, o + 2, o + 1, o + 3); } g.setAttribute('position', new THREE.BufferAttribute(P, 3)); g.setAttribute('normal', new THREE.BufferAttribute(new Float32Array((n + 1) * 6).fill(.57), 3)); g.setIndex(I); const m = new THREE.Mesh(g, mt); m.frustumCulled = false; m.castShadow = true; cena.add(m); this.fitas.push({ m, larg, lado: l ? 1 : -1, p: Array.from({ length: n + 1 }, V), v: Array.from({ length: n + 1 }, V), n: n - l * 2 }); }
     this.gola = new THREE.Mesh(new THREE.TorusGeometry(.078, .03, 10, 22), mt); this.gola.castShadow = true; dono.prender(this.gola, 'Neck', [0, .015, .012], [1.45, 0, 0]);
   }
@@ -68,6 +69,6 @@ export class Lenco {
   }
 }
 export async function carregarPersonagens(ler) {
-  const [ix, b, eB, eR] = await Promise.all([ler('bonecos.json', 'json'), ler('bonecos.bin', 'bin'), ler('brisa.glb', 'bin'), ler('ravi.glb', 'bin')]); indice = ix; buf = b; const L = new GLTFLoader(), g = async (id, e) => new Personagem(await L.parseAsync(e.slice(0), ''), id), r = {};
-  for (const id of ['brisa', 'bento', 'celeste', 'tome']) r[id] = await g(id, eB); r.ravi = await g('ravi', eR); return r;
+  const [ix, b, eB, eR] = await Promise.all([ler('bonecos.json', 'json'), ler('bonecos.bin', 'bin'), ler('nara.glb', 'bin'), ler('ravi.glb', 'bin')]); indice = ix; buf = b; const L = new GLTFLoader(), g = async (id, e) => new Personagem(await L.parseAsync(e.slice(0), ''), id), r = {};
+  for (const id of ['nara', 'bento', 'celeste', 'jatoba']) r[id] = await g(id, eB); r.ravi = await g('ravi', eR); return r;
 }

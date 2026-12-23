@@ -1,4 +1,4 @@
-// Partículas (linha solta, poeira, brilhos), rastros de corte, anéis e números.
+// Partículas (fiapos de luz, poeira, brilhos), rastros de corte, anéis e números.
 import * as THREE from 'three';
 import { U } from './materiais.js';
 const N = 420, V = () => new THREE.Vector3(), a = V();
@@ -11,7 +11,7 @@ export function criarEfeitos(cena) {
     #include <colorspace_fragment>
     }` }); const pts = new THREE.Points(g, m); pts.frustumCulled = false; pts.renderOrder = 6; cena.add(pts); let k = 0;
   const E = { m };
-  // forma: 0 fumaça, 1 brilho, 2 flor, 3 fiapo
+  // forma: 0 fumaça, 1 brilho, 2 flor, 3 faixa
   E.solta = (p, q, { cor: c = '#fff', v = 2, up = 1, e = .2, T = .6, g: gr = 0, f = 0, r = .1, br = 1 } = {}) => { for (let i = 0; i < q; i++) { const o = P[k = (k + 1) % N]; o.p.copy(p); o.p.x += (Math.random() - .5) * r * 2; o.p.y += (Math.random() - .5) * r * 2; o.p.z += (Math.random() - .5) * r * 2; const t = Math.random() * 6.283; o.v.set(Math.cos(t) * v * Math.random(), up * (.4 + Math.random() * .8), Math.sin(t) * v * Math.random()); o.t = 0; o.T = T * (.7 + Math.random() * .6); o.c.set(Array.isArray(c) ? c[Math.random() * c.length | 0] : c).multiplyScalar(br); o.e = e * (.7 + Math.random() * .6); o.g = gr; o.f = f; } };
   const arcos = [], aneis = [];
   const mArco = () => new THREE.ShaderMaterial({ transparent: true, depthWrite: false, side: THREE.DoubleSide, blending: THREE.AdditiveBlending, uniforms: { k: { value: 0 }, c: { value: new THREE.Color() } }, vertexShader: 'varying vec2 u; void main(){ u=uv; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }', fragmentShader: 'varying vec2 u; uniform float k; uniform vec3 c; void main(){ float x=u.x-k*1.5; float a=smoothstep(-.6,.0,x)*step(x,0.)*(1.-smoothstep(.55,1.,k)); float b=smoothstep(0.,.5,u.y)*smoothstep(1.,.93,u.y); gl_FragColor=vec4(c*(1.+2.*smoothstep(.75,.95,u.y)),a*b); }' });

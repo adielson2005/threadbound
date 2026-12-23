@@ -1,39 +1,41 @@
-# Fiapo: O Fio do Mundo
+# Quem Lembra de Nara?
 
-Aventura 3D de plataforma e luta para celular, com sessões curtas. O mundo inteiro é feito de pano, linha, botão e madeira.
-O que está marcado **[demo]** já existe em `novo/`; o resto é plano.
+Aventura 3D de plataforma e luta para celular, com sessões curtas. O que está marcado **[demo]** já existe em `novo/`; o resto é plano.
 
 ## A história
 
-Muitas ilhas flutuam no mar, presas umas às outras pelos **Fios do Mundo**. Quem costurava os fios era **Aurélia**. Ela sumiu, e na noite em que o primeiro fio foi cortado a boneca **Brisa** acordou na praia de Maré Alta.
+Toda noite uma estrela se apaga, e quem nasceu com ela é esquecido por todos. **Nara** aparece na praia de Maré Alta e só **Bento** sabe quem ela é: ele escreveu o nome dela na mão para não esquecer. A avó olha para Nara e pergunta de quem ela é filha.
 
-- **Começo:** quem corta os fios é **Ravi**, antigo aprendiz de Aurélia. O fio é feito de lembrança, e cada ponto custou a memória de alguém. A irmã dele, **Ilma**, foi esquecida por todos, menos por ele.
-- **Meio:** o remendo no peito de Brisa é do vestido de Ilma. Ela não sumiu: está guardada em Brisa. Quem enganou Ravi foi **o Novelo**, a coisa no fundo do mar que engole cada fio cortado.
-- **Fim:** Brisa e Ravi entram juntos no Novelo. A escolha é costurar o mundo de um jeito novo, em que lembrar é dividido entre todos e ninguém é apagado.
+- **Capítulo 1 [demo]:** Nara junta as três estrelas que caíram na ilha, acorda a Árvore do Céu e enfrenta **Ravi**, que apaga estrelas para trazer de volta a irmã, **Ilma**. Ele perde e conta: Nara não foi esquecida, ela não existia antes daquela noite. Bento confessa que nunca teve irmã. Ele pediu uma, para a última estrela do céu.
+- **O dilema:** o céu só fica aceso se a última estrela voltar para lá. Nara é a última estrela, e não quer deixar o irmão.
+- **Meio:** Ilma usava o vestido e a estrela que Nara usa, e as lembranças dela aparecem em Nara. Quem enganou Ravi foi **o Breu**, a coisa no fundo do mar que come lembranças. No capítulo 5, Ravi muda de lado e Bento começa a esquecer.
+- **Fim:** uma estrela brilha porque alguém lembra o nome dela. Quando todos dizem os nomes juntos, o céu acende sem Nara subir.
 
-Tema: remendar não é esconder o rasgo.
+Tema: ninguém some enquanto alguém lembra.
+
+**Perguntas que puxam o jogador:** quem é Nara? (respondida no fim do capítulo 1), onde está Ilma? (capítulo 4), ela vai ter de ir embora? (capítulo 6).
 
 ## Personagens
 
 | Quem | Papel | Roupa e forma |
 |---|---|---|
-| **Brisa** [demo] | Heroína, boneca de pano | Vestido lilás com remendo de coração, laço, cabelo longo que balança, cachecol amarelo |
-| **Dona Celeste** [demo] | Dá a agulha e a sombrinha; troca roupas por fuxico | Óculos dourados, coque, xale de tricô, vestido de chita |
-| **Bento** [demo] | Neto de Celeste, primeira missão | Boné, jardineira jeans, sempre atrás de uma bola |
-| **Tomé** [demo] | Faroleiro, conta o segredo do fio | Barba branca, capa e chapéu de chuva amarelos |
-| **Nuvem** [demo] | Pônei alado de lã, leva para a próxima fase | Crina colorida |
-| **Zefa Rendeira** | Fase 3, ensina a renda | A desenhar |
+| **Nara** [demo] | Heroína, a última estrela | Vestido lilás com estrela, laço, cabelo longo que balança, cachecol amarelo |
+| **Bento** [demo] | Irmão mais novo; o único que lembra dela | Boné verde-água virado para trás, jardineira laranja, bola de praia |
+| **Dona Celeste** [demo] | A avó que não lembra de Nara; dá a espada e a sombrinha | Óculos dourados, coque com flor, xale, vestido florido |
+| **Jatobá** [demo] | Cuida da Árvore do Céu e conta quem é Ravi | Barba branca, chapéu de palha, casaco verde |
+| **Nuvem** [demo] | Pônei alado, leva para o próximo capítulo | Crina colorida |
+| **Zefa** | Capítulo 3, anotou o nome de todo mundo num caderno | A desenhar |
 
-Todos têm corpo inteiro animado e rosto vivo: piscam, seguem quem está perto com os olhos e mexem a boca ao falar. Brisa se espreguiça, procura e dança quando fica parada, e festeja quando ganha algo.
+Traço de desenho animado: contorno de tinta, cor chapada com sombra seca, cabeça grande, corpo fino e olhos enormes. O cenário usa o mesmo traço. Todos têm corpo inteiro animado e rosto vivo: piscam, seguem quem está perto com os olhos e mexem a boca ao falar. Nara se espreguiça, procura e dança quando fica parada, e festeja quando ganha algo.
 
-Roupas de Brisa [demo]: Lilás de Aurélia, Chita Vermelha, Renda do Mar, Noite de São João, Fio de Ouro (com os 5 botões dourados).
+Roupas de Nara [demo]: Vestido Lilás, Chita Vermelha, Onda do Mar, Noite de São João, Luar de Ouro (com as 5 luas de ouro).
 
 ### Vilões
 
-- **Retalho** [demo]: pano com raiva; avisa com `!!` antes de bater.
-- **Traça** [demo]: voa e mergulha.
-- **Ravi, o Corta-Fios** [demo]: chefe da fase 1, em três partes. Usa combo, investida e salto com onda no chão. Quando sobe no carretel, chove agulha e só a LINHA derruba ele.
-- **Retalho do Sino Grande**, **Rainha Traça**, **Guardião do Canteiro**, **O Novelo**: chefes das próximas fases.
+- **Borrão** [demo]: pingo de escuridão com olhos acesos; avisa com `!!` antes de bater.
+- **Mariposa do Breu** [demo]: come luz; voa e mergulha.
+- **Ravi, o Apaga-Estrelas** [demo]: chefe do capítulo 1, em três partes, com uma foice de lua. Usa combo, investida e salto com onda no chão. Quando sobe no rochedo, chovem estrelas apagadas e só o LAÇO derruba ele.
+- **Coro da Névoa**, **Rainha Mariposa**, **Guardião do Jardim**, **O Relojoeiro**, **O Breu**: chefes dos próximos capítulos.
 
 ## Como se joga [demo]
 
@@ -41,64 +43,76 @@ Roupas de Brisa [demo]: Lilás de Aurélia, Chita Vermelha, Renda do Mar, Noite 
 |---|---|---|
 | Andar | Arrastar no lado esquerdo | WASD ou setas |
 | Olhar | Arrastar no lado direito | Mouse |
-| Pular, pulo duplo | Botão azul | Espaço |
+| Pular, pulo duplo | Botão da seta | Espaço |
 | Planar | Segurar o pulo no ar | Segurar Espaço |
-| Atacar | Botão laranja; no ar, mergulho | Clique ou J |
-| Esquivar | Botão verde | Shift |
-| Linha | Botão rosa, quando acende | L ou Q |
+| Atacar | Botão da espada; no ar, mergulho | Clique ou J |
+| Esquivar | Botão das setas duplas | Shift |
+| Laço de luz | Botão que aparece quando há onde prender | L ou Q |
 | Falar, abrir | Botão que aparece na tela | E |
 
-**Física.** A queda é mais pesada que a subida (36 contra 23 m/s²), soltar o pulo cedo faz um pulo baixo, e há uma pequena tolerância ao sair da borda (0,13 s) e ao apertar o pulo antes de tocar o chão (0,15 s). A linha é um pêndulo: soltar na subida guarda a velocidade. A sombrinha desce devagar e sobe nas colunas de vento. Tambores jogam para cima, e plataformas levam quem está nelas.
+**Física.** A queda é mais pesada que a subida (36 contra 23 m/s²), soltar o pulo cedo faz um pulo baixo, e há uma pequena tolerância ao sair da borda (0,13 s) e ao apertar o pulo antes de tocar o chão (0,15 s). O laço é um pêndulo: soltar na subida guarda a velocidade. A sombrinha desce devagar e sobe nas colunas de vento. Tambores jogam para cima, e plataformas levam quem está nelas.
 
 **Luta.** Três golpes em sequência, mira automática no inimigo próximo, esquiva que atravessa o ataque. Todo ataque inimigo avisa antes, na pose ou no chão.
 
-**Ciclo.** Explorar, juntar fuxicos, comprar roupa ou melhoria na barraca, abrir um caminho novo, enfrentar o chefe.
+**Ciclo.** Explorar, juntar conchas, comprar roupa ou melhoria na barraca, abrir um caminho novo, enfrentar o chefe.
 
 ## Interface
 
-Céu azul-claro, painéis brancos inclinados, laranja e amarelo para a ação principal, verde-limão para o que está escolhido. Vida e fuxicos à esquerda, objetivo no centro, minimapa e pausa à direita. Os botões ficam no arco do polegar, com o ataque maior que os outros. O botão da linha só acende quando há onde prender. Funciona deitado e em pé.
+Uma ideia só: a letra de caneta com que Bento escreveu o nome de Nara na mão. Papel claro, tinta escura e **uma** cor, o azul da caneta. Menus, botões e avisos em letra de mão grande (Covered By Your Grace, de 24 px para cima); só as falas e os textos corridos usam Figtree. Nada de cartão, brilho, botão colorido ou enfeite.
 
-## As seis fases
+- **Durante o jogo** só aparece o que muda: corações pequenos; conchas quando o número muda; objetivo por alguns segundos, de volta se o jogador fica parado; alvos como pontos com a distância; o direcional só com o dedo na tela. Botões são círculos vazados. Espada e laço só existem quando servem.
+- **Pausa:** uma lista grande e, embaixo, objetivo, conchas e luas. **Configurações** em três abas que cabem sem rolar: Som (música, efeitos, vibração), Controles (câmera, tamanho dos botões, botões na esquerda) e Tela (gráficos, mapa). Os controles são riscos de caneta: linha, volta e visto. O menu inicial abre as mesmas.
+- **Ao abrir:** abertura da Pavulagem Studios (`dados/abertura.mp4`, um toque pula), tela de carregamento, menu. Sair para o menu não repete a abertura. No navegador, o som pede um toque antes.
+- **Filme do começo:** ao iniciar um jogo novo toca `dados/historia.mp4` (47 s, 720p), com legendas de `dados/historia.json` e botão Pular; se o vídeo falhar ou demorar, o jogo começa direto. Continuar um jogo salvo não passa pelo filme. O mesmo filme em 1080p é o trailer. As cenas são dirigidas em `ferramentas/filme.js`, gravadas quadro a quadro por `ferramentas/filmar.cjs`, e a trilha e os efeitos saem de `ferramentas/filme_som.py`. A voz do narrador é sintetizada (Qwen3-TTS, licença Apache 2.0) a partir de uma voz inventada, não de uma pessoa real; para usar uma gravação de verdade, troque o arquivo de voz e refaça o som.
+- **Menu:** Jogar (Novo jogo ou Salvos), Configurações, Créditos e Sair.
+- **Salvos:** três vagas (`fiapo2-save-1` a `-3`). O jogo salva sozinho a cada avanço, em "Salvar e sair" e quando o aplicativo vai para o fundo. Jogo novo usa a primeira vaga livre; com as três cheias, pergunta qual apagar e confirma.
+- **Dificuldade** (`dificuldade.js`), escolhida no começo de cada jogo: muda corações, força dos golpes, tempo do aviso dos inimigos e quantos atacam juntos.
+- **Gráficos** trocam na hora, sem recarregar.
+- Funciona deitado e em pé.
 
-| # | Fase | Ideia central | Novo poder | Chefe |
+**Mundo:** fosco como guache, luz com borda marcada e contorno de tinta igual ao dos personagens (nos gráficos Médio e Alto). Vermelho-telha, areia, ocre e azul-petróleo. O rosa fica só na Árvore do Céu e o amarelo-ipê, no bosque, para que sirvam de referência no mapa.
+
+## Os seis capítulos
+
+| # | Capítulo | Ideia central | Novo poder | Chefe |
 |---|---|---|---|---|
-| 1 | **Vila de Maré Alta** [demo] | Vila aberta com três desafios em qualquer ordem | Agulha, sombrinha, linha | Ravi |
-| 2 | **Recife das Vozes** | Névoa que sobe e desce; sinos a seguram | Sino de bolso | Retalho do Sino Grande |
-| 3 | **Sertão de Renda** | Dunas de renda e redemoinhos | Renda: ponte curta no ar | Rainha Traça |
-| 4 | **Jardim Submerso** | Descer por cordas com gravidade leve | Botão pesado: afunda e quebra | Guardião do Canteiro |
-| 5 | **Cidade dos Carretéis** | Engrenagens, esteiras e teares | Ravi luta ao lado | Mestre Tear |
-| 6 | **A Costura Final** | Subida em espiral dentro do Novelo | Todos juntos | O Novelo |
+| 1 | **Vila de Maré Alta** [demo] | Vila aberta com três desafios em qualquer ordem | Espada, sombrinha, laço | Ravi |
+| 2 | **Recife das Vozes** | Névoa que sobe e desce; o canto dos esquecidos a segura | Canto: afasta a névoa | Coro da Névoa |
+| 3 | **Sertão do Vento** | Dunas e redemoinhos numa cidade sem nomes | Rastro: ponte curta no ar | Rainha Mariposa |
+| 4 | **Jardim Submerso** | Descer com gravidade leve até a casa de Ilma | Estrela pesada: afunda e quebra | Guardião do Jardim |
+| 5 | **Cidade dos Relógios** | Engrenagens e esteiras contra o tempo | Ravi luta ao lado | O Relojoeiro |
+| 6 | **O Breu** | Subida em espiral no escuro | Todos juntos | O Breu |
 
 Cada fase apresenta uma ideia em lugar seguro, usa a ideia com risco, mistura com o que já se sabe e cobra tudo no chefe.
 
-### Fase 1, passo a passo [demo]
+### Capítulo 1, passo a passo [demo]
 
-1. **Praia:** andar e pular. Bento avisa do fio cortado.
-2. **Praça:** Celeste entrega a agulha e os retalhos atacam: primeira luta.
-3. **Três Fios de Cor**, em qualquer ordem:
-   - *Vermelho, moinho:* tambor, coluna de vento, plataforma móvel (altura).
-   - *Azul, píer:* balançar na linha sobre a água (embalo).
-   - *Amarelo, bosque dos ipês:* ondas de inimigos (luta).
-4. **Farol:** com os três fios, Tomé acende a luz e a ponte se costura.
-5. **Ilha das Tesouras:** Ravi, em três partes. Depois da luta ele reconhece o remendo.
-6. **Partida:** Nuvem chega e o fio aponta para o Recife.
+1. **Praia:** andar e pular. Bento encontra Nara.
+2. **Praça:** Celeste não lembra dela, mas entrega a Espada-Estrela quando os borrões atacam: primeira luta.
+3. **Três estrelas**, em qualquer ordem. Cada uma devolve uma lembrança curta:
+   - *Vermelha, moinho:* tambor, coluna de vento, plataforma móvel (altura).
+   - *Azul, píer:* balançar no laço sobre a água (embalo).
+   - *Amarela, bosque dos ipês:* ondas de inimigos (luta).
+4. **Árvore do Céu:** Jatobá pendura as estrelas e a árvore abre uma ponte de folhas.
+5. **Ilha dos Cristais:** Ravi, em três partes. Depois da luta ele reconhece a estrela no vestido.
+6. **Despedida:** a confissão de Bento, e Nuvem leva Nara para o Recife.
 
-Extras: 5 botões de ouro, baús, telhados e uma ilhota.
+Extras: 5 luas de ouro, baús, telhados e uma ilhota.
 
 **Brinquedos infláveis** (opcionais, empurram e não tiram vida):
 - *Escorregador:* do platô do moinho até a praça. Dá para desviar para os lados e pular no meio.
 - *Circuito da Feira*, no campo leste: almofadas, ponte com três bolas que balançam, gira-gira com duas barras e o arco final, que guarda o melhor tempo.
-- *Bolas soltas:* chutar, bater ou quicar em cima.
+- *Bola da praça:* chutar, bater ou quicar em cima.
 
 ## Rumo do projeto
 
 1. **Agora:** testar a demo em celular real e ajustar controle, câmera e desempenho.
 2. **Fase 2 e fase 3**, com os novos poderes.
 3. **Fases 4 a 6** e o final.
-4. **Acabamento:** trilha gravada, vozes curtas, conquistas, tamanho de texto e modo canhoto.
+4. **Acabamento:** trilha gravada, vozes curtas, conquistas e tamanho de texto.
 
 ## Mapa do código
 
-`src/jogo.js` laço principal e câmera · `heroi.js` física e golpes · `fisica.js` colisões e vento · `mapa.js` relevo · `cenario.js` vila, mar e plantas · `historia.js` missões, falas e fases · `inimigos.js` e `chefe.js` · `hud.js` controles e telas · `materiais.js` e `estampas.js` tecidos · `personagens.js` corpos, cabelo e roupas · `rosto.js` olhos, boca e expressões · `moradores.js` rotina dos moradores · `brinquedos.js` escorregador, circuito e bolas · `som.js` música e efeitos.
+`src/jogo.js` laço principal e câmera · `heroi.js` física e golpes · `fisica.js` colisões e vento · `mapa.js` relevo · `cenario.js` vila, mar, plantas e estrelas · `historia.js` missões, falas e fases · `inimigos.js` e `chefe.js` · `hud.js` controles e telas · `materiais.js` e `estampas.js` cores e estampas · `personagens.js` corpos, cabelo e roupas · `rosto.js` olhos, boca e expressões · `moradores.js` rotina dos moradores · `brinquedos.js` escorregador, circuito e bolas · `som.js` música e efeitos.
 
 `ferramentas/modelos.py` esculpe o cenário, `bonecos.py` esculpe os personagens no esqueleto, `gerar-apk.sh` monta o APK e `pagina-unica.js` junta tudo numa página só.
