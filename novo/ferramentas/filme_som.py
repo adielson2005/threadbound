@@ -71,8 +71,9 @@ for k in range(12): poe(efe, caixinha(81 + [0, 2, 5, 7, 9, 12][k % 6], 1.3), ini
 # sala: eco curto na trilha e nos efeitos
 x = T(1.5); ir = np.stack([rng.standard_normal(len(x)) * np.exp(-x * 4.2) for _ in (0, 1)], 1); ir = np.stack([filt(ir[:, c], (250, 5200), 'bandpass') for c in (0, 1)], 1); ir /= np.sqrt((ir ** 2).sum(0)); molha = lambda b, k: b + k * np.stack([fftconvolve(b[:, c], ir[:, c])[:N] for c in (0, 1)], 1); mus = molha(mus, .32); efe = molha(efe, .22)
 # voz: limpa o grave, aproxima os níveis e abre espaço na trilha enquanto ele fala
-vz, sr = sf.read(sys.argv[2]); vz = vz if vz.ndim == 1 else vz.mean(1); vz = resample_poly(vz, SR, sr) if sr != SR else vz; vz = filt(vz, 75, 'highpass'); vz = vz + .22 * filt(vz, (2200, 5200), 'bandpass', 1); V = np.zeros(N); V[:min(N, len(vz))] = vz[:N]
-nivel = lambda s, a: np.sqrt(np.maximum(1e-9, fftconvolve(s ** 2, np.ones(int(a * SR)) / (a * SR), 'same'))); g = nivel(V, .35); ref = np.percentile(g[g > g.max() * .15], 60); V *= np.where(g > ref * .12, (ref / np.maximum(g, ref * .35)) ** .4, 1); V *= .135 / np.sqrt((V[g > ref * .3] ** 2).mean())
-fala = np.clip(fftconvolve((nivel(V, .05) > .02).astype(float), np.hanning(int(.5 * SR)) / np.hanning(int(.5 * SR)).sum(), 'same'), 0, 1); mus *= (1.35 - .72 * fala)[:, None]; efe *= (1.1 - .45 * fala)[:, None]
-s = mus + efe + V[:, None] * 1.0 + .05 * np.stack([fftconvolve(V, ir[:, c])[:N] for c in (0, 1)], 1); k = int(.55 * SR); fim = int(TOT * SR); s[fim - k:fim] *= np.linspace(1, 0, k)[:, None] ** 1.5; s = s[:fim]
-s = np.tanh(s * 1.25) / 1.25; s *= .89 / np.abs(s).max(); sf.write(sys.argv[3], s, SR, subtype='PCM_16'); print('som', round(TOT, 2), 's; pico', round(np.abs(s).max(), 2))
+vz, sr = sf.read(sys.argv[2]); vz = vz if vz.ndim == 1 else vz.mean(1); vz = resample_poly(vz, SR, sr) if sr != SR else vz; vz = filt(vz, 75, 'highpass'); vz = vz + .08 * filt(vz, (2200, 5200), 'bandpass', 1); V = np.zeros(N); V[:min(N, len(vz))] = vz[:N]
+nivel = lambda s, a: np.sqrt(np.maximum(1e-9, fftconvolve(s ** 2, np.ones(int(a * SR)) / (a * SR), 'same'))); g = nivel(V, .35); ref = np.percentile(g[g > g.max() * .15], 60); V *= np.where(g > ref * .12, (ref / np.maximum(g, ref * .35)) ** .15, 1); V *= .135 / np.sqrt((V[g > ref * .3] ** 2).mean())
+fala = np.clip(fftconvolve((nivel(V, .05) > .02).astype(float), np.hanning(int(.5 * SR)) / np.hanning(int(.5 * SR)).sum(), 'same'), 0, 1); mus *= (1.2 - .72 * fala)[:, None]; efe *= (1.1 - .45 * fala)[:, None]
+s = mus + efe + V[:, None] * 1.0 + .035 * np.stack([fftconvolve(V, ir[:, c])[:N] for c in (0, 1)], 1); k = int(.55 * SR); fim = int(TOT * SR); s[fim - k:fim] *= np.linspace(1, 0, k)[:, None] ** 1.5; s = s[:fim]
+m = np.abs(s); s = np.where(m > .6, np.sign(s) * (.6 + .35 * np.tanh((m - .6) / .35)), s); # só os picos são segurados
+s *= .89 / np.abs(s).max(); sf.write(sys.argv[3], s, SR, subtype='PCM_16'); print('som', round(TOT, 2), 's; pico', round(np.abs(s).max(), 2))
