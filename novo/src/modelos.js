@@ -21,8 +21,9 @@ export function boneco(nome, material = PANO) {
 // o mesmo, no traço dos personagens: cor chapada e contorno de tinta
 let tinta = null; export const CEL = materialPano({ cel: true });
 export function bonecoTinta(nome, material = CEL) { const g = boneco(nome, material); tinta ??= contorno(); g.riscos = Object.values(g.pecas).map(m => { const o = new THREE.Mesh(m.geometry, tinta); m.add(o); return o; }); return g; }
+export const riscar = { liga: false }; let tintaM = null; const SEM_RISCO = new Set(['ilhaLonge', 'bandeirinha', 'concha', 'pedra2']);
 export function instancias(nome, lista, material = PANO, k = 0) { // lista: {x,y,z,ry,rx,rz,e,cor}
   const m = new THREE.InstancedMesh(geometria(nome, k), material, lista.length), o = new THREE.Object3D(), c = new THREE.Color();
   lista.forEach((q, i) => { o.position.set(q.x, q.y, q.z); o.rotation.set(q.rx || 0, q.ry || 0, q.rz || 0, 'YXZ'); o.scale.setScalar(1); if (q.e) typeof q.e === 'number' ? o.scale.setScalar(q.e) : o.scale.set(...q.e); o.updateMatrix(); m.setMatrixAt(i, o.matrix); if (lista[0].cor) m.setColorAt(i, c.set(q.cor)); });
-  m.castShadow = m.receiveShadow = true; m.computeBoundingSphere(); return m;
+  m.castShadow = m.receiveShadow = true; m.computeBoundingSphere(); if (riscar.liga && !SEM_RISCO.has(nome)) { tintaM ??= contorno(); const r = new THREE.InstancedMesh(m.geometry, tintaM, lista.length); r.instanceMatrix = m.instanceMatrix; r.boundingSphere = m.boundingSphere; m.add(r); } return m;
 }

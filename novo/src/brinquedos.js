@@ -1,5 +1,5 @@
 // Brinquedos infláveis: poucas peças de vinil brilhante no mapa. O escorregador do moinho até a praça,
-// o circuito do campo leste (almofadas, ponte das bolas, gira-gira, arco) e bolas soltas para chutar.
+// o circuito do campo leste (almofadas, ponte das bolas, gira-gira, arco) e uma bola para chutar.
 // Tudo empurra, nada tira vida.
 import * as THREE from 'three';
 import { altura } from './mapa.js';
@@ -7,7 +7,7 @@ import { materialPano } from './materiais.js';
 import { cilindro, caixa, chao } from './fisica.js';
 import { som } from './som.js';
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), CIMA = V(0, 1, 0), VINIL = 11, XADREZ = 1;
-const ROSA = '#ff4f8f', AMAR = '#ffc81f', TURQ = '#19c8c0', ROXO = '#8a5cf0', CREME = '#fff6e2', LARANJA = '#ff7a2e', AZUL = '#2f8bff';
+const ROSA = '#d1503c', AMAR = '#f3ead6', TURQ = '#4a7f97', ROXO = '#4a7f97', CREME = '#f3ead6', LARANJA = '#e3ae3f', AZUL = '#4a7f97';
 // caminho do escorregador (o topo encosta no platô do moinho, o fim entra na praça)
 const TRILHO = [[-35.5, 13.45, -26.6], [-32, 13.35, -27.4], [-25, 12.3, -30], [-15.5, 11.2, -29.5], [-9.4, 10, -23.5], [-13, 8.7, -16.6], [-11, 7.1, -10.5], [-6.6, 5.6, -5], [-5.6, 4.62, .5], [-5.4, 4.42, 3.2]];
 const PZ = 46, PY = 5.6, GX = 38.6, FX = 47.2; // circuito: linha z, altura da ponte, disco, chegada
@@ -60,7 +60,7 @@ export function criarBrinquedos(J, H, { concha, bau }) {
   bau(FX + .5, PZ, -Math.PI / 2, 'concha'); for (const x of [12.8, 16.6, 20.2]) concha(x, PZ, 1); for (let i = 0; i < 5; i++) concha(23 + i * 2.4, PZ, 0, PY + .95); for (let i = 0; i < 6; i++) { const w = i / 6 * 6.283 + .5; concha(GX + Math.cos(w) * 3.1, PZ + Math.sin(w) * 3.1, 0, GY + .95); }
   fecha();
   // --- bolas soltas ---
-  const bolas = [[-5.5, 39, .95, [ROSA, CREME, AMAR, CREME, TURQ, CREME]], [6, 34.5, .8, [AZUL, CREME, LARANJA, CREME]], [5.5, 58, 1.1, [ROXO, AMAR, ROSA, TURQ, CREME, LARANJA]]].map(([x, z, r, cs]) => { const m = new Pilha().por(bolaG(r, 30, 20), gomosBola(cs)).por(bolaG(r * .2, 12, 6), CREME, { pos: [0, r * .86, 0], e: [1, .85, 1] }).malha(mat); R.add(m); return { m, r, p: V(x, altura(x, z) + r, z), v: V(), casa: V(x, 0, z), sq: 0 }; });
+  const bolas = [[-5.5, 39, .95, [ROSA, CREME, AMAR, CREME, TURQ, CREME]]].map(([x, z, r, cs]) => { const m = new Pilha().por(bolaG(r, 30, 20), gomosBola(cs)).por(bolaG(r * .2, 12, 6), CREME, { pos: [0, r * .86, 0], e: [1, .85, 1] }).malha(mat); R.add(m); return { m, r, p: V(x, altura(x, z) + r, z), v: V(), casa: V(x, 0, z), sq: 0 }; });
   B.chutar = (p, dir, f) => { let ok = 0; for (const q of bolas) if (q.p.distanceTo(p) < 2.6) { q.v.set(Math.sin(dir) * f, 6, Math.cos(dir) * f); q.sq = .3; ok++; som('tambor'); } return ok; };
   const bate = (dx, dz, f = 10, up = 7) => { if (h.tombo > 0 || J.estado !== 'jogo') return; const d = Math.hypot(dx, dz) || 1; h.trombar(dx / d * f, up, dz / d * f); };
   let av1 = 0, av2 = 0; B.trilho = { S, L, passo: L / n };
@@ -75,7 +75,7 @@ export function criarBrinquedos(J, H, { concha, bau }) {
     if (!joga) return;
     // entra no escorregador
     h.semTrilho = Math.max(0, (h.semTrilho || 0) - dt); if (!h.trilho && !h.laco && h.semTrilho <= 0 && h.v.y < 1 && !h.morta && !h.montada && px > -40 && px < 0 && pz > -35 && pz < 4) { let m = 9, k = -1; for (let i = 6; i < S.length - 6; i++) { const q = S[i], d = Math.hypot(px - q.p.x, pz - q.p.z); if (d < m) { m = d; k = i; } } if (k >= 0 && m < 1.55) { const q = S[k], la = (px - q.p.x) * q.s.x + (pz - q.p.z) * q.s.z, dy = py - (q.p.y + q.s.y * la); if (dy > (k < 18 ? -1.4 : -.35) && dy < .35) { h.trilho = { s: k * B.trilho.passo, la, vl: 0, v: Math.max(6, h.v.x * q.t.x + h.v.z * q.t.z) }; h.golpe = null; h.planando = false; h.mergulho = false; som('vento'); } } }
-    if (!av1 && px < -30 && pz < -18 && py > 12) { av1 = 1; J.hud.dica('Olha o escorregador! Entre no arco rosa e desça até a praça.'); }
+    if (!av1 && px < -30 && pz < -18 && py > 12) { av1 = 1; J.hud.dica('Olha o escorregador! Entre no arco e desça até a praça.'); }
     // volta cronometrada
     if (Math.abs(px - 9) < 1 && Math.abs(pz - PZ) < 2.4 && h.v.x > 1) { if (!B.t0) J.hud.dica('Circuito da Feira: chegue ao último arco!'); B.t0 = t; } if (B.t0 && px > FX - 2.3 && py > PY && Math.abs(pz - PZ) < 2.5 && h.noChao) { const T = t - B.t0; B.t0 = 0; const novo = !H.recorde || T < H.recorde; if (novo) H.recorde = T; som('vitoria'); h.festejar?.(2); J.E.solta(a.copy(h.p).setY(py + 1.5), 40, { cor: [ROSA, AMAR, TURQ, ROXO], v: 6, up: 6, e: .22, f: 3, g: 9, T: 1.6 }); J.hud.ganhou(`Circuito em ${T.toFixed(1).replace('.', ',')} s`, novo ? 'Seu melhor tempo!' : `Melhor: ${H.recorde.toFixed(1).replace('.', ',')} s`); J.salvar(); } if (B.t0 && t - B.t0 > 180) B.t0 = 0;
   };

@@ -3,10 +3,10 @@
 import * as THREE from 'three';
 import { criarEstampas } from './estampas.js';
 export const U = { tempo: { value: 0 }, sol: { value: new THREE.Vector3(.45, .62, .5).normalize() }, corNevoa: { value: new THREE.Color('#bfe3f2') }, corNevoaSol: { value: new THREE.Color('#ffe2b0') }, densidade: { value: .0052 }, vento: { value: 1 }, heroi: { value: new THREE.Vector3() }, tinta: { value: 0 } };
-export const TOM = `vec3 tomJogo(vec3 c){ c*=.97; float lu=dot(c,vec3(.3,.6,.1)); c=max(vec3(0.),mix(vec3(lu),c,1.13)); float x=min(c.r,min(c.g,c.b)); float o=x<.08?x-6.25*x*x:.04; c-=o; float p=max(c.r,max(c.g,c.b)); if(p<.72) return c; float n=1.-.28*.28/(p+.28-.72); c*=n/p; float g=1.-1./(.18*(p-n)+1.); return mix(c,vec3(n),g); }`;
+export const TOM = `vec3 tomJogo(vec3 c){ c*=.97; float lu=dot(c,vec3(.3,.6,.1)); c=max(vec3(0.),mix(vec3(lu),c,.94)); float x=min(c.r,min(c.g,c.b)); float o=x<.08?x-6.25*x*x:.04; c-=o; float p=max(c.r,max(c.g,c.b)); if(p<.72) return c; float n=1.-.28*.28/(p+.28-.72); c*=n/p; float g=1.-1./(.18*(p-n)+1.); return mix(c,vec3(n),g); }`;
 const C = THREE.ShaderChunk;
 C.tonemapping_pars_fragment = C.tonemapping_pars_fragment.replace('vec3 CustomToneMapping( vec3 color ) { return color; }', TOM + ' vec3 CustomToneMapping( vec3 color ) { return tomJogo(color*toneMappingExposure); }');
-C.lights_lambert_pars_fragment = C.lights_lambert_pars_fragment.replace('float dotNL = saturate( dot( geometryNormal, directLight.direction ) );', 'float nl = dot( geometryNormal, directLight.direction ); float dotNL = smoothstep(-.18,.95,nl)*1.02;');
+C.lights_lambert_pars_fragment = C.lights_lambert_pars_fragment.replace('float dotNL = saturate( dot( geometryNormal, directLight.direction ) );', 'float nl = dot( geometryNormal, directLight.direction ); float dotNL = mix(smoothstep(-.18,.95,nl),smoothstep(.02,.22,nl)*.86,.7);');
 C.fog_pars_vertex = '#ifdef USE_FOG\n varying vec3 vMundoF;\n#endif';
 C.fog_vertex = '#ifdef USE_FOG\n vMundoF = (vec4(mvPosition.xyz,0.)*viewMatrix).xyz;\n#endif';
 C.fog_pars_fragment = '#ifdef USE_FOG\n uniform vec3 fogColor; uniform float fogDensity; varying vec3 vMundoF; uniform vec3 uSol; uniform vec3 uNevoaSol;\n#endif';
@@ -31,7 +31,7 @@ export const GLSL_LUSTRO = `
   float som=clamp(dot(reflectedLight.directDiffuse,vec3(.333))/(dot(diffuseColor.rgb,vec3(.333))*.8+.004),0.,1.);
   float esp=pow(nh,mix(14.,150.,gLustro))*mix(.25,2.6,gLustro*gLustro)+pow(nh,mix(6.,22.,gLustro))*.16*gLustro;
   vec3 Rw=(vec4(reflect(-Vv,normal),0.)*viewMatrix).xyz; float fr=.05+.95*pow(1.-nv,4.);
-  outgoingLight+=vec3(1.,.93,.8)*esp*som+ceuR(Rw)*fr*gLustro*.62*clamp(vLustroAO,0.,1.); }
+  outgoingLight+=vec3(1.,.93,.8)*esp*som*.1+ceuR(Rw)*fr*gLustro*.12*clamp(vLustroAO,0.,1.); }
 #endif
 `;
 // desenho animado: cor chapada em dois tons, com a sombra seca, e contorno de tinta

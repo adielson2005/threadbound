@@ -1,4 +1,4 @@
-# Nara e a Última Estrela
+# Quem Lembra de Nara?
 
 Aventura 3D de plataforma e luta para celular, com sessões curtas. O que está marcado **[demo]** já existe em `novo/`; o resto é plano.
 
@@ -26,7 +26,7 @@ Tema: ninguém some enquanto alguém lembra.
 | **Nuvem** [demo] | Pônei alado, leva para o próximo capítulo | Crina colorida |
 | **Zefa** | Capítulo 3, anotou o nome de todo mundo num caderno | A desenhar |
 
-Traço de desenho animado: contorno de tinta, cor chapada com sombra seca, cabeça grande, corpo fino e olhos enormes. O cenário é macio e colorido. Todos têm corpo inteiro animado e rosto vivo: piscam, seguem quem está perto com os olhos e mexem a boca ao falar. Nara se espreguiça, procura e dança quando fica parada, e festeja quando ganha algo.
+Traço de desenho animado: contorno de tinta, cor chapada com sombra seca, cabeça grande, corpo fino e olhos enormes. O cenário usa o mesmo traço. Todos têm corpo inteiro animado e rosto vivo: piscam, seguem quem está perto com os olhos e mexem a boca ao falar. Nara se espreguiça, procura e dança quando fica parada, e festeja quando ganha algo.
 
 Roupas de Nara [demo]: Vestido Lilás, Chita Vermelha, Onda do Mar, Noite de São João, Luar de Ouro (com as 5 luas de ouro).
 
@@ -43,11 +43,11 @@ Roupas de Nara [demo]: Vestido Lilás, Chita Vermelha, Onda do Mar, Noite de Sã
 |---|---|---|
 | Andar | Arrastar no lado esquerdo | WASD ou setas |
 | Olhar | Arrastar no lado direito | Mouse |
-| Pular, pulo duplo | Botão azul | Espaço |
+| Pular, pulo duplo | Botão da seta | Espaço |
 | Planar | Segurar o pulo no ar | Segurar Espaço |
-| Atacar | Botão laranja; no ar, mergulho | Clique ou J |
-| Esquivar | Botão verde | Shift |
-| Laço de luz | Botão rosa, quando acende | L ou Q |
+| Atacar | Botão da espada; no ar, mergulho | Clique ou J |
+| Esquivar | Botão das setas duplas | Shift |
+| Laço de luz | Botão que aparece quando há onde prender | L ou Q |
 | Falar, abrir | Botão que aparece na tela | E |
 
 **Física.** A queda é mais pesada que a subida (36 contra 23 m/s²), soltar o pulo cedo faz um pulo baixo, e há uma pequena tolerância ao sair da borda (0,13 s) e ao apertar o pulo antes de tocar o chão (0,15 s). O laço é um pêndulo: soltar na subida guarda a velocidade. A sombrinha desce devagar e sobe nas colunas de vento. Tambores jogam para cima, e plataformas levam quem está nelas.
@@ -58,7 +58,13 @@ Roupas de Nara [demo]: Vestido Lilás, Chita Vermelha, Onda do Mar, Noite de Sã
 
 ## Interface
 
-Clara, com tema de céu: cartões brancos com friso azul, estrela amarela como marca, laranja e coral para a ação principal. Vida e conchas à esquerda, objetivo no centro, minimapa e pausa à direita. O objetivo é sempre uma frase curta com um verbo, e cada alvo tem marca na tela com a distância. Os botões ficam no arco do polegar, com o ataque maior que os outros. O botão do laço só acende quando há onde prender. No menu, na pausa e na mochila aparece Nara ao vivo, com o painel do outro lado. Começar um jogo novo com outro salvo pede confirmação. Funciona deitado e em pé.
+Uma ideia só: a letra de caneta com que Bento escreveu o nome de Nara na mão. Papel claro, tinta escura e **uma** cor, o azul da caneta. Título e ação principal em letra de mão (Covered By Your Grace), o resto em Figtree. Nada de cartão, brilho, botão colorido ou enfeite.
+
+- **Durante o jogo** só aparece o que muda: corações pequenos; conchas quando o número muda; objetivo por alguns segundos, de volta se o jogador fica parado; alvos como pontos com a distância; o direcional só com o dedo na tela. Botões são círculos vazados. Espada e laço só existem quando servem.
+- **Pausa e configurações na mesma folha:** música, efeitos, velocidade da câmera, gráficos, tamanho dos botões, botões na esquerda, vibração e mapa (desligado de início). O menu inicial abre as mesmas configurações.
+- Começar um jogo novo com outro salvo pede confirmação. Funciona deitado e em pé.
+
+**Mundo:** fosco como guache, luz com borda marcada e contorno de tinta igual ao dos personagens (nos gráficos Médio e Alto). Vermelho-telha, areia, ocre e azul-petróleo. O rosa fica só na Árvore do Céu e o amarelo-ipê, no bosque, para que sirvam de referência no mapa.
 
 ## Os seis capítulos
 
@@ -90,14 +96,14 @@ Extras: 5 luas de ouro, baús, telhados e uma ilhota.
 **Brinquedos infláveis** (opcionais, empurram e não tiram vida):
 - *Escorregador:* do platô do moinho até a praça. Dá para desviar para os lados e pular no meio.
 - *Circuito da Feira*, no campo leste: almofadas, ponte com três bolas que balançam, gira-gira com duas barras e o arco final, que guarda o melhor tempo.
-- *Bolas soltas:* chutar, bater ou quicar em cima.
+- *Bola da praça:* chutar, bater ou quicar em cima.
 
 ## Rumo do projeto
 
 1. **Agora:** testar a demo em celular real e ajustar controle, câmera e desempenho.
 2. **Fase 2 e fase 3**, com os novos poderes.
 3. **Fases 4 a 6** e o final.
-4. **Acabamento:** trilha gravada, vozes curtas, conquistas, tamanho de texto e modo canhoto.
+4. **Acabamento:** trilha gravada, vozes curtas, conquistas e tamanho de texto.
 
 ## Mapa do código
 
