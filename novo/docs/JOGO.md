@@ -62,6 +62,7 @@ Uma ideia só: a letra de caneta com que Bento escreveu o nome de Nara na mão. 
 
 - **Durante o jogo** só aparece o que muda: corações pequenos; conchas quando o número muda; objetivo por alguns segundos, de volta se o jogador fica parado; alvos como pontos com a distância; o direcional só com o dedo na tela. Botões são círculos vazados. Espada e laço só existem quando servem.
 - **Pausa e configurações na mesma folha:** música, efeitos, velocidade da câmera, gráficos, tamanho dos botões, botões na esquerda, vibração e mapa (desligado de início). O menu inicial abre as mesmas configurações.
+- **Ao abrir:** abertura da Pavulagem Studios (`dados/abertura.mp4`, um toque pula), tela de carregamento, menu. Trocar o gráfico ou sair para o menu não repete a abertura. No navegador, o som pede um toque antes.
 - Começar um jogo novo com outro salvo pede confirmação. Funciona deitado e em pé.
 
 **Mundo:** fosco como guache, luz com borda marcada e contorno de tinta igual ao dos personagens (nos gráficos Médio e Alto). Vermelho-telha, areia, ocre e azul-petróleo. O rosa fica só na Árvore do Céu e o amarelo-ipê, no bosque, para que sirvam de referência no mapa.

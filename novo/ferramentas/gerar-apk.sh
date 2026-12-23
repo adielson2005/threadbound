@@ -10,8 +10,9 @@ B=build/apk-demo; W="$B/assets/www"; rm -rf "$B"; mkdir -p "$W/novo" "$W/vendor/
 cp -r novo/index.html novo/src novo/dados novo/fontes "$W/novo/"; T=vendor/three
 cp $T/build/three.module.js "$W/$T/build/"; cp $T/examples/jsm/loaders/GLTFLoader.js "$W/$T/examples/jsm/loaders/"; cp $T/examples/jsm/utils/BufferGeometryUtils.js "$W/$T/examples/jsm/utils/"
 cp -r android/res "$B/res"; cp -r novo/android/res/. "$B/res/"
+sed -i 's/#2e231b/#000000/' "$B/res/values/estilos.xml" # preto, como o primeiro quadro da abertura
 sed 's/android:label="Fiapo"/android:label="Quem Lembra de Nara?"/' android/AndroidManifest.xml > "$B/AndroidManifest.xml"
-sed 's#HOST + "/index.html"#HOST + "/novo/index.html"#; s/0xff2e231b/0xfff6f1e6/' android/src/com/adielson/threadbound/MainActivity.java > "$B/java/MainActivity.java"
+sed 's#HOST + "/index.html"#HOST + "/novo/index.html"#; s/0xff2e231b/0xff000000/' android/src/com/adielson/threadbound/MainActivity.java > "$B/java/MainActivity.java"
 aapt package -f -M "$B/AndroidManifest.xml" --rename-manifest-package com.adielson.fiapo.demo -S "$B/res" -I "$ANDROID_JAR" -A "$B/assets" -F "$B/base.apk"
 javac -source 8 -target 8 -nowarn -Xlint:-options -bootclasspath "$ANDROID_JAR" -d "$B/classes" "$B/java/MainActivity.java"
 "$DX" --dex --min-sdk-version=24 --output="$B/classes.dex" "$B/classes"; (cd "$B" && aapt add base.apk classes.dex >/dev/null)

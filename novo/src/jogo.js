@@ -12,6 +12,7 @@ import { criarInimigos } from './inimigos.js';
 import { criarChefe } from './chefe.js';
 import { criarHistoria } from './historia.js';
 import { criarHud, criarControles } from './hud.js';
+import { abertura } from './abertura.js';
 import { criarEfeitos } from './efeitos.js';
 import { iniciarSom, trilha, som, pausarSom } from './som.js';
 const $ = s => document.querySelector(s), V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), cl = (v, a, b) => Math.max(a, Math.min(b, v));
@@ -19,20 +20,23 @@ const guarda = { ler(k) { try { return JSON.parse(localStorage.getItem(k)); } ca
 const EMB = window.__DADOS; // versão em arquivo único: os dados vêm dentro da página
 const b64 = s => { const b = atob(s), u = new Uint8Array(b.length); for (let i = 0; i < b.length; i++) u[i] = b.charCodeAt(i); return u.buffer; };
 const base = new URL('../dados/', import.meta.url || location.href); let feito = 0; const total = 6; const andou = () => { feito++; $('#barra i').style.width = feito / total * 88 + '%'; };
-const ler = async (n, t) => { let r; if (EMB) { const d = b64(EMB[n]); r = t === 'json' ? JSON.parse(new TextDecoder().decode(d)) : d; } else { const q = await fetch(new URL(n, base)); if (!q.ok) throw Error('Não achei ' + n); r = await (t === 'json' ? q.json() : q.arrayBuffer()); } andou(); return r; };
+const baixa = EMB ? {} : Object.fromEntries(['modelos.json', 'modelos.bin', 'bonecos.json', 'bonecos.bin', 'nara.glb', 'ravi.glb'].map(n => { const p = fetch(new URL(n, base)); p.catch(() => { }); return [n, p]; })); // já vai baixando durante a abertura
+const ler = async (n, t) => { let r; if (EMB) { const d = b64(EMB[n]); r = t === 'json' ? JSON.parse(new TextDecoder().decode(d)) : d; } else { const q = await (baixa[n] || fetch(new URL(n, base))); if (!q.ok) throw Error('Não achei ' + n); r = await (t === 'json' ? q.json() : q.arrayBuffer()); } andou(); return r; };
 // jogos salvos antes da história nova usavam outros nomes
 const lerJogo = () => { const s = guarda.ler('fiapo2-save'); if (!s) return s; s.conchas ??= s.fuxicos || 0; const f = s.estrelas || s.fios || {}; s.estrelas = { vermelha: !!(f.vermelha || f.vermelho), azul: !!f.azul, amarela: !!(f.amarela || f.amarelo) }; delete s.fios; if (s.compras?.agulha) s.compras.espada = 1; return s; };
 const pref = guarda.ler('fiapo2-pref') || {}, fraco = (navigator.deviceMemory || 4) <= 3 || (navigator.hardwareConcurrency || 4) <= 4 && /Android/.test(navigator.userAgent);
 const J = window.__fio = { estado: 'menu', cam: { yaw: Math.PI, pitch: .3, dist: 6.2, p: V(), o: V(), livre: 0, k: 1 }, ancoras: [], tempo: 0, dano: 0, conf: { musica: pref.mudo ? 0 : .7, efeitos: pref.mudo ? 0 : .8, camera: .5, botoes: 1, canhoto: false, vibra: true, mapa: false, nivel: fraco ? 'leve' : 'medio', ...pref.conf, ...(pref.nivel && { nivel: pref.nivel }) } };
 J.vibra = n => J.conf.vibra && navigator.vibrate?.(n);
+const direto = () => guarda.por('fiapo2-direto', 1); // recarregar por dentro do jogo não repete a abertura
 J.pref = () => guarda.por('fiapo2-pref', { conf: J.conf }); let trem = 0, pausaG = 0, lentoT = 0, lentoK = 1;
 J.tremer = f => trem = Math.max(trem, f); J.pausaGolpe = t => pausaG = Math.max(pausaG, t); const fila = []; J.depois = (t, f) => fila.push({ t, f }); // espera em tempo de jogo (para na pausa)
 J.lento = (k, t) => { lentoK = k; lentoT = t; };
 async function carregar() {
+  await abertura; await new Promise(r => setTimeout(r, 60)); const t0 = performance.now(); // deixa a tela de carregamento aparecer antes do trabalho pesado
   await carregarModelos(ler); const gente = J.gente = await carregarPersonagens(ler), { nara, ravi } = gente;
   const S = J.S = criarCena($('#tela'), J.conf.nivel); J.cenaRaiz = S.cena; J.nara = nara; J.ravi = ravi; J.M = criarCenario(S.cena, S.nivel); J.E = criarEfeitos(S.cena);
   J.inimigos = criarInimigos(J); J.hud = criarHud(J); J.C = criarControles(J); J.heroi = criarHeroi(J); J.chefe = criarChefe(J); J.H = criarHistoria(J); J.hud.rotulos();
-  $('#barra i').style.width = '94%'; await new Promise(r => setTimeout(r)); J.heroi.ir(1.5, 64, Math.PI); try { await S.R.compileAsync(S.cena, S.cam); } catch { } quadro(performance.now()); $('#barra i').style.width = '100%'; document.body.classList.add('pronto'); const s = lerJogo(); const tem = !!s && s.etapa >= 1; $('#continuar').hidden = $('#novo2').hidden = !tem; $('#novo').hidden = tem; if (tem) $('#continuar small').textContent = `${Math.max(1, Math.round((s.tempo || 0) / 60))} min`; J.pronto = true;
+  $('#barra i').style.width = '94%'; await new Promise(r => setTimeout(r)); J.heroi.ir(1.5, 64, Math.PI); try { await S.R.compileAsync(S.cena, S.cam); } catch { } quadro(performance.now()); $('#barra i').style.width = '100%'; await new Promise(r => setTimeout(r, Math.max(350, 1500 - performance.now() + t0))); document.body.classList.add('pronto'); const s = lerJogo(); const tem = !!s && s.etapa >= 1; $('#continuar').hidden = $('#novo2').hidden = !tem; $('#novo').hidden = tem; if (tem) $('#continuar small').textContent = `${Math.max(1, Math.round((s.tempo || 0) / 60))} min`; J.pronto = true;
 }
 // --- combate ---
 J.alvoProximo = (p, r, yaw) => { let m = null, ms = 1e9; for (const e of [...J.inimigos.L, J.chefe]) { if (!e.alvo) continue; const dx = e.p.x - p.x, dz = e.p.z - p.z, d = Math.hypot(dx, dz) - e.r; if (d > r || Math.abs(e.p.y - p.y) > 3.2) continue; let g = Math.abs(((Math.atan2(dx, dz) - yaw + 9.4248) % 6.2832) - 3.1416); const s = d + g * 1.1; if (s < ms) { ms = s; m = e; } } return m; };
@@ -40,7 +44,7 @@ J.acertar = (p, yaw, g, dano) => { let n = 0; for (const e of [...J.inimigos.L, 
 J.renascer = () => { const h = J.heroi, H = J.H; H.quedas++; $('#cortina').classList.add('v'); J.estado = 'espera'; J.depois(.48, () => { if (J.chefe.ativo) h.ir(0, -104, Math.PI); else h.ir(h.seguro.x, h.seguro.z, J.cam.yaw, h.seguro.y + .1); h.inv = 1.4; J.estado = 'jogo'; $('#cortina').classList.remove('v'); }); };
 J.aoMorrer = () => { trilha(null); J.lento(.35, .8); J.H.quedas++; J.depois(1.7, () => { J.estado = 'pausa'; J.hud.tela('#morte'); }); };
 J.tentarDeNovo = () => { const h = J.heroi; h.morta = false; h.vida = h.max; J.nara.camada = null; J.hud.vida(); J.hud.tela(null); J.estado = 'jogo'; J.C.zera(); if (J.chefe.ativo) { J.chefe.parar(); J.H.recomecarLuta(); return; } const [x, z, y] = J.H.etapa < 4 ? [0, 30, 0] : h.p.x > 26 ? [32, -3, -2] : h.p.x < -70 ? [-58, 34, 1.5] : h.p.x < -22 ? [-26, 3, 2.5] : h.p.z < -30 ? [2, -42, 0] : [0, 26, 0]; h.ir(x, z, y || Math.PI); if (J.H.etapa === 2) J.H.praca(); else { if (J.H.bosque === 1) { J.H.bosque = 0; J.inimigos.limpar(e => e.grupo === 'bosque'); } trilha('vila'); } };
-J.salvar = fim => guarda.por('fiapo2-save', J.H.guardar()); J.recarregar = zera => { if (zera) guarda.tirar('fiapo2-save'); location.reload(); }; J.trocarGrafico = n => { J.conf.nivel = n; J.pref(); if (J.estado !== 'menu') J.salvar(); guarda.por('fiapo2-volta', J.estado !== 'menu'); location.reload(); };
+J.salvar = fim => guarda.por('fiapo2-save', J.H.guardar()); J.recarregar = zera => { if (zera) guarda.tirar('fiapo2-save'); direto(); location.reload(); }; J.trocarGrafico = n => { J.conf.nivel = n; J.pref(); if (J.estado !== 'menu') J.salvar(); guarda.por('fiapo2-volta', J.estado !== 'menu'); direto(); location.reload(); };
 J.passear = () => { const H = J.H; H.etapa = 8; H.nuvem.visible = false; H.visita(false); J.heroi.montada = null; H.pouso = H.voo = undefined; J.hud.tela(null); J.estado = 'jogo'; J.heroi.ir(0, 28, Math.PI); J.hud.objetivo('Passeie pela vila e ache os segredos'); H.povoar(); trilha('vila'); };
 // --- câmera e cenas ---
 let fala = null, cine = null; J.camFala = n => fala = n; J.camLivre = () => { fala = null; };
