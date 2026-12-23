@@ -1,4 +1,5 @@
 // HUD, telas, falas e controles (toque, teclado, mouse e controle de videogame).
+import { adiantaFilme } from './abertura.js';
 import { X0, Z0, LARG, PROF, altura, caminho } from './mapa.js';
 import { ROUPAS } from './personagens.js';
 import { FASES } from './historia.js';
@@ -43,7 +44,7 @@ export function criarHud(J) {
   $('#fala').addEventListener('pointerdown', e => { if (!e.target.closest('button')) H.avancar(); }); $('#pular').onclick = () => J.pularCena();
   H.legenda = t => { const e = $('#legenda'); e.textContent = t || ''; e.classList.toggle('v', !!t); };
   // --- telas ---
-  const telas = ['#menu', '#ajustes', '#certeza', '#vagas', '#dif', '#creditos', '#tchau', '#pausa', '#loja', '#mapa', '#fim', '#morte']; H.tela = id => { J.painel = ['#ajustes', '#vagas', '#dif', '#creditos'].includes(id); J.vitrine = id === '#pausa' || id === '#loja' || id === '#ajustes'; if (id === '#pausa') resumo(); telas.forEach(t => $(t).hidden = t !== id); document.body.classList.toggle('emtela', !!id); };
+  const telas = ['#menu', '#ajustes', '#certeza', '#vagas', '#dif', '#creditos', '#tchau', '#pausa', '#loja', '#mapa', '#fim', '#morte']; H.tela = id => { if (id === '#dif') adiantaFilme(); J.painel = ['#ajustes', '#vagas', '#dif', '#creditos'].includes(id); J.vitrine = id === '#pausa' || id === '#loja' || id === '#ajustes'; if (id === '#pausa') resumo(); telas.forEach(t => $(t).hidden = t !== id); document.body.classList.toggle('emtela', !!id); };
   const resumo = () => { const s = J.H; $('#pausa .nota').innerHTML = [$('#obj').textContent, `${ic('con')} ${s.conchas}`, `${ic('lua')} ${s.luas}/5`].filter(Boolean).map(t => `<span>${t}</span>`).join(''); };
   let volta = null; H.pausa = () => { if (J.estado === 'jogo') { J.estado = 'pausa'; J.C.zera(); H.tela('#pausa'); som('botao'); } else if (J.estado === 'pausa' && !$('#pausa').hidden) { J.estado = 'jogo'; H.tela(null); } else if (J.estado === 'pausa' && !$('#ajustes').hidden) H.tela(voltaAj); };
   const cartao = (id, r) => { const H2 = J.H, tem = H2.roupas.includes(id), usa = H2.roupa === id; return `<button class="item ${usa ? 'usa' : ''}" data-r="${id}"><span class="pano p-${id}"></span><b>${r.nome}</b><em>${usa ? 'Vestindo' : tem ? 'Vestir' : r.preco < 0 ? `${ic('lua')} ${H2.luas}/5` : `${ic('con')} ${r.preco}`}</em></button>`; };

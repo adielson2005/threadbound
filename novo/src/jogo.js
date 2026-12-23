@@ -12,7 +12,7 @@ import { criarInimigos } from './inimigos.js';
 import { criarChefe } from './chefe.js';
 import { criarHistoria } from './historia.js';
 import { criarHud, criarControles } from './hud.js';
-import { abertura } from './abertura.js';
+import { abertura, filme } from './abertura.js';
 import { criarEfeitos } from './efeitos.js';
 import { DIF } from './dificuldade.js';
 import { iniciarSom, trilha, som, pausarSom } from './som.js';
@@ -86,13 +86,14 @@ let ult = 0, somaT = 0, nq = 0, lentos = 0; J.passo = (dt, desenha = true) => {
   if (J.estado === 'pausa' && J.vitrine && h.noChao && !h.laco && !h.montada) { T3.copy(h.v); h.v.set(0, 0, 0); h.pose(dt, t); h.v.copy(T3); }
   camera(dt); J.S.cam.updateMatrixWorld(); J.hud.quadro(dt, proj); E.limpa(); J.dano = Math.max(0, J.dano - dt * 2.4); J.S.fim.uniforms.uDano.value = J.dano * .6; U.heroi.value.copy(J.estado === 'menu' || cine ? T3.copy(J.S.cam.position).lerp(J.cam.o, .25) : h.p); if (cine || J.estado === 'menu') U.heroi.value.y = h.p.y; J.E.m.uniforms.uH.value = J.S.R.domElement.height; if (desenha) J.S.desenhar(cine ? T3.copy(J.cam.o) : h.p);
 }; const T = new THREE.Color();
-function quadro(ms) { requestAnimationFrame(quadro); const dt = Math.min(.05, (ms - ult) / 1000 || .016); const real = ms - ult; ult = ms; if (J.manual || document.hidden || J.trocando) return; J.passo(dt);
+function quadro(ms) { requestAnimationFrame(quadro); const dt = Math.min(.05, (ms - ult) / 1000 || .016); const real = ms - ult; ult = ms; if (J.manual || J.filmando || document.hidden || J.trocando) return; J.passo(dt);
   // resolução automática: baixa se o aparelho não acompanha, sobe de volta se sobra folga
   if (real < 250 && J.estado === 'jogo') { somaT += real; if (++nq >= 75) { const m = somaT / nq, S = J.S; somaT = nq = 0; if (m > 24) { if (S.escala > .56) S.escalar(Math.max(.55, S.escala * .85)); else if (++lentos > 2) { J.M.grama.geometry.instanceCount = Math.max(1200, J.M.grama.geometry.instanceCount * .6 | 0); lentos = 0; } } else if (m < 17.4 && S.escala < .99 && (J.folga = (J.folga || 0) + 1) > 5) { J.folga = 0; S.escalar(Math.min(1, S.escala * 1.1)); } } } }
-document.addEventListener('visibilitychange', () => { pausarSom(document.hidden); if (document.hidden && J.estado === 'jogo') { J.salvar(); J.hud.pausa(); } });
+document.addEventListener('visibilitychange', () => { pausarSom(document.hidden || J.filmando); if (document.hidden && J.estado === 'jogo') { J.salvar(); J.hud.pausa(); } });
 function comecar(s, dif = 'normal') { if (s) dif = s.dif || 'normal'; if (s && !s.etapa) s = null; J.dif = dif; iniciarSom(); som('botao'); J.C.zera(); J.hud.tela(null); document.body.classList.add('jogando'); if (!s) document.body.classList.add('novato'); trilha('vila'); const h = J.heroi; if (s) { J.H.carregar(s); J.nara.vestir(s.roupa); if (s.etapa >= 8) J.H.etapa = 8; h.ir(...(s.etapa === 7 ? [2, -46, Math.PI] : [s.p[0], s.p[2], Math.PI])); if (s.etapa === 7) J.H.etapa = 6; } else { guarda.tirar('fiapo2-save-' + J.vaga); h.max = h.vida = J.D.vida; } const pos = () => { J.hud.vida(); J.hud.conchas(J.H.conchas); J.hud.poderes(); J.hud.objetivo(J.H.etapa === 8 ? 'Passeie pela vila e ache os segredos' : J.H.objetivo()[0], true); }; if (s) { J.estado = 'jogo'; J.cam.pos0 = true; pos(); return; }
-  h.ir(1.5, 64, Math.PI); J.cena([{ p: V(-30, 26, 34), o: V(4, 40, -70), t: 4.4, txt: 'Toda noite, uma estrela se apaga.', ini: () => { U.tinta.value = .85; U.alvoTinta = 1; J.M.acenderCeu(false); } }, { p: V(-10, 17, 4), o: V(3, 40, -80), t: 4.4, txt: 'E quem nasceu com ela é esquecido por todos.' }, { p: V(5, 3.8, 59.5), o: V(1.3, 2.6, 64), t: 4, txt: 'Nesta manhã, só uma pessoa sabia o nome dela.', ini: () => { U.alvoTinta = 0; U.tinta.value = 0; J.M.apagaCeu(); } }], () => { U.alvoTinta = 0; U.tinta.value = 0; J.M.apagaCeu(); pos(); J.hud.dica(matchMedia('(pointer:coarse)').matches ? J.conf.canhoto ? 'Direita anda. Esquerda olha em volta.' : 'Esquerda anda. Direita olha em volta.' : 'WASD anda, Espaço pula, clique ataca, Shift esquiva, Q lança o laço, E fala.'); }); J.H.povoar(); }
-J.jogar = (s, dif) => { comecar(s, dif); telaCheia(); };
+  h.ir(1.5, 64, Math.PI); J.cena([{ p: V(5, 3.8, 59.5), o: V(1.3, 2.6, 64), t: 4, txt: 'Nesta manhã, só uma pessoa sabia o nome dela.' }], () => { pos(); J.hud.dica(matchMedia('(pointer:coarse)').matches ? J.conf.canhoto ? 'Direita anda. Esquerda olha em volta.' : 'Esquerda anda. Direita olha em volta.' : 'WASD anda, Espaço pula, clique ataca, Shift esquiva, Q lança o laço, E fala.'); }); J.H.povoar(); }
+// jogo novo começa pelo filme; o mundo fica parado enquanto ele passa
+J.jogar = async (s, dif) => { telaCheia(); if (!s?.etapa) { if (J.filmando) return; J.filmando = true; pausarSom(true); await filme(J.conf.efeitos); J.filmando = false; pausarSom(document.hidden); } comecar(s, dif); };
 function telaCheia() { if (!matchMedia('(pointer:coarse)').matches || /; wv\)/.test(navigator.userAgent)) return; try { document.documentElement.requestFullscreen?.().then(() => screen.orientation?.lock?.('landscape').catch(() => { })).catch(() => { }); } catch { } }
 J.comecar = comecar; addEventListener('contextmenu', e => e.preventDefault());
 carregar().catch(e => { console.error(e); $('#carrega').textContent = 'Não consegui abrir o jogo: ' + e.message; });
