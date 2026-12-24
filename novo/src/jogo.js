@@ -13,6 +13,7 @@ import { criarChefe } from './chefe.js';
 import { criarHistoria } from './historia.js';
 import { criarHud, criarControles } from './hud.js';
 import { abertura, filme } from './abertura.js';
+import { telaDeCarga } from './carregando.js';
 import { criarEfeitos } from './efeitos.js';
 import { DIF } from './dificuldade.js';
 import { iniciarSom, trilha, som, pausarSom } from './som.js';
@@ -20,7 +21,7 @@ const $ = s => document.querySelector(s), V = (x = 0, y = 0, z = 0) => new THREE
 const guarda = { ler(k) { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } }, por(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch { } }, tirar(k) { try { localStorage.removeItem(k); } catch { } } };
 const EMB = window.__DADOS; // versão em arquivo único: os dados vêm dentro da página
 const b64 = s => { const b = atob(s), u = new Uint8Array(b.length); for (let i = 0; i < b.length; i++) u[i] = b.charCodeAt(i); return u.buffer; };
-const base = new URL('../dados/', import.meta.url || location.href); let feito = 0; const total = 6; const andou = () => { feito++; $('#barra i').style.width = feito / total * 88 + '%'; };
+const base = new URL('../dados/', import.meta.url || location.href); let feito = 0; const total = 6; const carga = telaDeCarga($('#carga'), 'Acendendo as estrelas…'), andou = () => { feito++; carga.anda(feito / total * .78); };
 const baixa = EMB ? {} : Object.fromEntries(['modelos.json', 'modelos.bin', 'bonecos.json', 'bonecos.bin', 'nara.glb', 'ravi.glb'].map(n => { const p = fetch(new URL(n, base)); p.catch(() => { }); return [n, p]; })); // já vai baixando durante a abertura
 const ler = async (n, t) => { let r; if (EMB) { const d = b64(EMB[n]); r = t === 'json' ? JSON.parse(new TextDecoder().decode(d)) : d; } else { const q = await (baixa[n] || fetch(new URL(n, base))); if (!q.ok) throw Error('Não achei ' + n); r = await (t === 'json' ? q.json() : q.arrayBuffer()); } andou(); return r; };
 // jogos salvos antes da história nova usavam outros nomes
@@ -38,7 +39,7 @@ async function carregar() {
   await carregarModelos(ler); const gente = J.gente = await carregarPersonagens(ler), { nara, ravi } = gente;
   const S = J.S = criarCena($('#tela'), J.conf.nivel); J.cenaRaiz = S.cena; J.nara = nara; J.ravi = ravi; J.M = criarCenario(S.cena, S.nivel); J.E = criarEfeitos(S.cena);
   J.inimigos = criarInimigos(J); J.hud = criarHud(J); J.C = criarControles(J); J.heroi = criarHeroi(J); J.chefe = criarChefe(J); J.H = criarHistoria(J); J.hud.rotulos();
-  $('#barra i').style.width = '94%'; await new Promise(r => setTimeout(r)); J.heroi.ir(1.5, 64, Math.PI); try { await S.preparar(); } catch { } quadro(performance.now()); $('#barra i').style.width = '100%'; await new Promise(r => setTimeout(r, Math.max(350, 1500 - performance.now() + t0))); document.body.classList.add('pronto'); J.pronto = true;
+  carga.anda(.89); await new Promise(r => setTimeout(r)); J.heroi.ir(1.5, 64, Math.PI); try { await S.preparar(); } catch { } quadro(performance.now()); carga.anda(1); await new Promise(r => setTimeout(r, Math.max(350, 1500 - performance.now() + t0))); document.body.classList.add('pronto'); setTimeout(carga.fim, 700); J.pronto = true;
 }
 // --- combate ---
 J.alvoProximo = (p, r, yaw) => { let m = null, ms = 1e9; for (const e of [...J.inimigos.L, J.chefe]) { if (!e.alvo) continue; const dx = e.p.x - p.x, dz = e.p.z - p.z, d = Math.hypot(dx, dz) - e.r; if (d > r || Math.abs(e.p.y - p.y) > 3.2) continue; let g = Math.abs(((Math.atan2(dx, dz) - yaw + 9.4248) % 6.2832) - 3.1416); const s = d + g * 1.1; if (s < ms) { ms = s; m = e; } } return m; };
@@ -96,4 +97,4 @@ function comecar(s, dif = 'normal') { if (s) dif = s.dif || 'normal'; if (s && !
 J.jogar = async (s, dif) => { telaCheia(); if (!s?.etapa) { if (J.filmando) return; J.filmando = true; pausarSom(true); await filme(J.conf.efeitos); J.filmando = false; pausarSom(document.hidden); } comecar(s, dif); };
 function telaCheia() { if (!matchMedia('(pointer:coarse)').matches || /; wv\)/.test(navigator.userAgent)) return; try { document.documentElement.requestFullscreen?.().then(() => screen.orientation?.lock?.('landscape').catch(() => { })).catch(() => { }); } catch { } }
 J.comecar = comecar; addEventListener('contextmenu', e => e.preventDefault());
-carregar().catch(e => { console.error(e); $('#carrega').textContent = 'Não consegui abrir o jogo: ' + e.message; });
+carregar().catch(e => { console.error(e); carga.diz('Não consegui abrir o jogo: ' + e.message); });
