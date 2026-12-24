@@ -48,7 +48,7 @@ Roupas de Nara [demo]: Vestido Lilás, Chita Vermelha, Onda do Mar, Noite de Sã
 | Atacar | Botão da espada; no ar, mergulho | Clique ou J |
 | Esquivar | Botão das setas duplas | Shift |
 | Laço de luz | Botão que aparece quando há onde prender | L ou Q |
-| Falar, abrir | Botão que aparece na tela | E |
+| Falar, abrir, salvar | Botão que aparece na tela | E |
 
 **Física.** A queda é mais pesada que a subida (36 contra 23 m/s²), soltar o pulo cedo faz um pulo baixo, e há uma pequena tolerância ao sair da borda (0,13 s) e ao apertar o pulo antes de tocar o chão (0,15 s). O laço é um pêndulo: soltar na subida guarda a velocidade. A sombrinha desce devagar e sobe nas colunas de vento. Tambores jogam para cima, e plataformas levam quem está nelas.
 
@@ -66,7 +66,7 @@ Uma ideia só: a letra de caneta com que Bento escreveu o nome de Nara na mão. 
 - **Tela de carregamento** (`src/carregando.js`): a vila à noite (`dados/carga.webp`, plano `capa` de `ferramentas/filme.js`) e nove estrelas que acendem com o que já chegou. É a mesma na entrada do jogo e antes do filme; só CSS anima, para não travar enquanto o mundo é montado.
 - **Filme do começo:** ao iniciar um jogo novo toca `dados/historia.mp4` (49 s, 720p), com legendas de `dados/historia.json` e botão Pular (que também aparece se o download passar de 5 s); se o vídeo falhar ou demorar demais, o jogo começa direto. Continuar um jogo salvo não passa pelo filme. O mesmo filme em 1080p é o trailer. As cenas são dirigidas em `ferramentas/filme.js`, gravadas quadro a quadro por `ferramentas/filmar.cjs`, emendadas por `ferramentas/filme_junta.py` (estrela, tinta, corte, clarão, chicote), e a trilha e os efeitos saem de `ferramentas/filme_som.py`. A voz do narrador é sintetizada (Kokoro e Qwen3-TTS, licença Apache 2.0, sotaque brasileiro) a partir de uma voz inventada, não de uma pessoa real; para usar uma gravação de verdade, troque o arquivo de voz e refaça o som.
 - **Menu:** Jogar (Novo jogo ou Salvos), Configurações, Créditos e Sair.
-- **Salvos:** três vagas (`fiapo2-save-1` a `-3`). O jogo salva sozinho a cada avanço, em "Salvar e sair" e quando o aplicativo vai para o fundo. Jogo novo usa a primeira vaga livre; com as três cheias, pergunta qual apagar e confirma.
+- **Salvos:** três vagas (`fiapo2-save-1` a `-3`). O jogador salva nos Cadernos dos Nomes; além disso, o jogo salva sozinho a cada avanço, em "Salvar e sair" e quando o aplicativo vai para o fundo. Jogo novo usa a primeira vaga livre; com as três cheias, pergunta qual apagar e confirma.
 - **Dificuldade** (`dificuldade.js`), escolhida no começo de cada jogo: muda corações, força dos golpes, tempo do aviso dos inimigos e quantos atacam juntos.
 - **Gráficos** trocam na hora, sem recarregar.
 - Funciona deitado e em pé.
@@ -98,6 +98,8 @@ Cada fase apresenta uma ideia em lugar seguro, usa a ideia com risco, mistura co
 5. **Ilha dos Cristais:** Ravi, em três partes. Depois da luta ele reconhece a estrela no vestido.
 6. **Despedida:** a confissão de Bento, e Nuvem leva Nara para o Recife.
 
+**Cadernos dos Nomes** (`src/cadernos.js`), onde se salva: oito mesas com um caderno aberto (praia, praça, caminho e alto do moinho, píer, ilhota, bosque e Árvore do Céu). Nara escreve "Eu sou Nara", cinco estrelas se acendem na tela enquanto salva e a estrela do caderno fica acesa. A gravação acontece no começo da cena e é conferida; se falhar, o jogo avisa. Salvar enche os corações, e quem cai numa luta volta no caderno aceso mais perto (até 48 m). Só funcionam depois da conversa com Bento, que é quem diz o nome dela, e nunca no meio de uma briga.
+
 Extras: 5 luas de ouro, baús, telhados e uma ilhota.
 
 **Brinquedos infláveis** (opcionais, empurram e não tiram vida):
@@ -114,6 +116,6 @@ Extras: 5 luas de ouro, baús, telhados e uma ilhota.
 
 ## Mapa do código
 
-`src/jogo.js` laço principal e câmera · `heroi.js` física e golpes · `fisica.js` colisões e vento · `mapa.js` relevo · `cenario.js` vila, mar, plantas e estrelas · `historia.js` missões, falas e fases · `inimigos.js` e `chefe.js` · `hud.js` controles e telas · `materiais.js` e `estampas.js` cores e estampas · `personagens.js` corpos, cabelo e roupas · `rosto.js` olhos, boca e expressões · `moradores.js` rotina dos moradores · `brinquedos.js` escorregador, circuito e bolas · `som.js` música e efeitos.
+`src/jogo.js` laço principal e câmera · `heroi.js` física e golpes · `fisica.js` colisões e vento · `mapa.js` relevo · `cenario.js` vila, mar, plantas e estrelas · `historia.js` missões, falas e fases · `inimigos.js` e `chefe.js` · `hud.js` controles e telas · `materiais.js` e `estampas.js` cores e estampas · `personagens.js` corpos, cabelo e roupas · `rosto.js` olhos, boca e expressões · `moradores.js` rotina dos moradores · `cadernos.js` pontos de salvar · `brinquedos.js` escorregador, circuito e bolas · `som.js` música e efeitos.
 
 `ferramentas/modelos.py` esculpe o cenário, `bonecos.py` esculpe os personagens no esqueleto, `gerar-apk.sh` monta o APK e `pagina-unica.js` junta tudo numa página só.

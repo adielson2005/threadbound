@@ -1,5 +1,5 @@
 """Todos os modelos esculpidos do jogo -> ../dados/modelos.bin + modelos.json
-uso: python3 modelos.py [nome ...]   (sem nomes: todos)"""
+uso: python3 modelos.py [nome ...]   (sem nomes: todos; com nomes, os outros ficam como estão)"""
 import sys, json, os, pickle
 from multiprocessing import Pool
 from escultor import *
@@ -362,6 +362,31 @@ def bau():
     t.menos(caixa((0, .25, 0), (.8, .32, .6), .01), .01, '#5d3885'); t.mais(estrela5((0, .7, .44), .17, .05, None, .54), '#ffc62e', .01); return [c, t]
 
 @modelo
+def caderno():  # onde Nara escreve o nome para salvar: pé de madeira e mesa inclinada com um caderno aberto
+    INCL = 34; O = np.array((0, .93, .04)); R = rot(INCL, 0, 0); w = lambda x, y, z: tuple(O + R @ np.array((x, y, z), float)); g = (INCL, 0, 0)
+    a = P('pe', 1500, ao=.5)
+    a.mais(onda(caps((0, 0, 0), (0, .8, 0), .13, .085), .008, 7, 3), '#a5683c', .03, MADEIRA, .9)
+    for i in range(4): t = i / 4 * 6.283 + .78; a.mais(caps((np.cos(t) * .06, .2, np.sin(t) * .06), (np.cos(t) * .34, .03, np.sin(t) * .34), .075, .06), '#96603c', .06, MADEIRA, .9)
+    for y in (.5, .555, .61): a.mais(toro((0, y, 0), .105, .03), CREME, .008)
+    b = P('mesa', 3000, (0, .84, 0), passo=.0095, ao=.4)
+    b.mais(caps((0, .76, 0), (0, .9, 0), .1, .13), '#96603c', .03, MADEIRA, .9).mais(caixa(w(0, 0, 0), (.6, .035, .43), .03, g), '#c98a52', .03, MADEIRA, .8).mais(caixa(w(0, .055, .4), (.58, .04, .03), .02, g), '#b87a40', .01, MADEIRA, .8)
+    b.mais(caixa(w(0, .055, -.01), (.5, .022, .345), .018, g), '#c8402f', .006)
+    for l in (-1, 1): b.mais(caixa(w(l * .24, .093, -.01), (.225, .024, .315), .016, g), '#fbf3df', .004)
+    b.mais(caps(w(0, .1, -.32), w(0, .1, .3), .017), '#c8402f', .004).mais(caps(w(0, .1, .3), w(.02, .06, .46), .016), '#d6325a', .004).mais(caps(w(.02, .06, .46), (.03, .5, .47), .016, .022), '#d6325a', .004)
+    b.mais(cone(w(.54, .1, -.27), .075, .06, .05, .012, g), '#2f7f86', .01).menos(cone(w(.54, .15, -.27), .06, .036, .036, .01, g), .008, '#1d4b55')
+    pts = [(0, .84, -.18), (.02, 1.1, -.46), (-.03, 1.34, -.52), (0, 1.52, -.47)]
+    for p, q, r in zip(pts, pts[1:], (.05, .042, .036)): b.mais(caps(p, q, r, r * .85), '#96603c', .03, MADEIRA, .9)
+    b.mais(toro((0, 1.42, -.5), .045, .022, (-14, 0, 0)), CREME, .006)
+    b.mais(caps((.03, 1.42, -.47), (.17, 1.2, -.43), .022, .03), '#d6325a', .01).mais(caps((-.03, 1.42, -.47), (-.13, 1.16, -.42), .022, .03), '#2f7f86', .01)
+    return [a, b]
+
+@modelo
+def caneta():  # caneta azul grande, ponta em y=0
+    c = P('m', 900, ao=.12, passo=.007)
+    c.mais(cone((0, .045, 0), .045, .006, .032, .004), '#e9d9b0', .004).mais(caps((0, .1, 0), (0, .47, 0), .036), '#2b49b8', .004).mais(cone((0, .5, 0), .085, .043, .04, .01), '#1f3690', .004).mais(elip((0, .59, 0), (.03, .022, .03)), '#1f3690', .006)
+    c.mais(caixa((0, .5, .05), (.012, .09, .008), .006), OURO, .004).mais(toro((0, .41, 0), .038, .008), OURO, .003).tinta(elip((0, 0, 0), .022), '#1c1024'); return [c]
+
+@modelo
 def barco():
     c = P('m', 3200, ao=.8)
     c.mais(elip((0, .55, 0), (.95, .75, 2.3)), '#2f7fb8', .05, LISTRA, .5).menos(caixa((0, 1.5, 0), (2, .75, 3), .05), .05, '#fff6e0').menos(elip((0, .8, 0), (.75, .55, 2.0)), .04, '#c98a52')
@@ -407,7 +432,12 @@ if __name__ == '__main__':
     with Pool(4) as pool:
         for n, r in pool.imap_unordered(fazer, nomes): tudo[n] = r; print(n, sum(len(x['F']) for x in r), flush=True)
     tudo = {k: v for k, v in tudo.items() if k in M}; pickle.dump(tudo, open(cache, 'wb'))
+    bin_, json_ = os.path.join(aqui, '../dados/modelos.bin'), os.path.join(aqui, '../dados/modelos.json')
     blob = bytearray(); idx = {}
+    if set(M) - set(tudo):  # sem tudo no cache: aproveita o arquivo pronto e troca (no fim) só os pedidos
+        idx = json.load(open(json_)); blob = bytearray(open(bin_, 'rb').read()); tudo = {n: tudo[n] for n in nomes}
+        velho = min([p['o'] for n in nomes if n in idx for p in idx[n]], default=len(blob)); resto = [p for n in idx if n not in nomes for p in idx[n]]
+        if all(p['i'] < velho for p in resto): blob = blob[:velho]  # refeitos que já estavam no fim não deixam sobra
     for n in sorted(tudo):
         idx[n] = []
         for p in tudo[n]:
@@ -418,5 +448,5 @@ if __name__ == '__main__':
             while len(blob) % 4: blob += b'\0'
             o = len(blob); blob += v.tobytes(); oi = len(blob); blob += p['F'].astype('<u2').tobytes()
             idx[n].append(dict(n=p['nome'], o=o, v=nv, i=oi, f=len(p['F']) * 3, e=round(e, 5), p=[round(float(x), 4) for x in p['piv']]))
-    open(os.path.join(aqui, '../dados/modelos.bin'), 'wb').write(blob); json.dump(idx, open(os.path.join(aqui, '../dados/modelos.json'), 'w'), separators=(',', ':'))
+    open(bin_, 'wb').write(blob); json.dump(idx, open(json_, 'w'), separators=(',', ':'))
     print('total', len(blob) // 1024, 'KB', len(idx), 'modelos')
