@@ -10,7 +10,7 @@ import { chao } from '../src/fisica.js';
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), cl = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v)), sv = k => (k = cl(k), k * k * (3 - 2 * k)), mix = (a, b, k) => a + (b - a) * k, sai = k => 1 - (1 - cl(k)) ** 3;
 const pop = k => { k = cl(k); return k <= 0 ? 0 : 1 + 2.4 * (k - 1) ** 3 + 1.4 * (k - 1) ** 2; };
 const J = window.__fio, S = J.S, cena = S.cena, cam = S.cam, G = J.gente, b = V();
-J.manual = true; J.inimigos.limpar(); for (const k in J.H.tres) J.H.tres[k].g.visible = false; for (const g of [...document.body.children]) if (g.id !== 'tela') g.style.display = 'none';
+J.manual = true; J.inimigos.limpar(); for (const k in J.H.tres) J.H.tres[k].g.visible = false; for (const o of J.H.cad.L) { o.g.visible = false; o.g.traverse(m => m.layers.set(31)); } for (const g of [...document.body.children]) if (g.id !== 'tela') g.style.display = 'none';
 // --- noite: céu próprio, luzes de lampião, estrelas penduradas ---
 const ceuDia = cena.children.find(o => o.renderOrder === -10), uC = { uT: U.tempo, uEsc: { value: 0 }, uAlto: { value: new THREE.Color('#141a52') }, uMeio: { value: new THREE.Color('#31348c') }, uBaixo: { value: new THREE.Color('#8a5fa8') } };
 const ceuNoite = new THREE.Mesh(new THREE.SphereGeometry(10, 40, 24), new THREE.ShaderMaterial({ side: THREE.BackSide, depthWrite: false, depthTest: false, uniforms: uC, vertexShader: 'varying vec3 d; void main(){ d=position; vec4 p=projectionMatrix*mat4(mat3(viewMatrix))*vec4(position,1.); gl_Position=p.xyww; }',
