@@ -3,7 +3,7 @@
 import * as THREE from 'three';
 import { comum, GLSL_CEL } from './materiais.js';
 // alturas na pose de origem do esqueleto (m)
-const ROSTOS = { // medidas da cabeça antes da escala de cartum (a escala vem com a malha)
+export const ROSTOS = { // medidas da cabeça antes da escala de cartum (a escala vem com a malha)
   nara: { olho: [.074, 1.44, .066, .078], iris: '#e08a1e', pele: '#c08a70', cilio: 1, boca: [1.318, .062, .05], sob: ['#1c1024', 1.55, .042, .0095] },
   bento: { olho: [.076, 1.447, .068, .07], iris: '#a35a24', pele: '#b07c60', cilio: 0, boca: [1.322, .08, .06], sob: ['#1c1024', 1.54, .046, .013] },
   celeste: { olho: [.08, 1.44, .056, .058], iris: '#8a5226', pele: '#a87459', cilio: 1, boca: [1.31, .06, .046], sob: ['#efe9f5', 1.522, .04, .011] },
@@ -20,14 +20,14 @@ const matOlho = u => comum(lisa(), s => { Object.assign(s.uniforms, u);
     varying vec2 vQ; varying float vL; uniform vec2 uOlhar; uniform float uPisca,uBravo,uRiso,uSusto,uCilio; uniform vec3 uIris,uPele; float gPele;
     float asa(vec2 p,vec2 a,vec2 b,float r0,float r1){ vec2 d=b-a; float t=clamp(dot(p-a,d)/dot(d,d),0.,1.); return length(p-a-d*t)-mix(r0,r1,t); }`)
     .replace('#include <color_fragment>', `{ vec2 q=vQ; float x=q.x*vL, px=fwidth(q.y)*.9+.004; vec3 tinta=vec3(.012,.005,.018);
-      float r=pow(pow(abs(q.x),2.3)+pow(abs(q.y),2.3),1./2.3); float den=smoothstep(1.+px,1.-px,r), fora=smoothstep(1.13+px,1.13-px,r);
-      vec2 o=uOlhar*vec2(.3,.22)+vec2(-vL*.14,-.12); float d=length((q-o)*vec2(1.,.9)), R=mix(.5,.32,uSusto);
+      float r=pow(pow(abs(q.x),2.3)+pow(abs(q.y),2.3),1./2.3); float den=smoothstep(1.+px,1.-px,r), bo=mix(1.055,1.13,smoothstep(-.5,.35,q.y)), fora=smoothstep(bo+px,bo-px,r); vec3 beira=mix(uPele*.42,tinta,smoothstep(-.45,.2,q.y));
+      vec2 o=uOlhar*vec2(.3,.22)+vec2(-vL*.14,-.12); float d=length((q-o)*vec2(1.,.9)), R=mix(.6,.34,uSusto);
       vec3 c=vec3(1.); c=mix(c,tinta,smoothstep(R+.07+px,R+.07-px,d)); c=mix(c,uIris,smoothstep(R+px,R-px,d)); c=mix(c,tinta,smoothstep(R*.56+px,R*.56-px,d)); c=mix(c,vec3(1.),smoothstep(.13+px,.13-px,length(q-o-vec2(-.13,.17))));
-      float cima=mix(1.1-.3*(1.-uSusto)-max(uBravo,0.)*(.55-.5*x)-max(-uBravo,0.)*(.35+.4*x),-.72+.18*x*x,uPisca), baixo=-1.2+max(uRiso-.6,0.)*1.1*(1.-uPisca);
+      float cima=mix(1.1-.3*(1.-uSusto)-max(uBravo,0.)*(.55-.5*x)-max(-uBravo,0.)*(.35+.4*x),-.72+.18*x*x,uPisca), baixo=-1.2+max(uRiso-.6,0.)*1.25*(1.-uPisca)-.22*x*x*smoothstep(.6,1.,uRiso);
       float pal=max(smoothstep(cima-px,cima+px,q.y),smoothstep(baixo+px,baixo-px,q.y)); float ris=max(smoothstep(.075+px,.075-px,abs(q.y-cima)),smoothstep(.06+px,.06-px,abs(q.y-baixo)));
-      c=mix(c,uPele,pal); gPele=pal*den; c=mix(c,tinta,ris); gPele*=1.-ris; float tr=max(1.-den,0.); c=mix(c,tinta,tr); gPele*=1.-tr;
+      c=mix(c,uPele,pal); gPele=pal*den; c=mix(c,tinta,ris); gPele*=1.-ris; float tapa=max(smoothstep(cima-.02,cima+.1,q.y)*step(.001,1.-cima),smoothstep(baixo+.02,baixo-.08,q.y)*step(-1.1,baixo)); float tr=max(1.-den,0.); c=mix(c,beira,tr); gPele*=1.-tr;
       float ci=0.; if(uCilio>.5){ float f=1.-uPisca*1.7; ci=max(smoothstep(px,-px,asa(vec2(x,q.y),vec2(.9,.5*f),vec2(1.32,.78*f),.13,.02)),smoothstep(px,-px,asa(vec2(x,q.y),vec2(.62,.86*f),vec2(.92,1.24*f),.12,.02))); ci=max(ci,smoothstep(px,-px,asa(vec2(x,q.y),vec2(1.02,.12*f),vec2(1.34,.26*f),.1,.02))); }
-      c=mix(c,tinta,ci*(1.-den)); gPele*=1.-ci*(1.-den); diffuseColor.rgb=c; diffuseColor.a=max(fora,ci); if(diffuseColor.a<.01) discard; }`)
+      c=mix(c,tinta,ci*(1.-den)); gPele*=1.-ci*(1.-den); diffuseColor.rgb=c; diffuseColor.a=max(max(fora*(1.-tapa),ris*fora),ci); if(diffuseColor.a<.01) discard; }`)
     .replace('void main() {', GLSL_CEL + '\nvoid main() {').replace('#include <opaque_fragment>', 'outgoingLight=mix(diffuseColor.rgb*1.02,chapado(diffuseColor.rgb,reflectedLight.directDiffuse,normal),gPele);\n#include <opaque_fragment>'); }, 'olho');
 const matBoca = u => { const m = comum(new THREE.MeshLambertMaterial({ transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }), s => { Object.assign(s.uniforms, u);
   s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\n varying vec2 vQ;').replace('#include <begin_vertex>', '#include <begin_vertex>\n vQ=uv;');
@@ -41,8 +41,8 @@ const matBoca = u => { const m = comum(new THREE.MeshLambertMaterial({ transpare
 const EMO = { // bravo, riso, susto, sobrancelha (altura), boca aberta
   neutro: [0, .55, 0, 0, 0], feliz: [0, 1, 0, .35, .45], bravo: [.85, -.35, 0, -.5, .12], susto: [0, -.1, 1, 1, .75], dor: [.55, -.7, .2, .3, .5], esforco: [.6, -.2, 0, -.3, .35], calmo: [0, .8, 0, .15, 0], triste: [-.45, -.7, 0, .5, 0], mau: [.6, .75, 0, -.25, 0] };
 export class Rosto {
-  constructor(P, id, geo) { // geo: malha na pose de origem (cm); a primeira peça é a cabeça
-    const c = this.c = ROSTOS[id], [ke, y0, dy] = geo.userData.escala, Y = y => y0 + (y - y0) * ke - dy, h = P.repouso.Head, V3 = THREE.Vector3; this.P = P; const pos = geo.attributes.position.array, ix = geo.index.array.subarray(0, geo.userData.cabeca);
+  constructor(P, id, geo, muda) { // geo: malha na pose de origem (cm); a primeira peça é a cabeça
+    const c = this.c = { ...ROSTOS[id], ...muda }, [ke, y0, dy] = geo.userData.escala, Y = y => y0 + (y - y0) * ke - dy, h = P.repouso.Head, V3 = THREE.Vector3; this.P = P; const pos = geo.attributes.position.array, ix = geo.index.array.subarray(0, geo.userData.cabeca);
     const sup = (x, y) => { let m = -9; x *= 100; y *= 100; for (let i = 0; i < ix.length; i += 3) { const a = ix[i] * 3, b = ix[i + 1] * 3, d = ix[i + 2] * 3; if (pos[a + 2] < 2) continue; const x0 = pos[a] - x, y0 = pos[a + 1] - y, x1 = pos[b] - x, y1 = pos[b + 1] - y, x2 = pos[d] - x, y2 = pos[d + 1] - y; if (Math.abs(x0) > 12 || Math.abs(y0) > 12) continue; const u = x1 * y2 - x2 * y1, v = x2 * y0 - x0 * y2, w = x0 * y1 - x1 * y0, s = u + v + w; if ((u >= 0 && v >= 0 && w >= 0 || u <= 0 && v <= 0 && w <= 0) && s) m = Math.max(m, (u * pos[a + 2] + v * pos[b + 2] + w * pos[d + 2]) / s); } return m / 100; };
     const X = .005, [dx, ey, rx, ry] = c.olho.map((v, i) => i === 1 ? Y(v) : v * ke), oy = ey; const lados = c.um ? [c.um] : [-1, 1];
     this.u = { uOlhar: { value: new THREE.Vector2() }, uPisca: { value: 0 }, uBravo: { value: 0 }, uRiso: { value: .5 }, uSusto: { value: 0 }, uCilio: { value: c.cilio }, uIris: { value: new THREE.Color(c.iris) }, uPele: { value: new THREE.Color(c.pele) }, uAbre: { value: 0 }, uTorta: { value: 0 } };
@@ -51,9 +51,10 @@ export class Rosto {
     const olhos = new THREE.Mesh(g, matOlho(this.u)); olhos.receiveShadow = true; olhos.renderOrder = 1;
     const [by, bw, bh] = c.boca.map((v, i) => i ? v * ke : Y(v)), G = new THREE.PlaneGeometry(2, 2, 10, 8), gp = G.attributes.position, gu = G.attributes.uv; for (let i = 0; i < gp.count; i++) { const x = gp.getX(i), y = gp.getY(i); gu.setXY(i, x, y); gp.setXYZ(i, X + x * bw - h.x, by + y * bh - h.y, sup(X + x * bw, by + y * bh) + .0035 - h.z); } G.computeVertexNormals(); const boca = new THREE.Mesh(G, matBoca(this.u)); boca.renderOrder = 1; this.boca = boca;
     const ms = comum(new THREE.MeshBasicMaterial({ color: c.sob[0] }), null, 'sob'); this.sob = lados.map(l => { const sy = Y(c.sob[1]), sw = c.sob[2] * ke, sr = c.sob[3] * ke, pts = [-1, -.35, .35, 1].map(k => { const x = X + l * (dx + k * sw); return new V3(l * k * sw, (1 - k * k) * .012, sup(x, sy) + .003 - sup(X + l * dx, sy)); }), cu = new THREE.CatmullRomCurve3(pts), tg = new THREE.TubeGeometry(cu, 14, sr, 8), tp = tg.attributes.position, m = new V3(); for (let a = 0; a <= 14; a++) { const w = a / 14, f = Math.sin(Math.PI * Math.min(1, w * 1.6 + .16)) ** .5 * (w > .52 ? 1 - ((w - .52) / .48) ** 1.6 * .93 : 1); cu.getPointAt(w, m); for (let b = 0; b <= 8; b++) { const i = a * 9 + b; tp.setXYZ(i, m.x + (tp.getX(i) - m.x) * f, m.y + (tp.getY(i) - m.y) * f, m.z + (tp.getZ(i) - m.z) * f * .55); } } const q = new THREE.Mesh(tg, ms); q.position.set(X + l * dx - h.x, sy - h.y, sup(X + l * dx, sy) - h.z); q.userData = { y: q.position.y, l }; return q; });
-    const gr = new THREE.Group(); gr.add(olhos, boca, ...this.sob); P.prender(gr, 'Head', [0, 0, 0], [0, 0, 0], P.ossos.Head.getWorldScale(new V3()).x);
+    const gr = this.grupo = new THREE.Group(); gr.add(olhos, boca, ...this.sob); P.prender(gr, 'Head', [0, 0, 0], [0, 0, 0], P.ossos.Head.getWorldScale(new V3()).x);
     this.emo = 'neutro'; this.tEmo = 0; this.v = [...EMO.neutro]; this.tp = 1 + Math.random() * 3; this.pisca = 0; this.tOlho = 0; this.alvoOlho = new THREE.Vector2(); this.fala = 0;
   }
+  tirar() { this.grupo.parent?.removeFromParent(); this.grupo.traverse(o => { o.geometry?.dispose(); o.material?.dispose(); }); }
   sentir(e, t = 1) { this.emo = e; this.tEmo = t; }
   animar(dt, t, base = 'neutro', olhar = null, falando = false) {
     const u = this.u; if (this.tEmo > 0 && (this.tEmo -= dt) <= 0) this.emo = null; const a = EMO[this.tEmo > 0 ? this.emo : base] || EMO.neutro, k = 1 - Math.exp(-14 * dt); for (let i = 0; i < 5; i++) this.v[i] += (a[i] - this.v[i]) * k;

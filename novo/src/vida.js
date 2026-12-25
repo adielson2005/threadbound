@@ -21,6 +21,7 @@ export function criarVida(J, H) {
   W.trocarEpoca = e => W.epoca.forEach((L, i) => L.forEach(g => { g.visible = i === e; }));
   // --- Torre das Estações: os ponteiros marcam a hora do mundo; o sino muda a hora ---
   const torre = J.M.torre; if (torre) W.usar.push({ g: torre, x: torre.position.x + Math.sin(torre.rotation.y) * 2.6, z: torre.position.z + Math.cos(torre.rotation.y) * 2.6, r: 2.2, nome: 'torre', rot: 'Tocar o sino', fazer: () => J.telas?.torre() });
+  if (J.M.atelie) W.usar.push({ g: null, x: J.M.atelie.x, z: J.M.atelie.z, r: 2.6, nome: 'atelie', rot: 'Entrar no Ateliê', fazer: () => J.hud.loja('atelie') });
   W.sino = () => { W.badala = 2.6; som('sinoGrande'); if (torre) J.E.anel(a.copy(torre.position).setY(torre.position.y + 7.2), { r1: 9, T: 1.4, cor: '#ffe9a8' }); };
   // --- bichos ---
   const bichos = []; const pernas = (g, t, k) => { for (let i = 0; i < 4; i++) { const p = g.pecas['perna' + i]; if (p) p.rotation.x = Math.sin(t + (i === 0 || i === 3 ? 0 : 3.14)) * .6 * k; } };
