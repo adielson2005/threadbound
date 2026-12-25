@@ -10,4 +10,4 @@ export const GENTE2 = {
   anaflor: G({ nome: 'Ana Flor', pele: '#c08a68', olho: '#3f8f4a', cabelo: 'cachos', corCabelo: '#8a3f26', chapeu: 'flores', corRoupa: '#e85a8c', est: 1, esc: 2.6, corDetalhe: '#ffe9b0', sapato: 'sandalia', cab: .99 }),
   nina: G({ nome: 'Nina', pele: '#a5704e', olho: '#6a4fb0', cabelo: 'chanel', corCabelo: '#241a30', corRoupa: '#6fb8f0', est: 3, esc: 4, corDetalhe: '#ffffff', sapato: 'descalco', cab: 1.08 }),
 };
-export async function carregarGente2(gente, leve) { for (const id in GENTE2) { const p = await gente.novo(GENTE2[id], leve); p.id = id; gente[id] = p; } }
+export async function carregarGente2(gente, leve, quem = Object.keys(GENTE2)) { for (const id of quem) { const p = await gente.novo(GENTE2[id], leve); p.id = id; gente[id] = p; } }

@@ -25,6 +25,10 @@ Tema: ninguém some enquanto alguém lembra.
 | **Jatobá** [demo] | Cuida da Árvore do Céu e conta quem é Ravi | Barba branca, chapéu de palha, casaco verde |
 | **Nuvem** [demo] | Pônei alado, leva para o próximo capítulo | Crina colorida |
 | **Noel** [demo] | Perdeu os presentes quando o céu apagou; empresta o trenó voador | Roupa vermelha, barba branca, óculos dourados, luvas verdes |
+| **Vô Nonato** [demo] | Capítulo 2, ensina o Canto; é quem Dona Celeste espera há anos | Barba branca, chapéu de palha, jardineira azul |
+| **Marilu**, **Dico** e **Tia Socorro** [demo] | Moradores das palafitas: o caminho, a música e a barraca | Tranças; tambor; coque com flores e panelão de caldo |
+| **Damião**, **Ana Flor** e **Nina** [demo] | As três vozes presas no Coro: grave, do meio e aguda | Capitão do navio; plantava coral; seis anos e fala com baleia |
+| **Dorminhoca** [demo] | A baleia de 29 m que leva Nara até o teatro | Azul, com cracas e coral nas costas |
 | **Zefa** | Capítulo 3, anotou o nome de todo mundo num caderno | A desenhar |
 
 Traço de desenho animado: contorno de tinta, cor chapada com sombra seca, cabeça grande, corpo fino e olhos enormes. O cenário usa o mesmo traço. Todos têm corpo inteiro animado e rosto vivo: piscam, seguem quem está perto com os olhos e mexem a boca ao falar. Nara se espreguiça, procura e dança quando fica parada, e festeja quando ganha algo.
@@ -36,7 +40,9 @@ Roupas de Nara [demo]: Vestido Lilás, Chita Vermelha, Onda do Mar, Noite de Sã
 - **Borrão** [demo]: pingo de escuridão com olhos acesos; avisa com `!!` antes de bater.
 - **Mariposa do Breu** [demo]: come luz; voa e mergulha.
 - **Ravi, o Apaga-Estrelas** [demo]: chefe do capítulo 1, em três partes, com uma foice de lua. Usa combo, investida e salto com onda no chão. Quando sobe no rochedo, chovem estrelas apagadas e só o LAÇO derruba ele.
-- **Coro da Névoa**, **Rainha Mariposa**, **Guardião do Jardim**, **O Relojoeiro**, **O Breu**: chefes dos próximos capítulos.
+- **Coro da Névoa** [demo]: chefe do capítulo 2, três máscaras feitas de gente sem voz. A grave manda ondas pelo chão, a do meio varre o palco com uma linha de som e a aguda faz cair notas. Quando uma delas puxa o ar, só o Canto a derruba.
+- **Medusa** e **Sussurro** [demo]: a medusa amarela dá choque em volta de si (a cor-de-rosa é mansa e serve de mola); o Sussurro é invisível e só leva golpe depois do Canto.
+- **Rainha Mariposa**, **Guardião do Jardim**, **O Relojoeiro**, **O Breu**: chefes dos próximos capítulos.
 
 ## Como se joga [demo]
 
@@ -108,6 +114,23 @@ Extras: 5 luas de ouro, baús, telhados e uma ilhota.
 - *Circuito da Feira*, no campo leste: almofadas, ponte com três bolas que balançam, gira-gira com duas barras e o arco final, que guarda o melhor tempo.
 - *Bola da praça:* chutar, bater ou quicar em cima.
 
+### Capítulo 2, passo a passo [demo]
+
+1. **Chegada:** Nuvem deixa Nara num banco de areia. A névoa vem subindo e ela corre para a vila.
+2. **O Canto:** Vô Nonato ensina Nara a cantar o próprio nome. A bolha do Canto segura a névoa por 4 segundos, acorda conchas (área segura por 14 s), abre flores de coral (viram degrau por 9 s), estoura bolhas e mostra Sussurros.
+3. **As três vozes, em qualquer ordem:** a *grave* no alto do navio Boa Memória (telhados, medusas-mola e mastro); a *do meio* no topo do jardim (flores e a melodia das quatro conchas, com 3, 4 e 5 notas); a *aguda* no sopro da baleia.
+4. **Nonato lembra** que fez a sombrinha de Celeste e que prometeu voltar.
+5. **A baleia:** com as três vozes, o Canto acorda a Dorminhoca. Nara luta em cima dela enquanto atravessam a névoa.
+6. **Teatro das Vozes:** a luta com o Coro. No fim, Damião, Ana Flor e Nina voltam, e uma voz no fundo do mar chama por Ravi: é Ilma.
+
+**A névoa** (`src/nevoa.js`) sobe e desce num ciclo de 46 s, com buzina de aviso. Dentro dela Nara aguenta 5 s; as letras do objetivo vão sumindo e depois ela perde um coração a cada 2,5 s. Deques, navio, telhados, terraços e o dorso da baleia ficam acima dela.
+
+**Segredos:** cinco pérolas em bolhas (dão o vestido Madrepérola), cinco baús, sete Cadernos dos Nomes, quatro peixes só do Recife e seis feitos novos.
+
+**Depois do fim:** Nuvem leva e traz entre os dois capítulos, com as mesmas conchas e roupas, e Nonato passa a morar ao lado de Celeste.
+
+**Troca de capítulo** (`src/capitulo.js`): cada capítulo é um mundo separado. Trocar salva o jogo e recarrega a página já no outro mundo. Para testar direto: `#cap2` no endereço.
+
 ### Ilhas extras [demo]
 
 Opcionais, sem inimigos e sem relógio. Cair no mar só devolve Nara ao último lugar firme.
@@ -141,8 +164,8 @@ A cidade se chama **Maré Alta**. Lugares: Praça do Cochicho, Praia da Chegada,
 
 ## Mapa do código
 
-`src/jogo.js` laço principal e câmera · `heroi.js` física e golpes · `fisica.js` colisões e vento · `mapa.js` relevo · `cenario.js` vila, mar, plantas e estrelas · `historia.js` missões, falas e fases · `inimigos.js` e `chefe.js` · `hud.js` controles e telas · `materiais.js` e `estampas.js` cores e estampas · `personagens.js` corpos, cabelo e roupas · `rosto.js` olhos, boca e expressões · `moradores.js` rotina dos moradores · `cadernos.js` pontos de salvar · `brinquedos.js` escorregador, circuito e bolas · `casca.js` colisão pela malha dos objetos (só para Nara; inimigos e câmera usam as formas simples de `fisica.js`) · `travessias.js`, `enigmas.js` e `noel.js` ilhas extras · `som.js` música e efeitos.
+`src/jogo.js` laço principal e câmera · `heroi.js` física e golpes · `fisica.js` colisões e vento · `mapa.js` relevo · `cenario.js` vila, mar, plantas e estrelas · `historia.js` missões, falas e fases · `inimigos.js` e `chefe.js` · `hud.js` controles e telas · `materiais.js` e `estampas.js` cores e estampas · `personagens.js` corpos, cabelo e roupas · `rosto.js` olhos, boca e expressões · `moradores.js` rotina dos moradores · `cadernos.js` pontos de salvar · `brinquedos.js` escorregador, circuito e bolas · `fases.js` nomes dos capítulos · **capítulo 2:** `mapa2.js` relevo, `cenario2.js` vila, navio e corais, `recife.js` história e desafios, `nevoa.js` névoa e Canto, `baleia.js` a viagem, `coro.js` o chefe, `gente2.js` moradores, `vida2.js` bichos · dos dois capítulos: `coisas.js` conchas, baús e itens, `arredores.js` sons e nome dos lugares · `casca.js` colisão pela malha dos objetos (só para Nara; inimigos e câmera usam as formas simples de `fisica.js`) · `travessias.js`, `enigmas.js` e `noel.js` ilhas extras · `som.js` música e efeitos.
 
 `pecas.js` monta cada personagem com peças soltas (`dados/pecas.bin`, esculpidas por `ferramentas/pecas.py`), e `ferramentas/leves.mjs` faz com o meshoptimizer a versão de cada um com um terço dos triângulos, usada nos gráficos leves e nos moradores.
 
-`ferramentas/modelos.py` esculpe o cenário, `bonecos.py` esculpe os personagens no esqueleto, `gerar-apk.sh` monta o APK e `pagina-unica.js` junta tudo numa página só.
+`ferramentas/modelos.py` esculpe o cenário do capítulo 1 e `recife.py` o do capítulo 2 (os dois usam `escultor.py`), `bonecos.py` esculpe os personagens no esqueleto, `gerar-apk.sh` monta o APK e `pagina-unica.js` junta tudo numa página só.
