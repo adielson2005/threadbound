@@ -1,0 +1,71 @@
+# Monta e testa o jogo para Windows e iPhone. Os arquivos vão para um rascunho de release, que só quem é dono do
+# repositório enxerga: nada fica aberto para baixar. O APK é feito fora daqui, porque a assinatura dele é secreta.
+name: Pacotes (Windows e iPhone)
+on:
+  workflow_dispatch:
+  push:
+    branches: [claude/elegant-clarke-dh6h2t]
+    paths: ['.github/workflows/pacotes.yml', 'novo/pc/**', 'novo/ios/**', 'novo/ferramentas/gerar-pc.js', 'novo/ferramentas/gerar-ipa.sh', 'novo/ferramentas/juntar-www.sh']
+permissions:
+  contents: write
+concurrency:
+  group: pacotes
+  cancel-in-progress: true
+env:
+  GH_TOKEN: ${{ github.token }}
+  GH_REPO: ${{ github.repository }}
+  RASCUNHO: pacotes-2.0
+jobs:
+  rascunho:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - run: gh release view "$RASCUNHO" >/dev/null 2>&1 || gh release create "$RASCUNHO" --draft --target "$GITHUB_SHA" --title "Quem Lembra de Nara? 2.0 (Windows, iPhone e Android)" --notes "Rascunho privado com os arquivos do jogo."
+  windows:
+    needs: rascunho
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v5
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq nsis imagemagick >/dev/null
+      - run: mkdir -p "$RUNNER_TEMP/n" && cd "$RUNNER_TEMP/n" && npm init -y >/dev/null && npm i --silent --ignore-scripts @electron/packager@20.3.1
+      - run: NODE_PATH="$RUNNER_TEMP/n/node_modules" node novo/ferramentas/gerar-pc.js win32
+      - run: gh release upload "$RASCUNHO" build/QuemLembraDeNara-Instalador.exe --clobber
+  windows-teste:
+    needs: windows
+    runs-on: windows-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        shell: pwsh
+    steps:
+      - run: gh release download $env:RASCUNHO -p QuemLembraDeNara-Instalador.exe
+      - name: Instala, joga e desinstala
+        run: |
+          $casa = "$env:LOCALAPPDATA\Programs\Quem Lembra de Nara"; $r = "$env:RUNNER_TEMP\teste"
+          Start-Process .\QuemLembraDeNara-Instalador.exe -ArgumentList '/S' -Wait
+          Get-ChildItem $casa | Format-Table Name, Length; Test-Path "$env:APPDATA\Microsoft\Windows\Start Menu\Programs\Quem Lembra de Nara.lnk"
+          $p = Start-Process "$casa\QuemLembraDeNara.exe" -ArgumentList "--teste=$r", "--pasta=$r-dados", '--enable-unsafe-swiftshader' -PassThru -Wait
+          "saiu com $($p.ExitCode)"; Get-Content "$r\resultado.json"
+          Start-Process "$casa\Desinstalar.exe" -ArgumentList '/S' -Wait; Start-Sleep 8; $sobrou = Test-Path $casa; "sobrou pasta: $sobrou"
+          Add-Content "$r\resultado.json" "saida=$($p.ExitCode) sobrou=$sobrou"
+          Compress-Archive "$r\*" teste-windows.zip -Force; gh release upload $env:RASCUNHO teste-windows.zip --clobber
+          if ($p.ExitCode -ne 0 -or $sobrou) { exit 1 }
+  iphone:
+    needs: rascunho
+    runs-on: macos-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v5
+      - run: sh novo/ferramentas/gerar-ipa.sh ipa && gh release upload "$RASCUNHO" build/QuemLembraDeNara.ipa --clobber
+      - name: Joga no simulador
+        run: |
+          sh novo/ferramentas/gerar-ipa.sh sim; mkdir -p t
+          ID=$(xcrun simctl list devices available -j | python3 -c "import json,sys; d=json.load(sys.stdin)['devices']; print([x['udid'] for k in sorted(d) if 'iOS' in k for x in d[k] if x['name'].startswith('iPhone')][-1])")
+          xcrun simctl bootstatus "$ID" -b >/dev/null; xcrun simctl install "$ID" build/ios/sim/Nara.app
+          xcrun simctl launch "$ID" com.pavulagemstudios.quemlembradenara --teste "$PWD/novo/ios/teste.js"
+          R="$(xcrun simctl get_app_container "$ID" com.pavulagemstudios.quemlembradenara data)/Documents/resultado.json"
+          for i in $(seq 1 70); do xcrun simctl io "$ID" screenshot "t/$(printf %02d $i).png" >/dev/null 2>&1 || true; [ -f "$R" ] && break; sleep 3; done
+          cp "$R" t/resultado.json || echo '{"ok":false,"porque":"sem resultado"}' > t/resultado.json; cat t/resultado.json
+          for f in t/*.png; do sips -Z 1100 "$f" >/dev/null; done; zip -qr teste-iphone.zip t; gh release upload "$RASCUNHO" teste-iphone.zip --clobber
+          python3 -c "import json; r=json.load(open('t/resultado.json')); raise SystemExit(0 if r['ok'] else 1)"

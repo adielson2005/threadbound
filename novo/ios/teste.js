@@ -1,0 +1,10 @@
+// Roda dentro do jogo no simulador do iPhone (gerar-ipa.sh sim + --teste): abre, joga um pouco e diz o que viu.
+const espera = ms => new Promise(r => setTimeout(r, ms)), t0 = Date.now(), v = document.querySelector('#abertura video'), erros = []; let video = 0;
+addEventListener('error', e => erros.push(String(e.message))); addEventListener('unhandledrejection', e => erros.push(String(e.reason?.stack || e.reason)));
+for (let i = 0; i < 12; i++) { video = Math.max(video, v.currentTime || 0); await espera(400); }
+while (!window.__fio?.pronto) { if (Date.now() - t0 > 150000) return JSON.stringify({ ok: false, porque: 'não ficou pronto', video, erros, carga: document.body.innerText.slice(0, 200) }); document.querySelector('#abertura')?.click(); document.querySelector('#abertura b')?.click(); await espera(700); }
+const J = window.__fio, abriu = Date.now() - t0, R = J.S.R.getContext(), d = R.getExtension('WEBGL_debug_renderer_info'); await espera(6000);
+J.vaga = 3; J.comecar({ v: 1, cap: 1, etapa: 4, estrelas: {}, conchas: 12, itens: [], ouro: [], baus: [], roupas: ['lilas'], roupa: 'lilas', compras: {}, max: 5, dano: 1, tempo: 9, quedas: 0, cad: [], p: [0, 0, 28], dif: 'normal', ceu: { h: 16 } }); await espera(3000);
+const p0 = J.heroi.p.clone(), q0 = J.tempo; dispatchEvent(new KeyboardEvent('keydown', { code: 'KeyW' })); let andou = 0; for (let i = 0; i < 80 && andou < .5; i++) { await espera(500); andou = J.heroi.p.distanceTo(p0); } dispatchEvent(new KeyboardEvent('keyup', { code: 'KeyW' })); J.salvar();
+const salvo = !!localStorage.getItem('fiapo2-save-3'); let q = 0; const f = () => { q++; requestAnimationFrame(f); }; f(); await espera(3000);
+return JSON.stringify({ ok: salvo && andou >= .5 && video > 0, video, abriu, andou, salvo, tempo: J.tempo - q0, qps: q / 3, tela: [innerWidth, innerHeight, devicePixelRatio], placa: d && R.getParameter(d.UNMASKED_RENDERER_WEBGL), botoes: matchMedia('(pointer:coarse)').matches, sair: getComputedStyle(document.querySelector('[data-x="sair"]')).display, agente: navigator.userAgent, erros });
