@@ -2,10 +2,7 @@
 # repositório enxerga: nada fica aberto para baixar. O APK é feito fora daqui, porque a assinatura dele é secreta.
 name: Pacotes (Windows e iPhone)
 on:
-  workflow_dispatch:
-  push:
-    branches: [claude/elegant-clarke-dh6h2t]
-    paths: ['.github/workflows/pacotes.yml', 'novo/pc/**', 'novo/ios/**', 'novo/ferramentas/gerar-pc.js', 'novo/ferramentas/gerar-ipa.sh', 'novo/ferramentas/juntar-www.sh']
+  workflow_dispatch: # só quando o dono do repositório mandar, na aba Actions
 permissions:
   contents: write
 concurrency:

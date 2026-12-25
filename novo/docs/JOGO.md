@@ -198,7 +198,7 @@ Todos levam os mesmos arquivos do jogo (`ferramentas/juntar-www.sh`) e funcionam
 | Windows 10/11, 64 bits | `node novo/ferramentas/gerar-pc.js` (Linux) | `build/QuemLembraDeNara-Instalador.exe` |
 | iPhone e iPad, iOS 16.4 ou mais novo | `sh novo/ferramentas/gerar-ipa.sh ipa` (só no Mac) | `build/QuemLembraDeNara.ipa` |
 
-- **GitHub Actions** (`.github/workflows/pacotes.yml`) monta os do Windows e do iPhone, instala, joga um pouco em cada um e guarda tudo no rascunho de release `pacotes-2.0`. O repositório é público, então os arquivos **não** podem virar artefato nem release publicada sem o dono pedir.
+- **GitHub Actions** (`.github/workflows/pacotes.yml`, só roda quando o dono manda, na aba Actions, depois de estar na main) monta os do Windows e do iPhone, instala, joga um pouco em cada um e guarda tudo no rascunho de release `pacotes-2.0`. O repositório é público, então os arquivos **não** podem virar artefato nem release publicada sem o dono pedir.
 - **iPhone:** o IPA sai sem assinatura. Quem instala assina com a própria conta Apple (Sideloadly ou AltStore). TestFlight e App Store exigem a conta paga de desenvolvedor da Apple.
 - **Windows:** o instalador não é assinado, então o SmartScreen avisa na primeira vez. Jogos salvos ficam em `%APPDATA%\Quem Lembra de Nara` e continuam lá depois de desinstalar. F11 ou Alt+Enter troca a tela cheia.
 - **`--teste=pasta`** no aplicativo do Windows (e `--teste` no simulador do iPhone) abre, joga, salva e escreve `resultado.json`.
