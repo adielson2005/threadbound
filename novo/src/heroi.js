@@ -1,6 +1,6 @@
 // Nara: movimento, gravidade, laço (pêndulo), sombrinha, combate e pose.
 import * as THREE from 'three';
-import { altura, inclinacao, caminho } from './mapa.js';
+import { altura, inclinacao, caminho, CAP } from './mapa.js';
 import { aguaEm } from './agua.js';
 import { U } from './materiais.js';
 import { comum, materialPano } from './materiais.js';
@@ -48,7 +48,7 @@ export function criarHeroi(J) {
     if (!h.nada && pode && h.p.y < A.n - BOIA + (h.v.y < -1 ? .15 : .05) && h.v.y < 1 && !(h.formaChao && h.noChao)) { h.nada = true; h.planando = h.mergulho = false; h.golpe = null; h.trilho = null; h.pulos = 0; if (h.v.y < -4) { som('agua'); J.E.anel(a.set(h.p.x, A.n + .03, h.p.z), { r1: 2.8, T: .7 }); J.E.solta(a, Math.min(24, -h.v.y * 2 | 0), { cor: ['#fff', '#9fe4f2'], v: 3.2, up: -h.v.y * .45, e: .28, g: 13, T: .8 }); } h.v.y = Math.max(h.v.y, -7); }
     if (h.nada && (!pode || h.p.y > A.n - .35)) h.nada = false;
     if (h.nada) { const cor = A.corrente > .15; h.v.y += ((A.n - BOIA - h.p.y) * 34 - h.v.y * 7) * dt; h.p.x += A.vx * dt; h.p.z += A.vz * dt; h.naCorrente = cor; h.tAr = 0; h.coiote = .1; h.noChao = false;
-      if (!A.doce && !cor) { h.folego -= dt / FIS.folego / (J.H.compras.folego ? 2 : 1); if (h.folego < 0) { h.folego = 1; h.nada = false; som('agua'); J.renascer(); } } else h.folego = Math.min(1, h.folego + dt * .3);
+      if (!A.doce && !cor && !(CAP === 2 && A.fundo > -3.2)) { h.folego -= dt / FIS.folego / (J.H.compras.folego ? 2 : 1); if (h.folego < 0) { h.folego = 1; h.nada = false; som('agua'); J.renascer(); } } else h.folego = Math.min(1, h.folego + dt * .3);
       h.tBraca = (h.tBraca || 0) - dt * (1 + Math.hypot(h.v.x, h.v.z) * .35); if (h.tBraca < 0) { h.tBraca = 1; if (Math.hypot(h.v.x, h.v.z) > 1) som('braca'); J.E.anel(a.set(h.p.x, A.n + .02, h.p.z), { r0: .3, r1: 1.5, T: 1, a: .5 }); } }
     else { h.naCorrente = false; h.folego = Math.min(1, h.folego + dt * .5); if (h.noChao && raso > .12 && !A.gelo && (A.vx || A.vz)) { const k = Math.min(1, raso) * .35; h.p.x += A.vx * k * dt; h.p.z += A.vz * k * dt; } }
     return A; }
@@ -123,20 +123,21 @@ export function criarHeroi(J) {
     if (h.dash > 0 || (h.laco && Math.random() < .5)) J.E.solta(b.copy(h.p).setY(h.p.y + .8), 1, { cor: ['#ffd23f', '#f7a8c6', '#9fe4f2'], v: .4, up: .2, e: .14, f: 3, T: .5, r: .3 });
   };
   // --- vida por cima dos clipes: tronco que torce, cabeça que procura, respiração, gestos parada ---
-  const REP = ['espreguica', 'procura', 'danca', 'procura']; let gesto = null, nG = 0; h.festejar = (T = 1.7) => { h.festa = T; };
+  const REP = ['espreguica', 'procura', 'danca', 'procura']; let gesto = null, nG = 0; h.festejar = (T = 1.7) => { h.festa = T; }; h.cantar = () => { h.canta = 1.8; P.rosto.sentir('feliz', 1.8); };
   P.aposClipe = dt => {
     const t = J.tempo, s = Math.hypot(h.v.x, h.v.z), a = P.acoes.correr, w = P.pesos.correr || 0, f = a.time / a.getClip().duration * 6.283, livre = !P.camada; if (livre && w > .05) { P.somar('Spine1', .05 * w, Math.sin(f) * .2 * w, Math.sin(f) * .06 * w); P.somar('Head', -.05 * w, -Math.sin(f) * .13 * w, 0); }
     const r = Math.sin(t * 2.3); if (livre && s < .3 && h.noChao) { P.somar('Spine1', r * .025, 0, 0); P.somar('Head', -r * .02, Math.sin(t * .6) * .1, Math.sin(t * .9) * .05); }
     if (!h.noChao && livre && !h.planando) { P.somar('Head', h.v.y > 0 ? -.18 : .2, 0, 0); P.somar('Spine', h.v.y > 0 ? -.1 : .12, 0, 0); }
     // olha para quem está perto
-    let q = null; if (J.alvoProximo && J.emLuta) q = J.alvoProximo(h.p, 9, h.yaw); const n = !q && Object.values(J.H?.npcs || {}).find(n => Math.hypot(n.x - h.p.x, n.z - h.p.z) < 5), ax = q ? q.p.x : n ? n.x : null, az = q ? q.p.z : n?.z; let g = 0; if (ax !== null) { g = (Math.atan2(ax - h.p.x, az - h.p.z) - h.yaw) % 6.283; if (g > 3.14) g -= 6.283; if (g < -3.14) g += 6.283; if (Math.abs(g) > 1.7) g = 0; } h.gira = (h.gira || 0) + (cl(g, -.75, .75) - (h.gira || 0)) * Math.min(1, 7 * dt); P.somar('Head', 0, h.gira * .7, 0); P.somar('Neck', 0, h.gira * .25, 0);
+    let q = null; if (J.alvoProximo && J.emLuta) q = J.alvoProximo(h.p, 9, h.yaw); const n = !q && Object.values(J.H?.npcs || {}).find(n => Math.hypot(n.x - h.p.x, n.z - h.p.z) < 5), ax = q ? q.p.x : n ? n.x : null, az = q ? q.p.z : n?.z; let g = 0; if (ax !== null) { g = (Math.atan2(ax - h.p.x, az - h.p.z) - h.yaw) % 6.283; if (g > 3.14) g -= 6.283; if (g < -3.14) g += 6.283; if (Math.abs(g) > 1.7) g = 0; } h.gira = (h.gira || 0) + (cl(g, -.75, .75) - (h.gira || 0)) * Math.min(1, 7 * dt); P.somar('Head', h.canta > 0 ? -.3 * Math.min(1, h.canta * 3) : 0, h.gira * .7, 0); P.somar('Neck', 0, h.gira * .25, 0);
   };
   h.gestos = (dt, t, dir, O) => {
     if (h.pegaK > .01) { O.RightArm.getWorldPosition(c); c.subVectors(h.pega, c).normalize(); c.y += .12; mirar(O.RightArm, O.RightForeArm, dir(-.35, -.35, 0).add(c), h.pegaK); O.RightForeArm.getWorldPosition(c); b.copy(h.pega); b.y += .3; b.sub(c).normalize(); mirar(O.RightForeArm, O.RightHand, b.clone(), h.pegaK); }
+    h.canta = Math.max(0, (h.canta || 0) - dt); if (h.canta > 0) { const k = Math.min(1, h.canta * 4) * Math.min(1, (1.9 - h.canta) * 7), p = Math.sin(t * 6) * .12; for (const [l, L] of [[1, 'Left'], [-1, 'Right']]) { mirar(O[L + 'Arm'], O[L + 'ForeArm'], dir(l, .1 + p, .35), k); mirar(O[L + 'ForeArm'], O[L + 'Hand'], dir(l * .8, .55 - p, .4), k); } }
     h.festa = Math.max(0, (h.festa || 0) - dt); if (h.festa > 0 && h.noChao) { const k = Math.min(1, h.festa * 5, 1), p = Math.sin(t * 12) * .15; mirar(O.LeftArm, O.LeftForeArm, dir(1, .75, .15), k); mirar(O.LeftForeArm, O.LeftHand, dir(.45 + p, 1, .15), k); mirar(O.RightArm, O.RightForeArm, dir(-1, .75, .15), k); mirar(O.RightForeArm, O.RightHand, dir(-.45 + p, 1, .15), k); P.corpo.position.y = Math.abs(Math.sin(t * 8.5)) * .32 * k - .04; }
     const quieta = h.parada > 4.5 && !J.emLuta && J.estado === 'jogo' && !h.morta && h.festa <= 0; if (quieta && !gesto && h.parada % 7 < dt * 1.5 + .02) { gesto = { n: REP[nG++ % 4], t: 0 }; } if (gesto && !quieta && gesto.t < 2.2) gesto.t = Math.max(gesto.t, 2.2);
     if (gesto) { gesto.t += dt; const T = 2.5, k = Math.min(1, gesto.t * 4) * Math.min(1, Math.max(0, (T - gesto.t) * 4)); if (gesto.n === 'espreguica') { mirar(O.LeftArm, O.LeftForeArm, dir(1, .8, -.1), k); mirar(O.LeftForeArm, O.LeftHand, dir(.2, 1, .0), k); mirar(O.RightArm, O.RightForeArm, dir(-1, .8, -.1), k); mirar(O.RightForeArm, O.RightHand, dir(-.2, 1, .0), k); P.corpo.position.y += .03 * k; } else if (gesto.n === 'procura') { mirar(O.RightArm, O.RightForeArm, dir(-.75, .25, .6), k); mirar(O.RightForeArm, O.RightHand, dir(.75, .55, .25), k); P.raiz.rotation.y = h.yaw + Math.sin(gesto.t * 2.6) * .35 * k; } else { const b = Math.sin(t * 9); mirar(O.LeftArm, O.LeftForeArm, dir(.8, -.1 + b * .3, .3), k); mirar(O.LeftForeArm, O.LeftHand, dir(.1, .9, .5), k); mirar(O.RightArm, O.RightForeArm, dir(-.8, -.1 - b * .3, .3), k); mirar(O.RightForeArm, O.RightHand, dir(-.1, .9, .5), k); P.raiz.rotation.z = b * .07 * k; P.corpo.position.y += Math.abs(b) * .06 * k; } if (gesto.t > T) gesto = null; }
-    const fala = J.hud.quem === 'Nara', base = h.morta ? 'dor' : h.inv > .85 ? 'dor' : h.tombo > 0 ? 'susto' : h.golpe || h.mergulho ? 'esforco' : J.chefe?.ativo || J.emLuta ? 'bravo' : h.festa > 0 ? 'feliz' : h.trilho || h.laco || h.planando || h.quique > 0 ? 'feliz' : !h.noChao && h.v.y < -14 ? 'susto' : gesto ? 'feliz' : 'neutro'; P.rosto.animar(dt, t, base, Math.abs(h.gira || 0) > .1 ? [h.gira * 1.1, 0] : null, fala); if (h.morta) P.rosto.u.uPisca.value = 1;
+    const fala = J.hud.quem === 'Nara' || h.canta > .2, base = h.morta ? 'dor' : h.inv > .85 ? 'dor' : h.tombo > 0 ? 'susto' : h.golpe || h.mergulho ? 'esforco' : J.chefe?.ativo || J.emLuta ? 'bravo' : h.festa > 0 ? 'feliz' : h.trilho || h.laco || h.planando || h.quique > 0 ? 'feliz' : !h.noChao && h.v.y < -14 ? 'susto' : gesto ? 'feliz' : 'neutro'; P.rosto.animar(dt, t, base, Math.abs(h.gira || 0) > .1 ? [h.gira * 1.1, 0] : null, fala); if (h.morta) P.rosto.u.uPisca.value = 1;
   };
   return h;
 }

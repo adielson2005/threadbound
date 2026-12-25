@@ -1,13 +1,14 @@
 // A vida do lugar: bichos, coisas de cada estação, a Torre das Estações e o nome de cada canto.
 import * as THREE from 'three';
-import { altura, LUGARES, LAGOA, RIO, aguaDoce } from './mapa.js';
+import { altura, aguaDoce } from './mapa.js';
 import { chao, paredes, cilindro, formas } from './fisica.js';
 import { boneco, bonecoTinta, arriscar, instancias } from './modelos.js';
 import { materialPano, U } from './materiais.js';
 import { solidoBoneco } from './casca.js';
 import { aguaEm, nivelMar } from './agua.js';
 import { giraPara } from './heroi.js';
-import { som, ambiente } from './som.js';
+import { som } from './som.js';
+import { arredores } from './arredores.js';
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), a = V(), b = V(), rnd = (x, y) => x + Math.random() * (y - x), cl = (v, x, y) => Math.max(x, Math.min(y, v));
 export function criarVida(J, H) {
   const R = J.cenaRaiz, h = J.heroi, W = { usar: [], epoca: [[], [], [], []] };
@@ -30,7 +31,7 @@ export function criarVida(J, H) {
   for (const [x, z] of [[-13.8, -45.4], [-27.6, -35.6], [9.2, -31], [17.6, -23]]) novo('sapo', x, z, { e: 1.1, raio: 2 });
   const galhos = [[25.5, 8, 3.9], [-24, 7.5, 3.9], [-1.2, -13, 3.8], [5, -43, 3.8]]; for (const [x, z, y] of galhos) novo('arara', x, z, { e: 1, poleiro: V(x, altura(x, z) + y, z), alt: y, galho: galhos });
   const mB = ['#ffb347', '#7fd0ff', '#ff8fc0', '#fff27a', '#c79bff'].map(c => { const m = materialPano({ cel: true }); m.userData.uTinge.value.set(c); return m; }); for (let i = 0; i < 14; i++) { const g = boneco('borboleta', mB[i % 5]); Object.values(g.pecas).forEach(m => { m.castShadow = false; }); R.add(g); bichos.push({ n: 'borboleta', g, p: V(), fase: i * 1.7, i }); }
-  const peixes = [[-46, 58], [30, 66], [-70, 20], [50, 34], [23, -54], [14, -27], [-84, 10], [-20, 82]].map(([x, z], i) => { const m = materialPano({ cel: true }); m.userData.uTinge.value.set(['#ff9a3c', '#6fc3ff', '#ffd23f', '#9adf7a'][i % 4]); const g = bonecoTinta('peixe', m); g.visible = false; R.add(g); return { g, x, z, t: rnd(2, 12), v: 0 }; });
+  const { peixes, pulo, soar, nomear } = arredores(J, W, [[-46, 58], [30, 66], [-70, 20], [50, 34], [23, -54], [14, -27], [-84, 10], [-20, 82]]);
   // --- Caramelo: o cachorro que resolve seguir a Nara depois do primeiro carinho ---
   const cao = W.cao = novo('caramelo', 5.4, 25.2, { e: 1.05, raio: 3, amigo: false, nome: 'Caramelo' });
   const uCao = { g: cao.g, get x() { return cao.p.x; }, get z() { return cao.p.z; }, r: 1.7, nome: 'cao', rot: 'Fazer carinho', se: () => cao.est !== 'busca' && !J.C2?.naMao && cao.carinho <= 0, fazer: () => { cao.carinho = 14; cao.pula = 1.6; som('latido'); h.festejar(1.1); J.E.solta(a.copy(cao.p).setY(cao.p.y + 1), 8, { cor: '#ff6f91', v: 1.2, up: 1.8, e: .22, f: 2, T: 1 }); J.contar?.('carinho', 'caramelo'); if (!cao.amigo) { cao.amigo = true; J.hud.dica('Caramelo gostou de você e agora vai junto. Ele fareja conchas e baús.'); som('item'); } } }; cao.carinho = 0; W.usar.push(uCao);
@@ -56,14 +57,6 @@ export function criarVida(J, H) {
     } else { if (q.t < 0) { q.t = rnd(2, 5); q.alvo = V(q.casa.x + rnd(-3, 3), 0, q.casa.z + rnd(-3, 3)); } if (q.alvo && q.t > 1) { x = q.alvo.x; z = q.alvo.z; vel = 1.6; } if (d < 4) { vel = 0; q.yaw = giraPara(q.yaw, Math.atan2(h.p.x - q.p.x, h.p.z - q.p.z), Math.min(1, 5 * dt)); } }
     a.copy(q.p); if (vel) anda(q, dt, x, z, vel, q.faro ? 1.4 : q.amigo ? 2.1 : .4); else q.vel *= Math.exp(-7 * dt); paredes(q.p, .26, .6, null); const mv = Math.hypot(q.p.x - a.x, q.p.z - a.z) / Math.max(dt, .001); q.preso = vel > 2 && mv < 1 ? (q.preso || 0) + dt : 0; const A = aguaEm(q.p.x, q.p.z), G = chao(q.p.x, q.p.y + .4, q.p.z, .1).y, y = Math.max(G, A.gelo || A.n < G ? -99 : A.n - .5); q.vy = (q.vy || 0) - 24 * dt; if (q.preso > .35 && q.p.y <= y + .05) q.vy = 7.5; q.p.y += q.vy * dt; if (q.p.y < y) { q.p.y += Math.min(y - q.p.y, 9 * dt); if (y - q.p.y < .02) q.vy = 0; else q.vy = Math.max(q.vy, 0); }
     const g = q.g, senta = q.vel < .15 && !q.pula, k = q.senta = (q.senta || 0) + ((senta ? 1 : 0) - (q.senta || 0)) * Math.min(1, 6 * dt); pernas(g, t * 13, Math.min(1, q.vel / 3)); g.pecas.perna2.rotation.x -= k * 1.1; g.pecas.perna3.rotation.x -= k * 1.1; g.rotation.x = -k * .32; g.pecas.rabo.rotation.set(0, Math.sin(t * (q.carinho > 11 || q.faro ? 22 : 11)) * .55, 0); g.pecas.cabeca.rotation.set(k * .25 + (q.faro && vel ? .5 : 0) + Math.sin(t * 2) * .04, Math.sin(t * .9) * .15 * k, Math.sin(t * .6) > .85 ? .25 : 0); if (q.pula > 0) q.p.y = Math.max(q.p.y, y + Math.abs(Math.sin(q.pula * 8)) * .35); }
-  // --- peixes que pulam ---
-  const pulo = (q, dt) => { q.t -= dt; if (q.t < 0 && !q.g.visible) { q.t = rnd(5, 14); if (Math.hypot(q.x - h.p.x, q.z - h.p.z) > 60) return; q.g.visible = true; q.k = 0; q.a = rnd(0, 6.28); q.n = aguaEm(q.x, q.z).n; if (aguaEm(q.x, q.z).gelo) { q.g.visible = false; return; } } if (!q.g.visible) return; q.k += dt / 1.05; const k = q.k; if (k >= 1 || (k < .05 && !q.s)) { J.E.anel(a.set(q.x + Math.sin(q.a) * k * 2.4, q.n + .03, q.z + Math.cos(q.a) * k * 2.4), { r1: 1, T: .7 }); J.E.solta(a, 5, { cor: ['#fff', '#9fe4f2'], v: 1.4, up: 2.4, e: .16, g: 10, T: .6 }); q.s = true; } if (k >= 1) { q.g.visible = false; q.s = false; return; } q.g.position.set(q.x + Math.sin(q.a) * k * 2.4, q.n + Math.sin(k * 3.14) * 1.5 - .1, q.z + Math.cos(q.a) * k * 2.4); q.g.rotation.set(-Math.cos(k * 3.14) * 1.1, q.a, 0, 'YXZ'); q.g.pecas.rabo.rotation.y = Math.sin(k * 40) * .5; };
-  // --- nome do lugar ao chegar ---
-  let aqui = null, tN = 0; W.lugar = () => aqui; W.conhecidos = new Set();
-  // --- som do lugar ---
-  let tS = 0; const A = {}, perto = (x, z, r0, r1) => 1 - cl((Math.hypot(h.p.x - x, h.p.z - z) - r0) / (r1 - r0), 0, 1);
-  const soar = dt => { if ((tS -= dt) > 0) return; const D = aguaDoce(h.p.x, h.p.z); let m = 0; for (let i = 0; i < 8; i++) { const w = i * .785; for (const r of [7, 16]) if (altura(h.p.x + Math.cos(w) * r, h.p.z + Math.sin(w) * r) < -.1) m = Math.max(m, r < 9 ? 1 : .55); } A.mar = Math.max(m, .12) * (1 + U.onda.value * .5); A.rio = J.T.estacao() === 3 ? .3 : cl(1 - (D.d - 1) / 11, 0, 1); A.queda = perto(17, -14.5, 3, 24); A.chuva = J.T.chuva; A.vento = cl((J.T.vento - .8) / 2.2 + Math.max(0, h.p.y - 14) * .02, 0, 1.2); A.noite = J.T.noite; A.inverno = Math.max(U.est.value.w, J.T.friagem); A.agito = J.emLuta || J.chefe.ativo || !!J.desastre?.ativo; ambiente(.12, A); tS = .12; };
-  const nomear = dt => { if ((tN -= dt) > 0) return; tN = .5; let m = null, md = 1; for (const l of LUGARES) { const d = Math.hypot(h.p.x - l.x, h.p.z - l.z) / l.r; if (d < md) { md = d; m = l; } } if (m && m !== aqui) { const novo = !W.conhecidos.has(m.id); W.conhecidos.add(m.id); if (aqui || novo) J.hud.lugar?.(m, novo); aqui = m; if (novo) J.contar?.('lugar', m.id); J.contar?.('passeio', m.id); } };
   W.passo = (dt, t) => {
     const T = J.T, joga = J.estado === 'jogo'; soar(dt); if (joga) nomear(dt);
     if (torre) { const H_ = T.hora; torre.pecas.minutos.rotation.z = -(H_ % 1) * 6.283; torre.pecas.horas.rotation.z = -(H_ % 12) / 12 * 6.283; W.badala = Math.max(0, (W.badala || 0) - dt); torre.pecas.sino.rotation.x = Math.sin(W.badala * 7) * .5 * Math.min(1, W.badala); const hi = Math.floor(H_); if (W.hi !== undefined && hi !== W.hi && (hi === 6 || hi === 12 || hi === 18) && joga && Math.hypot(h.p.x - torre.position.x, h.p.z - torre.position.z) < 70) W.sino(); W.hi = hi; }

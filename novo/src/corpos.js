@@ -1,7 +1,7 @@
 // Objetos soltos do mundo: rolam, empilham, boiam, quebram e podem ser jogados. Quem calcula é o Jolt
 // (vendor/jolt). Se ele não carregar no aparelho, uma conta simples de bolas que quicam assume o lugar.
 import * as THREE from 'three';
-import { altura, caminho, LUGAR } from './mapa.js';
+import { altura, caminho, LUGAR, CAP } from './mapa.js';
 import { cilindro, caixa, formas, remover } from './fisica.js';
 import { instancias } from './modelos.js';
 import { aguaEm, gelada } from './agua.js';
@@ -80,8 +80,8 @@ export function criarCorpos(J, ler) {
   };
   const formaSegue = o => { const f = o.forma; if (!f) return; f.x = o.p.x; f.z = o.p.z; f.y0 = o.p.y - o.T.base * o.e - .3; f.y1 = o.p.y + o.T.base * o.e; if (f.t) { a.set(1, 0, 0).applyQuaternion(o.q); const r = Math.atan2(-a.z, a.x); f.c = Math.cos(r); f.s = Math.sin(r); } f.ativa = o.v.lengthSq() < 9; };
   // --- coisas de cada estação espalhadas pelo mapa ---
-  let tR = 0, ultE = -1; const EST = [[], [['melancia', -6, 40], ['melancia', -6.8, 41], ['melancia', 12, 47], ['melancia', -21, 36], ['melancia', 17.5, 30]], [['abobora', -8, 22], ['abobora', 9, 13], ['abobora', 14, 28], ['abobora', -22, 19], ['abobora', 5, 36], ['abobora', 25, 22], ['abobora', -4, -10], ['abobora', 13.5, 27.2], ['abobora', 40, -4]], [['bolaNeve', -4, 24], ['bolaNeve', -4.6, 24.5], ['bolaNeve', 5, 25], ['bolaNeve', -11, 12], ['bolaNeve', 11, 10], ['bolaNeve', 2, 34], ['bolaNeve', -2, 0], ['bolaNeve', 25, 28], ['bolaNeve', 33, 2]]];
-  const NOEL = [[-94, -58], [-95, -58.6], [-104, -62], [-92, -72], [-101, -75], [-88, -63]], PRAIA = [[-9, 61.8], [9.8, 64.8], [-15, 65], [18.9, 59], [-43, 41], [44, 38.5], [-106, 22.5], [32.6, 52]];
+  let tR = 0, ultE = -1; const EST = CAP === 2 ? [[], [['melancia', -4, 80], ['melancia', 5.4, 77], ['melancia', 56.6, 15], ['melancia', -58, 18]], [], []] : [[], [['melancia', -6, 40], ['melancia', -6.8, 41], ['melancia', 12, 47], ['melancia', -21, 36], ['melancia', 17.5, 30]], [['abobora', -8, 22], ['abobora', 9, 13], ['abobora', 14, 28], ['abobora', -22, 19], ['abobora', 5, 36], ['abobora', 25, 22], ['abobora', -4, -10], ['abobora', 13.5, 27.2], ['abobora', 40, -4]], [['bolaNeve', -4, 24], ['bolaNeve', -4.6, 24.5], ['bolaNeve', 5, 25], ['bolaNeve', -11, 12], ['bolaNeve', 11, 10], ['bolaNeve', 2, 34], ['bolaNeve', -2, 0], ['bolaNeve', 25, 28], ['bolaNeve', 33, 2]]];
+  const NOEL = CAP === 2 ? [] : [[-94, -58], [-95, -58.6], [-104, -62], [-92, -72], [-101, -75], [-88, -63]], PRAIA = CAP === 2 ? [[-8, 78], [7.4, 80], [2.2, 68], [-54, 2], [-100, 56], [76, 12]] : [[-9, 61.8], [9.8, 64.8], [-15, 65], [18.9, 59], [-43, 41], [44, 38.5], [-106, 22.5], [32.6, 52]];
   function repor(dt) { if ((tR -= dt) > 0) return; tR = 2; const e = J.T.estacao(); if (e !== ultE) { ultE = e; for (const o of [...C.L]) if (['melancia', 'abobora', 'bolaNeve'].includes(o.T.nome) && o !== C.naMao && !o.noel) C.tirar(o); for (let i = volta.length - 1; i >= 0; i--) if (['melancia', 'abobora', 'bolaNeve'].includes(volta[i].n) && !volta[i].noel) volta.splice(i, 1); for (const [n, x, z] of EST[e]) { const o = C.criar(n, x, altura(x, z), z, { casa: true }); if (o) o.est = e; } } }
   C.iniciar = () => { for (const q of J.M.soltos) C.criar(q.n, q.x, q.y, q.z, { ry: q.ry, e: q.e || 1, casa: true }); for (const [x, z] of PRAIA) C.criar('coco', x, altura(x, z), z, { casa: true }); for (const [x, z] of NOEL) { const o = C.criar('bolaNeve', x, altura(x, z), z, { casa: true }); if (o) o.noel = true; } return C.carregar(); };
   C.TIPOS = TIPOS; return C;

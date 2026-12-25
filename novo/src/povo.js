@@ -1,7 +1,7 @@
 // O povo de Maré Alta: gente que passeia, conversa, foge da chuva e das catástrofes. Antes de a Árvore do
 // Céu florescer ninguém lembra o próprio nome. Quem o jogador criar vem morar aqui também.
 import * as THREE from 'three';
-import { altura, LUGAR } from './mapa.js';
+import { altura, LUGAR, CAP } from './mapa.js';
 import { paredes, cilindro } from './fisica.js';
 import { aguaEm } from './agua.js';
 import { mirar } from './personagens.js';
@@ -20,6 +20,8 @@ const FIXOS = [
 const CRIADA = ['Você me desenhou, não foi? Ficou ótimo.', 'Gostei daqui. Tem vento e tem festa.', 'Todo mundo aqui tem uma história. A minha está começando.', 'Quando você precisar, eu lembro do seu nome.'];
 const CLIMA = { chuva: ['Chuva boa. O rio Cochicho até ficou falante.', 'Corre que molha!'], neve: ['Neve em Maré Alta! Nem minha avó viu isso.', 'Já fez um boneco de neve hoje?'], noite: ['Olha para cima. Falta estrela, não falta?', 'De noite a Torre das Estações toca mais bonito.'], ventania: ['Segura o chapéu!', 'Com esse vento as pipas estão felizes.'], 0: ['Os ipês abriram! A vila inteira cheira a flor.'], 1: ['Que sol! A Praia da Chegada está uma delícia.'], 2: ['As folhas caem e as abóboras engordam.'], 3: ['Fica perto do fogo, que no frio ninguém é valente.'] };
 export function criarPovo(J) {
+  if (CAP === 2) return { L: [], usar: [], passo() { }, refazer() { } }; // o recife tem o povo dele
+ 
   const h = J.heroi, H = J.H, R = J.cenaRaiz, W = { L: [], usar: [] }; let geracao = 0;
   const livre = (x, z) => { if (altura(x, z) < 1.1 || Math.abs(altura(x + .7, z) - altura(x - .7, z)) > .8 || Math.abs(altura(x, z + .7) - altura(x, z - .7)) > .8 || aguaEm(x, z).n > altura(x, z) + .05) return false; a.set(x, altura(x, z), z); return !paredes(a, .5, 1.4); };
   const ponto = (n, m = 24) => { for (let i = 0; i < 24; i++) { const w = rnd(0, 6.283), d = 5 + Math.random() * m, x = LUGAR.praca[0] + Math.sin(w) * d, z = LUGAR.praca[1] + 4 + Math.cos(w) * d * 1.15; if (livre(x, z) && (!n || Math.hypot(x - n.x, z - n.z) > 5)) return [x, z]; } return [rnd(-3, 3), 30 + rnd(-3, 3)]; };

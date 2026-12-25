@@ -2,7 +2,7 @@
 // boiarem de verdade), as correntezas, o rio com a cachoeira e a lagoa que congela no inverno.
 import * as THREE from 'three';
 import { X0, Z0, LARG, PROF, CEL, NX, NZ, altura, ruido, aguaDoce, corrente, RIO, LAGOA, QUEDA } from './mapa.js';
-import { U, ligaTempo } from './materiais.js';
+import { U, ligaTempo, ligaNevoa, GLSL_NEVOA } from './materiais.js';
 const V = (x, y, z) => new THREE.Vector3(x, y, z), cl = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v)), suave = (a, b, v) => { v = cl((v - a) / (b - a)); return v * v * (3 - 2 * v); };
 // ondas do mar: direção, número de onda, velocidade, altura
 const OND = [[.8, .6, .285, 1.05, .2], [-.32, .947, .46, 1.35, .12], [.96, -.28, .78, 1.75, .06], [.2, .98, .17, .82, .26]];
@@ -22,21 +22,21 @@ const GLSL_ONDAS = `
 const GLSL_CEU_AGUA = `uniform vec3 uAlto,uMeio,uNuL,uCorSol,uAgua; uniform float uNub,uRaio;
  vec3 ceuAgua(vec3 r){ float y=clamp(r.y*1.6,0.,1.); vec3 c=mix(mix(fogColor,uMeio,smoothstep(0.,.25,y)),uAlto,smoothstep(.2,1.,y)); vec2 pn=r.xz/(max(r.y,.02)+.16); return mix(c,uNuL,smoothstep(.5-uNub*.2,.62-uNub*.12,texture2D(tRuido,pn*.085+uTempo*vec2(.0016,.0006)).r)*.6*smoothstep(.02,.2,r.y)); }`;
 const uCeu = { uAlto: U.alto, uMeio: U.meio, uNuL: U.nuvemL, uCorSol: U.corSol, uAgua: U.aguaCor, uNub: U.nublado, uRaio: U.raio };
-const NEVOA = `float fF=1.-exp(-pow(max(d-18.,0.)*fogDensity*NEV,1.25)); float sF=pow(max(dot(-v,uSol),0.),5.); c=mix(c,mix(fogColor,uNevoaSol,sF*.75),min(fF,.97));`;
+const NEVOA = `float fF=1.-exp(-pow(max(d-18.,0.)*fogDensity*NEV,1.25)); float sF=pow(max(dot(-v,uSol),0.),5.); c=mix(c,mix(fogColor,uNevoaSol,sF*.75),min(fF,.97)); ${GLSL_NEVOA && 'float nV=naNevoa(cameraPosition,-v,d,uTempo); c=mix(c,uNvC,nV); al=max(al,nV);'}`;
 const FIM = `gl_FragColor=vec4(c,al);
       #include <tonemapping_fragment>
       #include <colorspace_fragment>
       }`;
 
 export function criarAgua(cena, { texAlt, texRuido, uvAlt, chao, nivel }) {
-  const A = { animar: null }, base = () => ligaTempo({ uTempo: U.tempo, uSol: U.sol, tRuido: { value: texRuido }, tAlt: { value: texAlt }, fogColor: U.corNevoa, uNevoaSol: U.corNevoaSol, fogDensity: U.densidade, uMare: U.mare, uMuro: U.muro, uOnda: U.onda, uChuva: U.chuva, ...uCeu });
+  const A = { animar: null }, base = () => ligaNevoa(ligaTempo({ uTempo: U.tempo, uSol: U.sol, tRuido: { value: texRuido }, tAlt: { value: texAlt }, fogColor: U.corNevoa, uNevoaSol: U.corNevoaSol, fogDensity: U.densidade, uMare: U.mare, uMuro: U.muro, uOnda: U.onda, uChuva: U.chuva, ...uCeu }));
   // mapa das correntezas: distância ao longo dela, desvio para o lado e força
   const w = 143, a = 118, F = THREE.DataUtils.toHalfFloat, fl = new Uint16Array(w * a * 4); for (let j = 0; j < a; j++) for (let i = 0; i < w; i++) { corrente(X0 + i / (w - 1) * LARG, Z0 + j / (a - 1) * PROF, o1); fl.set([F(o1.s), F(o1.l), F(o1.k), 0], (j * w + i) * 4); } const tFl = new THREE.DataTexture(fl, w, a, THREE.RGBAFormat, THREE.HalfFloatType); tFl.minFilter = tFl.magFilter = THREE.LinearFilter; tFl.needsUpdate = true;
   const uvFl = p => `(${p}-vec2(${X0.toFixed(1)},${Z0.toFixed(1)}))/vec2(${LARG.toFixed(1)},${PROF.toFixed(1)})`;
   const mMar = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, defines: nivel.pos ? { REFLEXO: 1 } : {}, uniforms: { ...base(), tFluxo: { value: tFl } },
     vertexShader: `varying vec3 vP; varying vec3 vO; uniform vec4 uMuro; uniform float uTempo,uMare,uOnda; uniform sampler2D tAlt; ${GLSL_ONDAS}
       varying float vM; void main(){ vec4 p=modelMatrix*vec4(position,1.); vec2 q=${uvAlt('p.x', 'p.z')}; float h=(q.x>0.&&q.x<1.&&q.y>0.&&q.y<1.)?texture2D(tAlt,q).r:-8.; float d=length(p.xz-cameraPosition.xz); float s=dot(p.xz,uMuro.xy)-uMuro.z, m=uMuro.w*(exp(-s*s/60.)*.85+smoothstep(4.,-10.,s))*smoothstep(420.,200.,abs(p.x)); float f=uOnda*(.1+.9*smoothstep(.5,5.,uMare+m-h)); vec3 o=ondas(p.xz,uTempo)*f; o*=smoothstep(330.,90.,d); p.y=uMare+m+o.x; vM=uMuro.w>.05?exp(-s*s/34.)*min(uMuro.w,3.)*.33:0.; vO=o; vP=p.xyz; gl_Position=projectionMatrix*viewMatrix*p; }`,
-    fragmentShader: `varying vec3 vP; varying vec3 vO; varying float vM; uniform float uTempo,fogDensity,uOnda,uMare,uChuva; uniform vec3 uSol,fogColor,uNevoaSol; uniform sampler2D tRuido,tAlt,tFluxo; ${chao} ${GLSL_CEU_AGUA}
+    fragmentShader: `varying vec3 vP; varying vec3 vO; varying float vM; uniform float uTempo,fogDensity,uOnda,uMare,uChuva; uniform vec3 uSol,fogColor,uNevoaSol; uniform sampler2D tRuido,tAlt,tFluxo; ${chao} ${GLSL_CEU_AGUA} ${GLSL_NEVOA}
       float alt(vec2 p){ vec2 q=${uvAlt('p.x', 'p.y')}; return (q.x>0.&&q.x<1.&&q.y>0.&&q.y<1.)?texture2D(tAlt,q).r:-8.; }
       void main(){ float h=alt(vP.xz); vec3 v=cameraPosition-vP; float d=length(v); v/=d;
       vec4 a=texture2D(tRuido,vP.xz*.045+uTempo*vec2(.012,.008)), b=texture2D(tRuido,vP.xz*.11-uTempo*vec2(.016,-.011)); vec2 g=(a.gb+b.gb-1.); vec3 n=normalize(vec3(g.x-vO.y*1.5,2.1+d*.02,g.y-vO.z*1.5));
@@ -63,7 +63,7 @@ export function criarAgua(cena, { texAlt, texRuido, uvAlt, chao, nivel }) {
   const mDoce = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, side: THREE.DoubleSide, uniforms: base(),
     vertexShader: 'attribute vec4 aF; varying vec3 vP; varying vec4 vF; void main(){ vP=position; vF=aF; gl_Position=projectionMatrix*viewMatrix*vec4(position,1.); }',
     // vF: caminho andado, lado (-1 a 1), queda (0 a 1), lagoa
-    fragmentShader: `varying vec3 vP; varying vec4 vF; uniform float uTempo,fogDensity,uChuva; uniform vec3 uSol,fogColor,uNevoaSol; uniform sampler2D tRuido,tAlt; ${chao} ${GLSL_CEU_AGUA}
+    fragmentShader: `varying vec3 vP; varying vec4 vF; uniform float uTempo,fogDensity,uChuva; uniform vec3 uSol,fogColor,uNevoaSol; uniform sampler2D tRuido,tAlt; ${chao} ${GLSL_CEU_AGUA} ${GLSL_NEVOA}
       void main(){ vec3 v=cameraPosition-vP; float d=length(v); v/=d; float qd=vF.z, lg=vF.w; float h=texture2D(tAlt,${uvAlt('vP.x', 'vP.z')}).r, prof=mix(max(vP.y-h,0.),1.,step(.02,qd)); float vel=mix(.10,.55,qd);
       vec2 fu=vec2(vF.x*.045-uTempo*vel*1.2,vF.y*.34); vec4 a=mix(texture2D(tRuido,fu),texture2D(tRuido,vP.xz*.07+uTempo*vec2(.006,.004)),lg), b=mix(texture2D(tRuido,vec2(vF.x*.11-uTempo*vel*2.1,vF.y*.8+.4)),texture2D(tRuido,vP.xz*.16-uTempo*vec2(.008,-.006)),lg); vec2 g=a.gb+b.gb-1.; vec3 n=normalize(vec3(g.x,mix(1.7,4.5,lg),g.y));
       vec3 c=mix(vec3(.42,.84,.70),vec3(.05,.42,.48),smoothstep(.1,1.7,prof)); float cau=smoothstep(.09,.0,abs(texture2D(tRuido,vP.xz*.12+uTempo*.02).r-texture2D(tRuido,vP.xz*.12-uTempo*.017+.4).r)); c+=vec3(.6,1.,.85)*cau*.24*smoothstep(1.8,.2,prof)*(1.-uNoite*.7); c*=uAgua;

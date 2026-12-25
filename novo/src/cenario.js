@@ -1,14 +1,15 @@
 // O mundo visível: terreno macio em manchas de cor, mar, céu, grama, árvores e as construções.
 import * as THREE from 'three';
-import { X0, Z0, LARG, PROF, CEL, NX, NZ, H, altura, caminho, ruido, fbm, inclinacao, LUGAR, noPiso, aguaDoce, QUEDA, LAGOA, RIO } from './mapa.js';
-import { U, comum, estampas, GLSL_CONTRALUZ, GLSL_TEMPO, ligaTempo, materialPano } from './materiais.js';
+import { X0, Z0, LARG, PROF, CEL, NX, NZ, H, altura, caminho, ruido, fbm, inclinacao, LUGAR, noPiso, aguaDoce, QUEDA, LAGOA, RIO, CAP } from './mapa.js';
+import { montarRecife, MOLES2 } from './cenario2.js';
+import { U, comum, estampas, GLSL_CONTRALUZ, GLSL_TEMPO, GLSL_NEVOA, ligaTempo, ligaNevoa, materialPano } from './materiais.js';
 import { criarAgua, nivelMar } from './agua.js';
 import { instancias, boneco, bonecoTinta, geometria, riscar, PANO } from './modelos.js';
 import { cilindro as cil, caixa as cai, ventos, formas, remover } from './fisica.js';
 import { solido, solidosDe, solidoBoneco } from './casca.js';
 // para a heroína vale a malha do objeto; a forma simples serve aos inimigos, à câmera e de reserva
 const cilindro = (x, z, r, y0, y1, o) => cil(x, z, r, y0, y1, { fina: true, ...o }), caixa = (x, z, mx, mz, ry, y0, y1, o) => cai(x, z, mx, mz, ry, y0, y1, { fina: true, ...o });
-const VAZA = new Set(['cerca', 'poste', 'placa', 'tronco', 'coqueiro', 'mural', 'banco']), MOLE = new Set(['junco', 'nenufar', 'vitoriaRegia', 'pedraRio', 'ponte']);
+const VAZA = new Set(['cerca', 'poste', 'placa', 'tronco', 'coqueiro', 'mural', 'banco']), MOLE = new Set(['junco', 'nenufar', 'vitoriaRegia', 'pedraRio', 'ponte', ...MOLES2]);
 import { naObra } from './brinquedos.js';
 const V = (x, y, z) => new THREE.Vector3(x, y, z);
 let sem = 11; export const rnd = (a = 0, b = 1) => { sem = (sem * 16807) % 2147483647; return a + (b - a) * sem / 2147483647; };
@@ -25,8 +26,12 @@ function texturas() {
 }
 const n1 = v => v.toFixed(1);
 // cor do chão: a mesma conta serve ao terreno e às folhas de grama, que nascem da cor de baixo
-const GLSL_CHAO = GLSL_TEMPO + `
- vec3 corGrama(float n,vec2 p){ vec3 g=mix(vec3(.13,.35,.12),vec3(.22,.47,.12),smoothstep(.36,.41,n)); g=mix(g,vec3(.37,.58,.14),smoothstep(.49,.54,n)); g=mix(g,vec3(.54,.66,.18),smoothstep(.62,.67,n)); vec4 es=estacao(p); g=mix(g,g*vec3(.86,1.10,.92)+vec3(.0,.03,.02),es.x); g=mix(g,g*vec3(1.75,.92,.55)+vec3(.09,.03,.0),es.z); g=mix(g,mix(vec3(dot(g,vec3(.3,.6,.1))),g,.45)*vec3(.92,.98,1.05),es.w); float e=smoothstep(26.,23.,lgE(p)); return mix(g,vec3(.10,.40,.38)*(.55+n)+vec3(.10,.02,.10)*smoothstep(.5,.6,n),e*.8); }`;
+const GLSL_CHAO = GLSL_TEMPO + (CAP === 2 ? `
+ vec3 corGrama(float n,vec2 p){ vec3 g=mix(vec3(.10,.40,.40),vec3(.14,.54,.47),smoothstep(.36,.41,n)); g=mix(g,vec3(.34,.68,.50),smoothstep(.49,.54,n)); g=mix(g,vec3(.86,.55,.68),smoothstep(.60,.65,n)); return g; }` : `
+ vec3 corGrama(float n,vec2 p){ vec3 g=mix(vec3(.13,.35,.12),vec3(.22,.47,.12),smoothstep(.36,.41,n)); g=mix(g,vec3(.37,.58,.14),smoothstep(.49,.54,n)); g=mix(g,vec3(.54,.66,.18),smoothstep(.62,.67,n)); vec4 es=estacao(p); g=mix(g,g*vec3(.86,1.10,.92)+vec3(.0,.03,.02),es.x); g=mix(g,g*vec3(1.75,.92,.55)+vec3(.09,.03,.0),es.z); g=mix(g,mix(vec3(dot(g,vec3(.3,.6,.1))),g,.45)*vec3(.92,.98,1.05),es.w); float e=smoothstep(26.,23.,lgE(p)); return mix(g,vec3(.10,.40,.38)*(.55+n)+vec3(.10,.02,.10)*smoothstep(.5,.6,n),e*.8); }`);
+// no recife a terra é de coral: barranco rosa e laranja, areia clara e manchas de coral debaixo d'água
+const BARRANCO = CAP === 2 ? 'kk<.25?vec3(.94,.44,.42):kk<.5?vec3(1.,.64,.46):kk<.75?vec3(.80,.36,.54):vec3(1.,.80,.62)' : 'kk<.25?vec3(.70,.42,.28):kk<.5?vec3(.80,.58,.38):kk<.75?vec3(.60,.35,.26):vec3(.86,.70,.50)';
+const FUNDO = CAP === 2 ? '{ float f1=texture2D(tRuido,vP.xz*.057+.3).r, f2=texture2D(tRuido,vP.xz*.23).r; vec3 cc=f2<.45?vec3(.95,.42,.52):f2<.55?vec3(.62,.40,.78):vec3(.98,.66,.36); cor=mix(cor,cc*(.8+.4*R2.r),smoothstep(-.7,-1.2,vP.y)*smoothstep(.50,.58,f1)*.8); cor=mix(cor,vec3(.12,.42,.46),smoothstep(-2.6,-5.,vP.y)); }' : '';
 const LIM = `vec2((X-${X0.toFixed(1)}+${(CEL / 2).toFixed(2)})/${(NX * CEL).toFixed(3)},(Z-${Z0.toFixed(1)}+${(CEL / 2).toFixed(2)})/${(NZ * CEL).toFixed(3)})`, uvAlt = (x, z) => LIM.replace('X', x).replace('Z', z).replace(/--/g, '+');
 
 function terreno(cena) {
@@ -45,12 +50,12 @@ function terreno(cena) {
 
       vec3 cor=gr; 
       vec3 areia=mix(vec3(.96,.75,.44),vec3(1.,.86,.60),smoothstep(.4,.6,R1.r))*(.86+.28*R2.r); areia*=1.-.1*smoothstep(.35,.65,sin((vP.x+vP.z*.4+R1.r*9.)*2.6)*.5+.5);
-      float hh=vP.y+(R2.r-.5)*.9; cor=mix(areia,cor,smoothstep(1.45,1.8,hh));
+      float hh=vP.y+(R2.r-.5)*.9; cor=mix(areia,cor,smoothstep(1.45,1.8,hh)); ${FUNDO}
       vec4 pd=texture(tCor,vec3(vP.xz*.2,9.)); vec3 pr=texture(tRel,vec3(vP.xz*.2,9.)).xyz-vec3(.502,.502,.627); vec3 trilha=mix(sqrt(vec3(.86,.62,.42)),sqrt(pd.rgb/max(pd.a,.01)),pd.a); trilha*=trilha*(1.+pr.z)*(.85+.3*R2.r);
       float bo=A.g+(R2.r-.5)*.3+(texture2D(tRuido,vP.xz*.5).r-.5)*.16, cm=smoothstep(.38,.5,bo); cor=mix(cor,vec3(.42,.30,.17)*(.8+.4*R2.r),smoothstep(.2,.4,bo)*.75*step(1.4,vP.y)); trilha=mix(trilha,cor*1.1,.35*smoothstep(.62,.72,R2.r)); cor=mix(cor,trilha,cm); re=mix(re,pr*1.25,cm);
       float nv=neve(vP.xz,R2.r)*smoothstep(1.2,1.9,hh); float on=sin(vP.x*.55+vP.z*.95+R1.r*9.)*.5+.5; vec3 cn=mix(vec3(.70,.84,1.),vec3(1.,.985,.95),smoothstep(.30,.62,R1.r*.62+on*.26+(R2.r-.5)*.35)); cor=mix(cor,cn,nv*(1.-cm*.72)); re*=1.-nv*.6; float brN=step(.93,texture2D(tRuido,vP.xz*1.7).a)*nv; { vec4 eo=estacao(vP.xz); float fo=step(.80,texture2D(tRuido,vP.xz*.93+.37).a)*step(1.6,vP.y)*eo.z*(1.-nv); cor=mix(cor,mix(vec3(.86,.30,.06),vec3(.98,.66,.12),step(.5,texture2D(tRuido,vP.xz*.41).a)),fo*.8); float pf=step(.88,texture2D(tRuido,vP.xz*1.13+.11).a)*step(1.6,vP.y)*eo.x*(1.-cm); cor=mix(cor,vec3(1.,.70,.82),pf*.55); }
       // barranco: camadas de terra empilhadas
-      float ing=smoothstep(.80,.70,vNo.y); float cy=vP.y*1.15+(R1.r-.5)*2.2, fa=floor(cy), fr=fract(cy); float kk=h1(vec2(fa,3.)); vec3 b1=kk<.25?vec3(.70,.42,.28):kk<.5?vec3(.80,.58,.38):kk<.75?vec3(.60,.35,.26):vec3(.86,.70,.50);
+      float ing=smoothstep(.80,.70,vNo.y); float cy=vP.y*1.15+(R1.r-.5)*2.2, fa=floor(cy), fr=fract(cy); float kk=h1(vec2(fa,3.)); vec3 b1=${BARRANCO};
       b1*=(.62+.45*smoothstep(0.,.5,fr))*(.85+.3*R2.r); 
       b1=mix(b1,vec3(.62,.74,.92)*(.6+.5*fr),smoothstep(26.,24.,lgN(vP.xz))*.7); b1=mix(b1,vec3(.45,.40,.62)*(.6+.5*fr),smoothstep(26.,24.,lgE(vP.xz))*.6); cor=mix(cor,b1,ing); cor=mix(cor,gr*.8,ing*smoothstep(.62,.72,R2.r+.25*fr)*.55*(1.-nv)*step(1.6,vP.y)); re*=1.-ing; cor+=brN*(1.-ing)*.5; float molhado=smoothstep(.75,.1,vP.y); cor*=mix(1.,.62,max(molhado,uMolhado*.62*(1.-nv)*(1.-ing*.5)));  poca=uMolhado*smoothstep(.62,.70,texture2D(tRuido,vP.xz*.055+.2).r+cm*.10)*smoothstep(.94,.985,vNo.y)*(1.-nv)*step(.9,vP.y); re*=1.-poca; gN=vec3(re.x,0.,re.y)*(1.-molhado);
       diffuseColor.rgb=cor; }`)
@@ -63,9 +68,9 @@ function terreno(cena) {
 }
 
 function ceu(cena) {
-  const m = new THREE.ShaderMaterial({ side: THREE.BackSide, depthWrite: false, depthTest: false, uniforms: { uSol: U.solCeu, uLua: U.lua, uTempo: U.tempo, tRuido: { value: texRuido }, fogColor: U.corNevoa, uNevoaSol: U.corNevoaSol, uAlto: U.alto, uMeio: U.meio, uNuL: U.nuvemL, uNuS: U.nuvemS, uCorSol: U.corSol, uNoite: U.noite, uNub: U.nublado, uRaio: U.raio, uArco: U.arco, uAurora: U.aurora, uEstrelas: U.estrelas },
+  const m = new THREE.ShaderMaterial({ side: THREE.BackSide, depthWrite: false, depthTest: false, uniforms: ligaNevoa({ uSol: U.solCeu, uLua: U.lua, uTempo: U.tempo, tRuido: { value: texRuido }, fogColor: U.corNevoa, uNevoaSol: U.corNevoaSol, uAlto: U.alto, uMeio: U.meio, uNuL: U.nuvemL, uNuS: U.nuvemS, uCorSol: U.corSol, uNoite: U.noite, uNub: U.nublado, uRaio: U.raio, uArco: U.arco, uAurora: U.aurora, uEstrelas: U.estrelas }),
     vertexShader: 'varying vec3 vD; void main(){ vD=position; vec4 p=projectionMatrix*mat4(mat3(viewMatrix))*vec4(position,1.); gl_Position=p.xyww; }',
-    fragmentShader: `varying vec3 vD; uniform vec3 uSol,uLua,fogColor,uNevoaSol,uAlto,uMeio,uNuL,uNuS,uCorSol; uniform float uTempo,uNoite,uNub,uRaio,uArco,uAurora,uEstrelas; uniform sampler2D tRuido;
+    fragmentShader: `varying vec3 vD; uniform vec3 uSol,uLua,fogColor,uNevoaSol,uAlto,uMeio,uNuL,uNuS,uCorSol; uniform float uTempo,uNoite,uNub,uRaio,uArco,uAurora,uEstrelas; uniform sampler2D tRuido; ${GLSL_NEVOA}
       float N(vec2 p){ return texture2D(tRuido,p).r; } float hs(vec2 p){ return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5); }
       // estrela desenhada: quatro pontas finas e um miolo
       float estrela(vec2 u,float gr,float so){ vec2 g=floor(u*gr), f=fract(u*gr)-.5; float k=hs(g+so); if(k<.80) return 0.; f-=(vec2(hs(g+1.7+so),hs(g+4.1+so))-.5)*.6; float r=length(f), br=.6+.4*sin(uTempo*(1.+k*3.)+k*60.), t=.05+.05*(k-.8)*5.; return (smoothstep(t,.0,r)+.55*smoothstep(.014,.0,min(abs(f.x),abs(f.y)))*smoothstep(t*3.4,.0,r))*br; }
@@ -80,7 +85,7 @@ function ceu(cena) {
         vec2 p=d.xz/(d.y+.2), w=uTempo*vec2(.0016,.0006)*(1.+uNub), l=normalize(uSol.xz+1e-4)*.34; float ab=uNub*.17;
         #define NU(q) (N((q)*.074+w)*.60+N((q)*.21+w*1.6)*.27+N((q)*.55-w)*.16)
         float a=NU(p), b=NU(p+l); float n=smoothstep(.515-ab,.565-ab*.8,a); float luz=clamp(.55+(a-b)*4.6+(.62-a)*1.6,0.,1.); luz=mix(luz,smoothstep(.36,.52,luz),.55); vec3 nu=mix(uNuS,uNuL*1.1,luz); nu+=uCorSol*pow(s,6.)*.35*acima; nu+=vec3(.75,.8,1.)*uRaio*(.35+.65*smoothstep(.35,.6,N(p*.05+uRaio*.01+.3))); c=mix(c,nu,n*smoothstep(.02,.16,d.y)*.95); }
-      c+=vec3(.4,.45,.6)*uRaio*.25;
+      c+=vec3(.4,.45,.6)*uRaio*.25; ${GLSL_NEVOA && 'c=mix(c,uNvC,naNevoa(cameraPosition,d,85.,uTempo));'}
       gl_FragColor=vec4(c,1.);
       #include <tonemapping_fragment>
       #include <colorspace_fragment>
@@ -165,6 +170,7 @@ export function criarCenario(cena, nivel) {
   riscar.liga = nivel.pos; const doCenario = n => { const g = bonecoTinta(n, PANO); g.riscos.forEach(o => riscar.por(o)); return g; }; texturas(); ceu(cena); terreno(cena); const agua = criarAgua(cena, { texAlt, texRuido, uvAlt, chao: GLSL_CHAO, nivel });
   const M = { animar: [], objetos: {}, luzes: [], soltos: [] }, L = {}, por = (n, x, z, o = {}) => { const q = { x, z, y: altura(x, z) + (o.dy || 0), ...o }; (L[n] ??= []).push(q); return q; };
   const olhar = (x, z, a, b) => Math.atan2(a - x, b - z);
+  const vila = () => {
   // --- vila em volta da praça ---
   const casas = [['casaA', -17, 24, 1.15], ['casaB', -19, 11, 1.1], ['casaC', 18, 25, 1.12], ['casaA', 20, 11.5, 1.05], ['casaB', -10, 33, 1.0], ['casaC', 12, 0, 1.05], ['casaB', -12, -.5, 1.05], ['casaA', 30, 36, 1.1], ['casaC', -32, 38, 1.05], ['casaB', 37, 27, 1.05]];
   for (const [n, x, z, e] of casas) { const ry = olhar(x, z, ...(Math.hypot(x, z - 16) < 24 ? [0, 16] : [x * .4, 20])); const q = por(n, x, z, { ry, e, dy: -.05 }); const [w, h, d] = n === 'casaA' ? [1.9, 1.45, 1.7] : n === 'casaB' ? [1.6, 1.75, 1.5] : [2.2, 1.35, 1.6]; const y = q.y; caixa(x, z, (w + .32) * e, (d + .3) * e, ry, y - 1, y + (h + 1.85) * e, { telha: 1.35 / w }); }
@@ -211,7 +217,9 @@ export function criarCenario(cena, nivel) {
   L.coqueiro = coq; folhagem(cena, arv, coq);
   // --- arena do chefe ---
   { const [x, z] = LUGAR.arena; for (let i = 0; i < 9; i++) { const a = i / 9 * 6.283 + .35; if (Math.abs(Math.sin(a) - 1) < .1) continue; const X = x + Math.cos(a) * 17.6, Z = z + Math.sin(a) * 17.6; if (Z > z + 15) continue; const q = por('cristal', X, Z, { ry: a, e: i % 2 ? 1.3 : .95, dy: -.4 }); cilindro(X, Z, i % 2 ? .7 : 1.6, q.y - 1, q.y + 4); } }
-  for (const n in L) { const qtd = { casaA: 2, casaB: 2, casaC: 2, arvoreCeu: 2, atelie: 2 }[n] || 1; const blocos = new Map(); for (const q of L[n]) { const ch = n === 'ilhaLonge' ? 0 : Math.floor(q.x / 48) + ',' + Math.floor(q.z / 48); blocos.has(ch) ? blocos.get(ch).push(q) : blocos.set(ch, [q]); }
+  return { casas, arv }; };
+  const { casas, arv } = CAP === 2 ? montarRecife({ cena, M, L, por, cilindro, caixa, cai, rnd, folhagem, fio, nivel }) : vila();
+  for (const n in L) { const qtd = { casaA: 2, casaB: 2, casaC: 2, arvoreCeu: 2, atelie: 2, palafitaA: 2, palafitaB: 2, palafitaC: 2, dequeGrande: 2 }[n] || 1; const blocos = new Map(); for (const q of L[n]) { const ch = n === 'ilhaLonge' ? 0 : Math.floor(q.x / 48) + ',' + Math.floor(q.z / 48); blocos.has(ch) ? blocos.get(ch).push(q) : blocos.set(ch, [q]); }
     for (const b of blocos.values()) for (let k = 0; k < qtd; k++) { const o = instancias(n, b, PANO, k); if (n === 'pedra2' || n === 'ilhaLonge') o.castShadow = false; cena.add(o); if (n !== 'ilhaLonge' && !MOLE.has(n)) { const S = solidosDe(o, { vaza: VAZA.has(n), chao: n !== 'pier' }); if (n === 'tronco') b.forEach((q, i) => { q.partes.push([o, i]); q.solido = S[i]; }); } } }
   // --- árvores que balançam, soltam coisas, caem e brotam de novo ---
   M.casas = [...casas.map(c => ({ x: c[1], z: c[2], y: altura(c[1], c[2]), ry: (L[c[0]].find(q => q.x === c[1] && q.z === c[2]) || {}).ry || 0 }))]; const caidas = [], oA = new THREE.Object3D(), qA = new THREE.Quaternion(), eA = V(0, 0, 0), cimaA = V(0, 1, 0);
@@ -219,7 +227,7 @@ export function criarCenario(cena, nivel) {
   M.derruba = (q, dir) => { if (q.caida || !q.partes) return; q.caida = { t: 0, a: .02, v: .12, dir, fim: false }; q.f.ativa = false; if (q.solido) q.solido.ativa = false; caidas.push(q); M.aoRanger?.(q); }; M.sacode = q => { if (q.caida || q.sac > 0) return false; q.sac = .7; if (!caidas.includes(q)) caidas.push(q); return true; };
   M.arvores = dt => { for (let i = caidas.length - 1; i >= 0; i--) { const q = caidas[i], c = q.caida; if (!c) { q.sac -= dt; porArv(q, q.sac > 0 ? Math.sin(q.sac * 34) * .05 * q.sac : 0, q.ry, 1); if (q.sac <= 0) caidas.splice(i, 1); continue; } c.t += dt; const alvo = 1.5; if (c.t < 44) { if (!c.fim) { c.v += Math.sin(c.a) * 3.4 * dt; c.a += c.v * dt; if (c.a > alvo) { c.a = alvo; if (Math.abs(c.v) < .35) c.fim = true; else { M.aoCair?.(q, c.v, c.dir); c.v *= -.22; } } porArv(q, c.a, c.dir, 1); } } else if (c.t < 46) porArv(q, c.a, c.dir, 1 - (c.t - 44) / 2); else { const k = Math.min(1, (c.t - 46) / 3.5); porArv(q, 0, 0, .05 + .95 * (1 - (1 - k) ** 3) + Math.sin(k * 3.14) * .12); if (k >= 1) { q.caida = null; q.sac = 0; q.f.ativa = true; if (q.solido) q.solido.ativa = true; porArv(q, 0, 0, 1); caidas.splice(i, 1); } } } };
   // --- bandeirinhas de festa junina na praça ---
-  { const B = [], cs = ['#d1503c', '#f3ead6', '#e3ae3f', '#f3ead6', '#4a7f97', '#f3ead6'], P0 = [[5.5, 9], [-5.5, 9], [-6, 24.5], [6.2, 27]].map(([x, z]) => V(x, altura(x, z) + 5.35, z)); const pares = [[P0[0], P0[1]], [P0[1], P0[2]], [P0[2], P0[3]], [P0[3], P0[0]], [P0[0], P0[2]], [P0[1], P0[3]]];
+  if (CAP === 1) { const B = [], cs = ['#d1503c', '#f3ead6', '#e3ae3f', '#f3ead6', '#4a7f97', '#f3ead6'], P0 = [[5.5, 9], [-5.5, 9], [-6, 24.5], [6.2, 27]].map(([x, z]) => V(x, altura(x, z) + 5.35, z)); const pares = [[P0[0], P0[1]], [P0[1], P0[2]], [P0[2], P0[3]], [P0[3], P0[0]], [P0[0], P0[2]], [P0[1], P0[3]]];
     for (const [a, b] of pares) { const n = Math.round(a.distanceTo(b) / .5), pt = []; for (let i = 0; i <= n; i++) { const t = i / n, p = a.clone().lerp(b, t); p.y -= Math.sin(t * Math.PI) * a.distanceTo(b) * .045; pt.push(p); if (i && i < n) B.push({ x: p.x, y: p.y, z: p.z, ry: Math.atan2(b.x - a.x, b.z - a.z) + Math.PI / 2, e: 1.05, cor: cs[(B.length * 7) % 6] }); } fio(cena, pt, .012, '#fff3d6', 1, 24); }
     const o = instancias('bandeirinha', B); cena.add(o); }
   // --- estrelas: aparecem na abertura (e se apagam uma a uma) e voltam no fim do capítulo ---

@@ -11,7 +11,7 @@ export function criarLoja(J, guarda) {
   const T = J.turma = { livre: false, quem: null, L: [], ed: {}, ...guarda.ler('fiapo2-turma') }; const grava = () => guarda.por('fiapo2-turma', { livre: T.livre, quem: T.quem, L: T.L, ed: T.ed });
   T.atual = () => T.L.find(p => p.id === T.quem) || null; T.nome = () => T.atual()?.nome || 'Nara'; T.abrir = () => { if (T.livre) return false; T.livre = true; grava(); rotulos(); return true; };
   J.vestir = (roupa = H.roupa, prova = {}) => { const v = { ...H.visual, ...prova }, L = visualDe(T.atual()?.look || T.ed.nara, roupa, v); J.nara.montar(L); h.armas(v.espada, v.sombrinha); h.rastro = v.rastro || 'nada'; };
-  J.aplicarGente = () => { for (const id in GENTE) { const P = J.gente[id]; if (T.ed[id]) P.montar(T.ed[id]); else if (P.visual) { P.visual = null; P.restaurar(); } } J.povo?.refazer(); };
+  J.aplicarGente = () => { for (const id in GENTE) { const P = J.gente[id]; if (!P) continue; if (T.ed[id]) P.montar(T.ed[id]); else if (P.visual) { P.visual = null; P.restaurar(); } } J.povo?.refazer(); };
   // --- loja ---
   const CAT = {
     roupa: { n: 'Roupas', L: () => [...(T.atual() || T.ed.nara ? [['propria', { nome: 'A própria roupa', d: 'A que você escolheu no criador.', preco: 0 }]] : []), ...Object.entries(ROUPAS)], ic: k => k === 'propria' ? 'skin/lilas' : 'skin/' + k },
@@ -27,13 +27,13 @@ export function criarLoja(J, guarda) {
   const usa = k => k === 'roupa' ? H.roupa : k === 'ajuda' ? null : H.visual[k] || PADRAO[k], tem = (k, id, q) => k === 'ajuda' ? !!H.compras[id] : k === 'roupa' ? id === 'propria' || H.roupas.includes(id) : !q.preco || (H.tem[k] || []).includes(id), custo = q => q.preco > 0 ? Math.max(1, Math.round(q.preco * desconto)) : q.preco;
   const item = () => CAT[aba].L().find(([k]) => k === prova) || CAT[aba].L()[0];
   const veste = () => { h.mostra = aba === 'sombrinha' ? 'somb' : aba === 'espada' ? 'esp' : aba === 'rastro' ? 'rastro' : null; if (aba === 'ajuda') J.vestir(); else if (aba === 'roupa') J.vestir(prova, prova !== H.roupa ? { chapeu: H.visual.chapeu } : {}); else J.vestir(H.roupa, { [aba]: prova }); };
-  const etiqueta = (k, id, q) => usa(k) === id ? 'em uso' : tem(k, id, q) ? '' : q.preco < 0 ? `${ic('lua')}${H.luas}/5` : ic('con') + custo(q);
+  const etiqueta = (k, id, q) => usa(k) === id ? 'em uso' : tem(k, id, q) ? '' : q.preco === -2 ? `${H.perolas || 0}/5` : q.preco < 0 ? `${ic('lua')}${H.luas}/5` : ic('con') + custo(q);
   function pinta(rola) {
     const e = $('#loja'), g = e.querySelector('.grade'), y = g.scrollTop, C = CAT[aba]; e.querySelector('.saldo').innerHTML = ic('con') + ' ' + H.conchas;
     e.querySelector('.abas2').innerHTML = Object.entries(CAT).map(([k, c]) => `<button data-aba="${k}" aria-selected="${k === aba}">${c.n}</button>`).join('');
     g.innerHTML = C.L().map(([id, q]) => `<button class="peca ${tem(aba, id, q) ? 'tem' : ''}" data-id="${id}" aria-pressed="${id === prova}">${C.simples ? `<i class="sim">${ic(C.ic(id))}</i>` : fig(C.ic(id))}<b>${q.nome}</b><em>${etiqueta(aba, id, q)}</em></button>`).join('') + (aba === 'cabelo' ? `<div class="cores"><button data-cor="" aria-pressed="${!H.visual.corCabelo}" aria-label="Cor natural" class="nat"></button>${CORES_CABELO.map(c => `<button data-cor="${c}" aria-pressed="${H.visual.corCabelo === c}" style="--c:${c}" aria-label="Cor"></button>`).join('')}</div>` : '');
     if (rola) { g.scrollTop = 0; e.querySelector('[aria-selected=true]')?.scrollIntoView({ inline: 'center', block: 'nearest' }); } else g.scrollTop = y;
-    const [id, q] = item(), t = tem(aba, id, q), u = usa(aba) === id, falta = custo(q) - H.conchas; e.querySelector('.rod').innerHTML = `<div><b>${q.nome}</b><small>${!t && q.preco < 0 ? 'Ache as cinco luas de ouro.' : !t && falta > 0 ? `Faltam ${falta} conchas.` : q.d}</small></div>${aba === 'ajuda' && t ? '<em>Comprado</em>' : u ? '<em>Em uso</em>' : t ? '<button class="p" data-ok>Usar</button>' : q.preco > 0 ? `<button class="p" data-ok ${falta > 0 ? 'disabled' : ''}>Comprar ${custo(q)}</button>` : ''}`;
+    const [id, q] = item(), t = tem(aba, id, q), u = usa(aba) === id, falta = custo(q) - H.conchas; e.querySelector('.rod').innerHTML = `<div><b>${q.nome}</b><small>${!t && q.preco < 0 ? q.preco === -2 ? 'Ache as cinco pérolas do Recife.' : 'Ache as cinco luas de ouro.' : !t && falta > 0 ? `Faltam ${falta} conchas.` : q.d}</small></div>${aba === 'ajuda' && t ? '<em>Comprado</em>' : u ? '<em>Em uso</em>' : t ? '<button class="p" data-ok>Usar</button>' : q.preco > 0 ? `<button class="p" data-ok ${falta > 0 ? 'disabled' : ''}>Comprar ${custo(q)}</button>` : ''}`;
   }
   const AJ = { coracao() { h.max++; h.vida = h.max; hud.vida(); }, espada() { h.dano++; }, folego() { }, ima() { } };
   function confirma() {

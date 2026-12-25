@@ -350,6 +350,12 @@ def orgaoCoral():  # tubos de coral que tocam: 5 m
 @modelo
 def tamborMar():  # tambor do Dico: tronco e couro, 0,8 m
     c = P('m', 1100, ao=.4); c.mais(cone((0, .4, 0), .4, .3, .42, .06), '#e8564a', .02, LISTRA, 1.2).mais(cone((0, .8, 0), .05, .42, .42, .03), '#fff1dc', .02).mais(toro((0, .74, 0), .42, .05), '#ffd257', .02).mais(toro((0, .06, 0), .31, .045), '#ffd257', .02); return [c]
+@modelo
+def tabuaVerga():  # 3 m em z, 1,25 de largura: piso amarrado na verga do mastro, topo em y=0
+    c = P('m', 1000, passo=.04, ao=.4)
+    for i in range(4): c.mais(caixa((-.46 + i * .31, -.07 + .015 * (i % 2), .05 * (-1) ** i), (.145, .07, 1.47), .03), [MADE, '#bd8652', '#a77245', '#c99a62'][i], .005, MADEIRA, .7)
+    for z in (-1.05, 1.05): c.mais(caixa((0, -.17, z), (.68, .06, .1), .03), MADE2, .01, MADEIRA, 1).mais(toro((0, -.1, z), .16, .05), '#f0dcae', .02)
+    return [c]
 
 def fazer(n): return n, [dict(p.malha(), piv=p.piv) for p in R2[n]()]
 if __name__ == '__main__': exportar(R2, fazer, 'recife', sys.argv[1:])

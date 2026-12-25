@@ -2,11 +2,25 @@
 // da borda da sombra, como em pano), sombra colorida, contraluz do céu e névoa que toma a cor do sol.
 import * as THREE from 'three';
 import { criarEstampas } from './estampas.js';
-import { LUGAR } from './mapa.js';
+import { LUGAR, CAP } from './mapa.js';
 export const U = { tempo: { value: 0 }, sol: { value: new THREE.Vector3(.45, .62, .5).normalize() }, corNevoa: { value: new THREE.Color('#bfe3f2') }, corNevoaSol: { value: new THREE.Color('#ffe2b0') }, densidade: { value: .0052 }, vento: { value: 1 }, heroi: { value: new THREE.Vector3() }, tinta: { value: 0 }, ruido: { value: null },
   // mexidos pelo relógio do mundo (tempo.js)
   est: { value: new THREE.Vector4(1, 0, 0, 0) }, neve: { value: 0 }, molhado: { value: 0 }, noite: { value: 0 }, luz: { value: new THREE.Color(1, 1, 1) }, lamp: { value: Array.from({ length: 5 }, () => new THREE.Vector4()) }, solCeu: { value: new THREE.Vector3(.45, .62, .5).normalize() }, lua: { value: new THREE.Vector3(0, .6, -.6) },
-  alto: { value: new THREE.Color('#4b97dd') }, meio: { value: new THREE.Color('#91d1f3') }, nuvemL: { value: new THREE.Color('#fff8fb') }, nuvemS: { value: new THREE.Color('#cddffd') }, corSol: { value: new THREE.Color('#ffe0ae') }, aguaCor: { value: new THREE.Color(1, 1, 1) }, nublado: { value: 0 }, raio: { value: 0 }, arco: { value: 0 }, aurora: { value: 0 }, estrelas: { value: 0 }, chuva: { value: 0 }, nevando: { value: 0 }, muro: { value: new THREE.Vector4(0, -1, -150, 0) }, mare: { value: 0 }, onda: { value: 1 } };
+  alto: { value: new THREE.Color('#4b97dd') }, meio: { value: new THREE.Color('#91d1f3') }, nuvemL: { value: new THREE.Color('#fff8fb') }, nuvemS: { value: new THREE.Color('#cddffd') }, corSol: { value: new THREE.Color('#ffe0ae') }, aguaCor: { value: new THREE.Color(1, 1, 1) }, nublado: { value: 0 }, raio: { value: 0 }, arco: { value: 0 }, aurora: { value: 0 }, estrelas: { value: 0 }, chuva: { value: 0 }, nevando: { value: 0 }, muro: { value: new THREE.Vector4(0, -1, -150, 0) }, mare: { value: 0 }, onda: { value: 1 },
+  // névoa do recife: nível, quanto fecha, força e os lugares limpos (x, y, z, raio)
+  nv: { value: new THREE.Vector4(-3, .3, 0, 0) }, nvL: { value: Array.from({ length: 5 }, () => new THREE.Vector4(0, 0, 0, 0)) }, nvC: { value: new THREE.Color('#d6d3f2') } };
+const RECIFE = CAP === 2;
+// quanto do caminho do olhar passa por dentro da névoa, descontando as bolhas de ar limpo
+export const GLSL_NEVOA = !RECIFE ? '' : `
+#ifndef NEVOA2
+#define NEVOA2
+ uniform vec4 uNv; uniform vec4 uNvL[5]; uniform vec3 uNvC;
+ float naNevoa(vec3 o,vec3 d,float L,float t){ if(uNv.z<.01) return 0.; L=min(L,85.); float dy=abs(d.y)<1e-3?1e-3:d.y; float tc=clamp((uNv.x-o.y)/dy,0.,L); vec2 pe=o.xz+d.xz*tc; float n=uNv.x+(sin(pe.x*.31+t*.55)+sin(pe.y*.27-t*.42)+sin((pe.x-pe.y)*.62+t*.9)*.45)*.17; tc=(n-o.y)/dy; float a=0.,b=L; if(o.y>n){ if(dy>0.||tc>L) return 0.; a=tc; } else if(dy>0.) b=min(tc,L);
+  float l=b-a; for(int i=0;i<5;i++){ vec4 q=uNvL[i]; if(q.w<.05) continue; vec3 m=o-q.xyz; float e=dot(m,d), h=e*e-dot(m,m)+q.w*q.w; if(h<=0.) continue; h=sqrt(h); l-=max(min(-e+h,b)-max(-e-h,a),0.); }
+  return (1.-exp(-max(l,0.)*uNv.y))*uNv.z; }
+#endif
+`;
+export const ligaNevoa = u => RECIFE ? Object.assign(u, { uNv: U.nv, uNvL: U.nvL, uNvC: U.nvC }) : u;
 // estações, neve, chuva e lampiões: o mesmo trecho entra em todo material do mundo
 const p2 = l => `vec2(${l[0].toFixed(1)},${l[1].toFixed(1)})`;
 export const GLSL_TEMPO = `
@@ -26,15 +40,15 @@ C.tonemapping_pars_fragment = C.tonemapping_pars_fragment.replace('vec3 CustomTo
 C.lights_lambert_pars_fragment = C.lights_lambert_pars_fragment.replace('float dotNL = saturate( dot( geometryNormal, directLight.direction ) );', 'float nl = dot( geometryNormal, directLight.direction ); float dotNL = mix(smoothstep(-.18,.95,nl),smoothstep(.02,.22,nl)*.86,.7);');
 C.fog_pars_vertex = '#ifdef USE_FOG\n varying vec3 vMundoF;\n#endif';
 C.fog_vertex = '#ifdef USE_FOG\n vMundoF = (vec4(mvPosition.xyz,0.)*viewMatrix).xyz;\n#endif';
-C.fog_pars_fragment = '#ifdef USE_FOG\n uniform vec3 fogColor; uniform float fogDensity; varying vec3 vMundoF; uniform vec3 uSol; uniform vec3 uNevoaSol;\n#endif';
+C.fog_pars_fragment = '#ifdef USE_FOG\n uniform vec3 fogColor; uniform float fogDensity; varying vec3 vMundoF; uniform vec3 uSol; uniform vec3 uNevoaSol;' + (RECIFE ? ' uniform float uNvT;' + GLSL_NEVOA : '') + '\n#endif';
 C.fog_fragment = `#ifdef USE_FOG
  float dF=length(vMundoF); float fF=1.-exp(-pow(max(dF-18.,0.)*fogDensity,1.25)); float sF=pow(max(dot(vMundoF/dF,uSol),0.),5.);
- gl_FragColor.rgb=mix(gl_FragColor.rgb,mix(fogColor,uNevoaSol,sF*.75),min(fF,.93));
+ gl_FragColor.rgb=mix(gl_FragColor.rgb,mix(fogColor,uNevoaSol,sF*.75),min(fF,.93));${RECIFE ? ' gl_FragColor.rgb=mix(gl_FragColor.rgb,uNvC,naNevoa(cameraPosition,vMundoF/dF,dF,uNvT));' : ''}
 #endif`;
 // liga os uniformes comuns a qualquer material do three
 export function comum(m, extra, chave = '') {
   m.fog = true;
-  m.onBeforeCompile = s => { s.uniforms.uSol = U.sol; s.uniforms.uNevoaSol = U.corNevoaSol; s.uniforms.uTempo = U.tempo; s.uniforms.uVento = U.vento; s.uniforms.uHeroi = U.heroi; ligaTempo(s.uniforms); extra?.(s); mundo(m, s); if (!m.userData.cel && s.fragmentShader.includes('#include <lights_fragment_end>')) { s.uniforms.tNuvem = U.ruido; s.uniforms.uTempoN = U.tempo; s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\n uniform sampler2D tNuvem; uniform float uTempoN;').replace('#include <lights_fragment_end>', '#include <lights_fragment_end>\n' + GLSL_NUVEM); } };
+  m.onBeforeCompile = s => { s.uniforms.uSol = U.sol; s.uniforms.uNevoaSol = U.corNevoaSol; s.uniforms.uTempo = U.tempo; s.uniforms.uVento = U.vento; s.uniforms.uHeroi = U.heroi; ligaTempo(s.uniforms); if (RECIFE) { ligaNevoa(s.uniforms); s.uniforms.uNvT = U.tempo; } extra?.(s); mundo(m, s); if (!m.userData.cel && s.fragmentShader.includes('#include <lights_fragment_end>')) { s.uniforms.tNuvem = U.ruido; s.uniforms.uTempoN = U.tempo; s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\n uniform sampler2D tNuvem; uniform float uTempoN;').replace('#include <lights_fragment_end>', '#include <lights_fragment_end>\n' + GLSL_NUVEM); } };
   m.customProgramCacheKey = () => 'fio' + chave; return m;
 }
 // neve no que olha para cima, chuva que escurece, lampiões à noite; personagens recebem a cor da hora

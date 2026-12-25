@@ -1,7 +1,7 @@
 // Cadernos dos Nomes: Nara escreve o próprio nome para salvar o jogo. Quem está no caderno não é esquecido.
 // Cada um vira a mesa para quem chega; a estrela em cima dele acende e fica acesa depois de usada.
 import * as THREE from 'three';
-import { altura } from './mapa.js';
+import { altura, CAP } from './mapa.js';
 import { cilindro } from './fisica.js';
 import { boneco, arriscar } from './modelos.js';
 import { materialPano, comum } from './materiais.js';
@@ -9,8 +9,8 @@ import { giraPara } from './heroi.js';
 import { estrelinhas } from './carregando.js';
 import { som } from './som.js';
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), a = V(), b = V(), c = V(), q = new THREE.Quaternion(), CIMA = V(0, 1, 0), ACESA = new THREE.Color('#ffd257'), $ = s => document.querySelector(s);
-// lugar, x, z e para onde a mesa olha quando não há ninguém por perto
-const LUGARES = [['Praia', -2.4, 45.6, .5], ['Praça', -7.6, 20.6, .9], ['Caminho do moinho', -26.6, 4.6, 1.2], ['Moinho', -40.4, -20.6, .9], ['Píer', -50.6, 37.4, 2.2], ['Ilhota', -107.6, 30.4, 1.9], ['Bosque dos ipês', 30.8, -6.4, -.6], ['Árvore do Céu', -2.6, -43.4, .5], ['Ilha do Noel', -86.8, -64.4, .6], ['Ilha dos Enigmas', 110.4, 5.2, -1.5]];
+// lugar, x, z, para onde a mesa olha quando não há ninguém por perto e, em cima de um convés, a altura dele
+const LUGARES = CAP === 2 ? [['Banco do Sossego', 4.6, 72, -2.6], ['Vila das Palafitas', 5, 28.4, -1, 3.2], ['Navio Boa Memória', -53.6, 9.6, 1.6], ['Jardim de Coral', 62.4, 11.4, -.6], ['Passo da Baleia', 2.6, -5.4, 0], ['Ilhota do Náufrago', -101.6, 53, .6], ['Teatro das Vozes', 8.6, -106.4, -.6]] : [['Praia', -2.4, 45.6, .5], ['Praça', -7.6, 20.6, .9], ['Caminho do moinho', -26.6, 4.6, 1.2], ['Moinho', -40.4, -20.6, .9], ['Píer', -50.6, 37.4, 2.2], ['Ilhota', -107.6, 30.4, 1.9], ['Bosque dos ipês', 30.8, -6.4, -.6], ['Árvore do Céu', -2.6, -43.4, .5], ['Ilha do Noel', -86.8, -64.4, .6], ['Ilha dos Enigmas', 110.4, 5.2, -1.5]];
 const INCL = 34 * Math.PI / 180, DIST = 1.02, T = { entra: .45, escreve: 1.5, salvo: 2.15, fim: 3.5 }; // segundos
 // as páginas são desenhadas com a letra do jogo; a da direita recebe o nome enquanto a caneta anda
 const LP = 320, AP = 448; function folha(g, lado, k = 0) {
@@ -25,12 +25,12 @@ function pagina(lado, k) { const e = document.createElement('canvas'); e.width =
 export function criarCadernos(J) {
   const h = J.heroi, R = J.cenaRaiz, L = [], pg = { nomes: pagina(0), vazia: pagina(1, 0), cheia: pagina(1, 1), viva: pagina(1, 0) }; document.fonts?.load('60px Caneta').then(() => { pg.nomes.pinta(); pg.vazia.pinta(0); pg.cheia.pinta(1); }).catch(() => { });
   const gP = new THREE.PlaneGeometry(.435, .609).rotateX(-Math.PI / 2);
-  for (const [lugar, x, z, olha] of LUGARES) {
-    const g = boneco('caderno'), y = altura(x, z); arriscar(g); g.position.set(x, y - .03, z); R.add(g); cilindro(x, z, .4, y - 1, y + 1.15, { vaza: true });
+  for (const [lugar, x, z, olha, piso] of LUGARES) {
+    const g = boneco('caderno'), y = piso ?? altura(x, z); arriscar(g); g.position.set(x, y - .03, z); R.add(g); cilindro(x, z, .4, y - 1, y + 1.15, { vaza: true });
     const mesa = g.pecas.mesa, sup = new THREE.Group(); sup.position.set(0, .93 - .84, .04); sup.rotation.x = INCL; mesa.add(sup); mesa.rotation.y = olha;
     const folhas = [[-1, pg.nomes], [1, pg.vazia]].map(([l, p]) => { const m = new THREE.Mesh(gP, p.m); m.position.set(l * .24, .1235, -.01); m.receiveShadow = true; sup.add(m); return m; });
     const caneta = boneco('caneta'); arriscar(caneta); sup.add(caneta); const mE = materialPano({ brilho: .15 }), est = boneco('estrela', mE); arriscar(est); est.scale.setScalar(.42); est.position.set(0, .93, -.47); mesa.add(est);
-    L.push({ nome: 'caderno', lugar, id: L.length, g, x, z, r: 2.1, olha, mesa, sup, folhas, caneta, est, mE, luz: 0, aceso: false });
+    L.push({ nome: 'caderno', lugar, y, id: L.length, g, x, z, r: 2.1, olha, mesa, sup, folhas, caneta, est, mE, luz: 0, aceso: false });
   }
   const repouso = o => { o.caneta.position.set(.54, .09, -.27); o.caneta.quaternion.setFromEuler(new THREE.Euler(-.12, .4, -.2)); }; L.forEach(repouso);
   const acende = (o, ja) => { o.aceso = true; if (ja) o.luz = 1; o.folhas[1].material = pg.cheia.m; };
@@ -39,7 +39,7 @@ export function criarCadernos(J) {
   const S = { o: null, t: 0, ok: false, k: 0 };
   const C = { L, S, voltar(ids) { for (const i of ids || []) if (L[i]) acende(L[i], true); },
     // o caderno aceso mais perto (de onde ela volta quando cai na luta)
-    perto(p, max = 48) { let m = null, md = max; for (const o of L) { if (!o.aceso) continue; const d = Math.hypot(o.x - p.x, o.z - p.z); if (d < md) { md = d; m = o; } } return m && { x: m.x + Math.sin(m.olha) * 1.3, z: m.z + Math.cos(m.olha) * 1.3, yaw: m.olha + Math.PI }; },
+    perto(p, max = 48) { let m = null, md = max; for (const o of L) { if (!o.aceso) continue; const d = Math.hypot(o.x - p.x, o.z - p.z); if (d < md) { md = d; m = o; } } return m && { x: m.x + Math.sin(m.olha) * 1.3, z: m.z + Math.cos(m.olha) * 1.3, yaw: m.olha + Math.PI, y: m.y }; },
     usar(o) {
       if (S.o) return; S.o = o; S.t = 0; S.k = 0; S.dito = false; S.ate = T.fim; J.estado = 'salvando'; J.C.zera(); h.v.set(0, 0, 0); S.de = h.p.clone(); const dx = h.p.x - o.x, dz = h.p.z - o.z, d = Math.hypot(dx, dz) || 1; S.para = { x: o.x + dx / d * DIST, z: o.z + dz / d * DIST }; S.yaw = Math.atan2(dx, dz); h.seguro.copy(h.p);
       const antes = o.aceso; o.aceso = true; S.ok = J.salvar(); if (!S.ok) o.aceso = antes; // grava logo: se o aplicativo fechar no meio, já está salvo
