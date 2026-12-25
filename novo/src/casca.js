@@ -22,7 +22,7 @@ export function solido(geo, matriz, o = {}) { const s = { geo, m: new THREE.Matr
 const o2 = V(); export const tirarSolido = s => { const i = L.indexOf(s); if (i >= 0) L.splice(i, 1); px = 1e9; }; export const solidos = L;
 // todas as peças de um boneco parado
 export function solidoBoneco(g, o) { g.updateMatrixWorld(true); return Object.values(g.pecas).map(p => solido(p.geometry, p.matrixWorld, o)); }
-export function solidosDe(im, o) { const M = new THREE.Matrix4(); for (let i = 0; i < im.count; i++) { im.getMatrixAt(i, M); solido(im.geometry, M, o); } }
+export function solidosDe(im, o) { const M = new THREE.Matrix4(), L = []; for (let i = 0; i < im.count; i++) { im.getMatrixAt(i, M); L.push(solido(im.geometry, M, o)); } return L; }
 // guarda só os vizinhos, para não olhar o mapa inteiro a cada passo
 function vizinhos(x, z) { if (Math.abs(x - px) < 1.5 && Math.abs(z - pz) < 1.5) return perto; px = x; pz = z; perto = L.filter(s => Math.hypot(s.x - x, s.z - z) < s.r + 4 || !s.fixa); return perto; }
 function maisPerto(p, s) { // ponto do triângulo a b c mais perto de p

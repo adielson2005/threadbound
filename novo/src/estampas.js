@@ -2,7 +2,7 @@
 // Camada = índice da técnica em ferramentas/escultor.py. cor: rgb pintado + alfa (quanto cobre a cor
 // do modelo); rel: relevo (normal xy), claridade.
 import * as THREE from 'three';
-export const T = 256, CAMADAS = 15;
+export const T = 256, CAMADAS = 19;
 const G = (a, b = a) => { const c = document.createElement('canvas'); c.width = a; c.height = b; return c; };
 let semente = 7; const R = () => (semente = (semente * 16807) % 2147483647) / 2147483647;
 // repete o desenho nas 9 posições em volta: a estampa emenda sem costura
@@ -59,6 +59,12 @@ const desenhos = {
   14(x, h) { // brim: diagonal miúda
     for (let i = -32; i < 64; i++) for (const [z, o] of [[x, i % 2 ? 'rgba(255,255,255,.13)' : 'rgba(10,10,50,.12)'], [h, i % 2 ? '#a8a8a8' : '#585858']]) { z.strokeStyle = o; z.lineWidth = 4; z.beginPath(); z.moveTo(i * 8, 0); z.lineTo(i * 8 + T, T); z.stroke(); }
   },
+  15(x) { const est = (a, b, r, g, c) => { x.fillStyle = c; x.beginPath(); for (let i = 0; i < 10; i++) { const q = g + i * .6283, k = i % 2 ? r * .5 : r; x[i ? 'lineTo' : 'moveTo'](a + Math.sin(q) * k, b - Math.cos(q) * k); } x.closePath(); x.lineJoin = 'round'; x.strokeStyle = c; x.lineWidth = r * .25; x.stroke(); x.fill(); }; emenda(x, () => { for (const [a, b, r, g] of [[52, 56, 25, .2], [180, 40, 17, .9], [120, 130, 22, -.3], [226, 150, 26, .5], [40, 196, 18, 1.2], [160, 222, 21, .1]]) est(a, b, r, g, 'rgba(255,236,150,.96)'); for (const [a, b] of [[110, 40], [20, 120], [180, 100], [90, 215], [226, 232]]) disco(x, a, b, 4.5, 'rgba(255,255,255,.9)'); }); }, // estrelas
+  16(x) { // marajoara: faixas de gregas e losangos
+    const L = 'rgba(255,244,220,.95)'; x.strokeStyle = L; x.fillStyle = L; x.lineWidth = 9; x.lineJoin = 'miter'; for (let j = 0; j < 2; j++) { const y = j * 128; x.fillRect(0, y + 2, T, 7); x.fillRect(0, y + 78, T, 7); for (let i = -1; i < 5; i++) { const a = i * 64; x.beginPath(); x.moveTo(a, y + 66); x.lineTo(a, y + 22); x.lineTo(a + 46, y + 22); x.lineTo(a + 46, y + 52); x.lineTo(a + 20, y + 52); x.lineTo(a + 20, y + 38); x.lineTo(a + 32, y + 38); x.stroke(); x.beginPath(); x.moveTo(a - 5, y + 66); x.lineTo(a + 69, y + 66); x.stroke(); } for (let i = 0; i < 8; i++) { const a = i * 32 + 16; x.beginPath(); x.moveTo(a, y + 90); x.lineTo(a + 13, y + 106); x.lineTo(a, y + 122); x.lineTo(a - 13, y + 106); x.closePath(); x.fill(); } } },
+  17(x) { // onça: rosetas
+    const P = [[36, 40], [104, 26], [178, 48], [236, 20], [66, 104], [140, 98], [210, 116], [24, 164], [94, 172], [166, 164], [236, 186], [50, 228], [128, 234], [196, 230]]; emenda(x, () => P.forEach(([a, b], i) => { x.save(); x.translate(a, b); x.rotate(i * 1.7); disco(x, 0, 0, 14, 'rgba(120,58,14,.55)'); x.strokeStyle = 'rgba(40,20,24,.95)'; x.lineCap = 'round'; x.lineWidth = 9; for (const [q, w] of [[.2, 1.5], [2.5, 1.2], [4.4, 1.1]]) { x.beginPath(); x.ellipse(0, 0, 22, 18, 0, q, q + w); x.stroke(); } x.restore(); })); },
+  18(x) { emenda(x, () => { for (const [a, b, r, g] of [[56, 60, 22, -.2], [184, 60, 22, .25], [120, 128, 22, .1], [248, 128, 22, -.15], [56, 192, 22, .2], [184, 192, 22, -.25]]) { x.save(); x.translate(a, b); x.rotate(g); x.fillStyle = 'rgba(255,255,255,.95)'; x.beginPath(); x.moveTo(0, r); x.bezierCurveTo(-r * 1.6, -r * .1, -r * .8, -r * 1.2, 0, -r * .35); x.bezierCurveTo(r * .8, -r * 1.2, r * 1.6, -r * .1, 0, r); x.fill(); x.restore(); } }); }, // corações
 };
 export function criarEstampas() {
   const cor = new Uint8Array(T * T * 4 * CAMADAS), rel = new Uint8Array(T * T * 4 * CAMADAS);

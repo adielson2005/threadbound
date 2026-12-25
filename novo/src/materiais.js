@@ -2,7 +2,24 @@
 // da borda da sombra, como em pano), sombra colorida, contraluz do céu e névoa que toma a cor do sol.
 import * as THREE from 'three';
 import { criarEstampas } from './estampas.js';
-export const U = { tempo: { value: 0 }, sol: { value: new THREE.Vector3(.45, .62, .5).normalize() }, corNevoa: { value: new THREE.Color('#bfe3f2') }, corNevoaSol: { value: new THREE.Color('#ffe2b0') }, densidade: { value: .0052 }, vento: { value: 1 }, heroi: { value: new THREE.Vector3() }, tinta: { value: 0 }, ruido: { value: null } };
+import { LUGAR } from './mapa.js';
+export const U = { tempo: { value: 0 }, sol: { value: new THREE.Vector3(.45, .62, .5).normalize() }, corNevoa: { value: new THREE.Color('#bfe3f2') }, corNevoaSol: { value: new THREE.Color('#ffe2b0') }, densidade: { value: .0052 }, vento: { value: 1 }, heroi: { value: new THREE.Vector3() }, tinta: { value: 0 }, ruido: { value: null },
+  // mexidos pelo relógio do mundo (tempo.js)
+  est: { value: new THREE.Vector4(1, 0, 0, 0) }, neve: { value: 0 }, molhado: { value: 0 }, noite: { value: 0 }, luz: { value: new THREE.Color(1, 1, 1) }, lamp: { value: Array.from({ length: 5 }, () => new THREE.Vector4()) }, solCeu: { value: new THREE.Vector3(.45, .62, .5).normalize() }, lua: { value: new THREE.Vector3(0, .6, -.6) },
+  alto: { value: new THREE.Color('#4b97dd') }, meio: { value: new THREE.Color('#91d1f3') }, nuvemL: { value: new THREE.Color('#fff8fb') }, nuvemS: { value: new THREE.Color('#cddffd') }, corSol: { value: new THREE.Color('#ffe0ae') }, aguaCor: { value: new THREE.Color(1, 1, 1) }, nublado: { value: 0 }, raio: { value: 0 }, arco: { value: 0 }, aurora: { value: 0 }, estrelas: { value: 0 }, chuva: { value: 0 }, nevando: { value: 0 }, muro: { value: new THREE.Vector4(0, -1, -150, 0) }, mare: { value: 0 }, onda: { value: 1 } };
+// estações, neve, chuva e lampiões: o mesmo trecho entra em todo material do mundo
+const p2 = l => `vec2(${l[0].toFixed(1)},${l[1].toFixed(1)})`;
+export const GLSL_TEMPO = `
+#ifndef TEMPO
+#define TEMPO
+ vec3 lampW=vec3(0.); uniform vec4 uEstac; uniform float uNeve,uMolhado,uNoite; uniform vec3 uLuz; uniform vec4 uLamp[5];
+ float lgN(vec2 p){ return length(p-${p2(LUGAR.natal)}); } float lgE(vec2 p){ return length(p-${p2(LUGAR.enigmas)}); }
+ vec4 estacao(vec2 p){ vec4 e=mix(uEstac,vec4(0.,0.,0.,1.),smoothstep(34.,24.,lgN(p))); return mix(e,vec4(0.,1.,0.,0.),smoothstep(34.,24.,lgE(p))); }
+ float neve(vec2 p,float r){ float g=uNeve*smoothstep(24.,34.,lgE(p)); return max(smoothstep(25.,22.5,lgN(p)+(r-.5)*7.),smoothstep(r,r+.2,g*1.22)); }
+ vec3 lampioes(vec3 p,vec3 n){ vec3 s=vec3(0.); for(int i=0;i<5;i++){ vec4 l=uLamp[i]; if(l.w<.01) continue; vec3 d=l.xyz-p; float q=dot(d,d); s+=l.w*exp(-q*.028)*(.35+.65*max(dot(n,d)/sqrt(q+.01),0.)); } return s*vec3(1.,.66,.3)*2.3; }
+#endif
+`;
+export const ligaTempo = u => Object.assign(u, { uEstac: U.est, uNeve: U.neve, uMolhado: U.molhado, uNoite: U.noite, uLuz: U.luz, uLamp: U.lamp });
 export const TOM = `vec3 tomJogo(vec3 c){ c*=.97; float lu=dot(c,vec3(.3,.6,.1)); c=max(vec3(0.),mix(vec3(lu),c,1.05)); float x=min(c.r,min(c.g,c.b)); float o=x<.08?x-6.25*x*x:.04; c-=o; float p=max(c.r,max(c.g,c.b)); if(p<.72) return c; float n=1.-.28*.28/(p+.28-.72); c*=n/p; float g=1.-1./(.18*(p-n)+1.); return mix(c,vec3(n),g); }`;
 const C = THREE.ShaderChunk;
 C.tonemapping_pars_fragment = C.tonemapping_pars_fragment.replace('vec3 CustomToneMapping( vec3 color ) { return color; }', TOM + ' vec3 CustomToneMapping( vec3 color ) { return tomJogo(color*toneMappingExposure); }');
@@ -17,16 +34,24 @@ C.fog_fragment = `#ifdef USE_FOG
 // liga os uniformes comuns a qualquer material do three
 export function comum(m, extra, chave = '') {
   m.fog = true;
-  m.onBeforeCompile = s => { s.uniforms.uSol = U.sol; s.uniforms.uNevoaSol = U.corNevoaSol; s.uniforms.uTempo = U.tempo; s.uniforms.uVento = U.vento; s.uniforms.uHeroi = U.heroi; extra?.(s); if (!m.userData.cel && s.fragmentShader.includes('#include <lights_fragment_end>')) { s.uniforms.tNuvem = U.ruido; s.uniforms.uTempoN = U.tempo; s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\n uniform sampler2D tNuvem; uniform float uTempoN;').replace('#include <lights_fragment_end>', '#include <lights_fragment_end>\n' + GLSL_NUVEM); } };
+  m.onBeforeCompile = s => { s.uniforms.uSol = U.sol; s.uniforms.uNevoaSol = U.corNevoaSol; s.uniforms.uTempo = U.tempo; s.uniforms.uVento = U.vento; s.uniforms.uHeroi = U.heroi; ligaTempo(s.uniforms); extra?.(s); mundo(m, s); if (!m.userData.cel && s.fragmentShader.includes('#include <lights_fragment_end>')) { s.uniforms.tNuvem = U.ruido; s.uniforms.uTempoN = U.tempo; s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\n uniform sampler2D tNuvem; uniform float uTempoN;').replace('#include <lights_fragment_end>', '#include <lights_fragment_end>\n' + GLSL_NUVEM); } };
   m.customProgramCacheKey = () => 'fio' + chave; return m;
 }
+// neve no que olha para cima, chuva que escurece, lampiões à noite; personagens recebem a cor da hora
+function mundo(m, s) {
+  if (!s.fragmentShader.includes('#include <lights_lambert_fragment>')) return; const neva = m.userData.neva;
+  s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\n' + GLSL_TEMPO).replace('#include <lights_lambert_fragment>', `
+   vec3 pW=cameraPosition+vMundoF, nW=normalize((vec4(normal,0.)*viewMatrix).xyz);
+   ${neva ? `{ float kN=neve(pW.xz,texture2D(tNuvem,pW.xz*.13).r*.75)*smoothstep(.22,.6,nW.y+(texture2D(tNuvem,pW.xz*.9).r-.5)*.3)*step(.25,pW.y); diffuseColor.rgb=mix(diffuseColor.rgb*(1.-.28*uMolhado*smoothstep(-.3,.6,nW.y)),vec3(.90,.95,1.),kN); }` : ''}
+   #include <lights_lambert_fragment>`).replace('#include <lights_fragment_end>', '#include <lights_fragment_end>\n lampW=lampioes(pW,nW); reflectedLight.indirectDiffuse+=diffuseColor.rgb*lampW*.42;');
+}
 // sombra das nuvens passando devagar por cima de tudo
-const GLSL_NUVEM = `{ vec2 pN=(cameraPosition+vMundoF).xz*.0068+uTempoN*vec2(.0021,.0008); float nN=texture2D(tNuvem,pN).r*.8+texture2D(tNuvem,pN*3.1).r*.2; reflectedLight.directDiffuse*=mix(vec3(1.),vec3(.52,.55,.66),smoothstep(.53,.62,nN)); }`;
+const GLSL_NUVEM = `{ vec2 pN=(cameraPosition+vMundoF).xz*.0068+uTempoN*vec2(.0021,.0008); float nN=texture2D(tNuvem,pN).r*.8+texture2D(tNuvem,pN*3.1).r*.2; reflectedLight.directDiffuse*=mix(vec3(1.),vec3(.52,.55,.66),smoothstep(.53,.62,nN)*(1.-uNoite)); }`;
 export const GLSL_CONTRALUZ = `{ float nv=clamp(1.-dot(normal,normalize(vViewPosition)),0.,1.); vec3 cima=(vec4(normal,0.)*viewMatrix).xyz; outgoingLight+=diffuseColor.rgb*pow(nv,2.6)*(.25+.75*saturate(cima.y*.5+.6))*vec3(.62,.72,.85)*uContra; }`;
 // lustro: brilho do sol e reflexo do céu, mais forte em vinil, louça e verniz do que em pano
 export const GLSL_LUSTRO_F = `
 float lustro(float c){ return c>12.5&&c<13.5?.08:c>11.5&&c<12.5?.3:c>10.5&&c<11.5?1.:c>7.5&&c<8.5?.06:c>8.5&&c<9.5?.34:c>6.5&&c<7.5?.4:c>3.5&&c<4.5?.3:c>4.5&&c<5.5?.1:c>13.5?.1:.24; }
-vec3 ceuR(vec3 r){ float y=r.y; vec3 c=mix(vec3(.95,.93,.86),vec3(.30,.62,1.),smoothstep(.0,.75,y)); c=mix(vec3(.42,.40,.30),c,smoothstep(-.25,.05,y)); return c+vec3(1.,.92,.75)*smoothstep(.55,.8,sin(r.x*3.+1.)*.5+y*.6)*.35; }`;
+vec3 ceuR(vec3 r){ float y=r.y; vec3 c=mix(vec3(.95,.93,.86),vec3(.30,.62,1.),smoothstep(.0,.75,y)); c=mix(vec3(.42,.40,.30),c,smoothstep(-.25,.05,y)); return (c+vec3(1.,.92,.75)*smoothstep(.55,.8,sin(r.x*3.+1.)*.5+y*.6)*.35)*uLuz; }`;
 export const GLSL_LUSTRO = `
 #if NUM_DIR_LIGHTS > 0
 { vec3 Vv=normalize(vViewPosition), Lv=directionalLights[0].direction; float nv=clamp(dot(normal,Vv),0.,1.), nh=clamp(dot(normal,normalize(Vv+Lv)),0.,1.);
@@ -42,7 +67,7 @@ vec3 chapado(vec3 cor,vec3 luz,vec3 n){ float l=0.;
 #if NUM_DIR_LIGHTS > 0
  l=dot(luz,vec3(.333))/max(dot(directionalLights[0].color,vec3(.333))*.3183*dot(cor,vec3(.333)),1e-4);
 #endif
- return cor*mix(vec3(.97,.91,1.02),vec3(1.46,1.42,1.36),smoothstep(.3,.36,l)); }`;
+ return cor*(mix(vec3(.97,.91,1.02),vec3(1.46,1.42,1.36),smoothstep(.3,.36,l))*uLuz+lampW*.5); }`;
 export const contorno = (pele = false) => comum(new THREE.MeshBasicMaterial({ color: '#1c1024', side: THREE.BackSide }), s => {
   s.vertexShader = s.vertexShader.replace('#include <beginnormal_vertex>', '').replace('#include <common>', `#include <common>
 ${pele ? 'attribute vec4 aTec;' : ''}`).replace(/#if defined \( USE_ENVMAP \) \|\| defined \( USE_SKINNING \)[\s\S]*?#endif/, `${THREE.ShaderChunk.beginnormal_vertex}
@@ -56,7 +81,7 @@ let est = null; export const estampas = () => (est ??= criarEstampas());
 
 export function materialPano({ contra = 1, brilho = 0, corpo = false, cel = corpo } = {}) {
   const m = new THREE.MeshLambertMaterial({ color: 0xffffff }); const uDano = { value: 0 }, uTinge = { value: new THREE.Color(1, 1, 1) }, uBrilho = { value: brilho }, uSome = { value: 0 }, roupa = corpo ? { uRoupa: { value: new THREE.Color() }, uSapato: { value: new THREE.Color() }, uEst: { value: -1 }, uEscR: { value: 5 }, uTecS: { value: 11 } } : null;
-  m.userData = { cel, uDano, uTinge, uBrilho, uSome, ...roupa };
+  m.userData = { cel, neva: !cel, uDano, uTinge, uBrilho, uSome, ...roupa };
   return comum(m, s => {
     const e = estampas(); Object.assign(s.uniforms, { tCor: { value: e.cor }, tRel: { value: e.rel }, uDano, uTinge, uBrilho, uSome, uContra: { value: contra }, ...roupa });
     s.vertexShader = s.vertexShader.replace('#include <common>', `#include <common>
@@ -70,7 +95,7 @@ export function materialPano({ contra = 1, brilho = 0, corpo = false, cel = corp
       precision highp sampler2DArray; float vLustroAO=1.; ${GLSL_LUSTRO_F} uniform sampler2DArray tCor; uniform sampler2DArray tRel; uniform float uDano,uBrilho,uContra,uSome; uniform vec3 uTinge; uniform float uTempo;
       varying vec4 vCorP; varying vec3 vObj; varying vec3 vNObj; flat varying vec3 vTec; vec3 gRel; float gLustro,gCam; ${corpo ? 'uniform vec3 uRoupa,uSapato; uniform float uEst,uEscR;' : ''}`)
       .replace('#include <color_fragment>', `
-      { vec3 nO=normalize(vNObj+1e-4); vec3 w=pow(abs(nO),vec3(5.)); w/=w.x+w.y+w.z; float cam=floor(vTec.x+.5), escT=vTec.y; vec3 corV=vCorP.rgb; ${corpo ? 'if(uEst>-.5){ if(vTec.z>1.5) corV=uSapato; else if(vTec.z>.5){ corV=uRoupa; cam=uEst; escT=uEscR; } }' : ''} ${cel ? 'if(!(cam>.5&&cam<3.5||cam>6.5&&cam<7.5||cam>9.5&&cam<10.5)) cam=0.;' : ''} vec3 p=vObj*escT*.8; gCam=cam; gLustro=lustro(cam);
+      { vec3 nO=normalize(vNObj+1e-4); vec3 w=pow(abs(nO),vec3(5.)); w/=w.x+w.y+w.z; float cam=floor(vTec.x+.5), escT=vTec.y; vec3 corV=vCorP.rgb; ${corpo ? 'if(uEst>-.5){ if(vTec.z>1.5) corV=uSapato; else if(vTec.z>.5){ corV=uRoupa; cam=uEst; escT=uEscR; } }' : ''} ${cel ? 'if(!(cam>.5&&cam<3.5||cam>6.5&&cam<7.5||cam>9.5&&cam<10.5||cam>14.5)) cam=0.;' : ''} vec3 p=vObj*escT*.8; gCam=cam; gLustro=lustro(cam);
         vec4 a=texture(tCor,vec3(p.zy,cam)),b=texture(tCor,vec3(p.xz,cam)),c=texture(tCor,vec3(p.xy,cam)); vec4 e=a*w.x+b*w.y+c*w.z;
         vec3 ra=texture(tRel,vec3(p.zy,cam)).xyz-vec3(.502,.502,.627), rb=texture(tRel,vec3(p.xz,cam)).xyz-vec3(.502,.502,.627), rc=texture(tRel,vec3(p.xy,cam)).xyz-vec3(.502,.502,.627);
         gRel=vec3(0.,ra.y,ra.x)*w.x+vec3(rb.x,0.,rb.y)*w.y+vec3(rc.x,rc.y,0.)*w.z; float claro=1.+(ra.z*w.x+rb.z*w.y+rc.z*w.z)*.9;
@@ -83,7 +108,7 @@ export function materialPano({ contra = 1, brilho = 0, corpo = false, cel = corp
       .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
       normal=normalize(normal+normalize(normalMatrixF*(gRel+1e-5))*length(gRel)*.9);`)
       .replace('varying vec4 vCorP;', 'varying vec4 vCorP; varying mat3 normalMatrixF;')
-      .replace('#include <opaque_fragment>', (cel ? 'outgoingLight=chapado(diffuseColor.rgb,reflectedLight.directDiffuse,normal);' : GLSL_CONTRALUZ + GLSL_LUSTRO) + `outgoingLight=mix(outgoingLight,vec3(1.,.95,.85)*1.3,uDano); outgoingLight+=diffuseColor.rgb*uBrilho;\n#include <opaque_fragment>`)
+      .replace('#include <opaque_fragment>', (cel ? 'outgoingLight=chapado(diffuseColor.rgb,reflectedLight.directDiffuse,normal);' : GLSL_CONTRALUZ + GLSL_LUSTRO) + `outgoingLight=mix(outgoingLight,vec3(1.,.95,.85)*1.3,uDano); outgoingLight+=diffuseColor.rgb*uBrilho;${corpo ? '' : ' if(vTec.z>2.5) outgoingLight+=vec3(1.,.62,.24)*uNoite*1.5;'}\n#include <opaque_fragment>`)
       .replace('void main() {', (cel ? GLSL_CEL : '') + '\nvoid main() {');
     s.vertexShader = s.vertexShader.replace('varying vec4 vCorP;', 'varying vec4 vCorP; varying mat3 normalMatrixF;').replace('#include <defaultnormal_vertex>', `#include <defaultnormal_vertex>
       normalMatrixF=normalMatrix;

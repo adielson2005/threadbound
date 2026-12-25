@@ -118,6 +118,20 @@ Opcionais, sem inimigos e sem relógio. Cair no mar só devolve Nara ao último 
 - **Ilha dos Enigmas** (`src/enigmas.js`): *luz*, girar quatro espelhos até o raio tocar a estrela; *música*, repetir a ordem das cores em três rodadas; *blocos*, empurrar três blocos até as estrelas, com botão de recomeçar. Cada um solta um presente do Noel; os três abrem o baú do meio (coração extra).
 - **Ilha do Noel** (`src/noel.js`): na primeira conversa ele empresta o **trenó voador**, que viaja entre a Ilha do Noel, a praça, a Ilha dos Enigmas e a ilhota. Missão: seis presentes perdidos (dois nas travessias, três nos enigmas, um perto da Árvore do Céu), marcados no mapa em vermelho. A recompensa é a Roupa de Papai Noel; quem já comprou recebe 40 conchas. De tempos em tempos ele dá um mimo: vida cheia ou conchas.
 
+## Maré Alta, o mundo vivo [demo]
+
+A cidade se chama **Maré Alta**. Lugares: Praça do Cochicho, Praia da Chegada, Campo das Bolas, Morro do Moinho Rouco, Bosque dos Ipês, Clareira da Árvore do Céu, Rio Cochicho, Cachoeira do Bocejo, Lagoa do Espelho, Píer do Nó Cego, Ilhota do Cesto, Ilha da Friagem (sempre com neve), Ilha Quebra-Cuca e Ilha dos Cristais. O nome aparece na primeira visita e fica escrito no mapa.
+
+- **Tempo** (`src/tempo.js`): dia e noite, clima (sol, nublado, ventania, chuva, tempestade, neve) e as quatro estações. Cada estação muda a cor do chão e das copas, o que cai do céu e uma regra: no inverno a lagoa congela e escorrega; no outono o vento ajuda a planar. Depois do capítulo 1, a torre do relógio deixa escolher hora e estação.
+- **Água** (`src/agua.js`): ondas, espuma na beira, correnteza no rio, cachoeira, nadar e fôlego.
+- **Física** (`src/corpos.js`): caixotes, barris e destroços rodam no Jolt Physics (`vendor/jolt`, licença MIT). Se ele não carregar, uma conta simples assume.
+- **Catástrofes** (`src/catastrofes.js`): tempestade de raios, terremoto, onda gigante, Redemoinho do Saci, nevasca e chuva de estrelas. Todas avisam antes e dizem o que fazer.
+- **Loja** (`src/loja.js`, `src/visual.js`): 16 roupas, cabelos, chapéus, rastros, sombrinhas, espadas e melhorias. Só conchas do jogo; não há dinheiro de verdade.
+- **Personagens**: ao terminar o capítulo 1 abre o criador, para editar Nara e os moradores ou criar até seis do zero. Quem é criado também passa a morar na cidade.
+- **Povo** (`src/povo.js`): cinco moradores que andam, conversam e se abrigam. Até a Árvore do Céu, aparecem como "Alguém", porque esqueceram o próprio nome.
+- **Extras** (`src/extras.js`): três pedidos por dia no mural, pesca em quatro lugares (12 peixes), 14 feitos, poço dos desejos, mapa grande com viagem entre cadernos acesos e modo foto com poses. No aplicativo (Android 10 ou mais novo) a foto vai para a galeria.
+- **Som** (`src/som.js`): tudo é gerado na hora. Mar, rio, cachoeira, chuva e vento mudam conforme o lugar; passarinhos de dia, grilos e coruja à noite; música própria para a noite e o inverno.
+
 ## Rumo do projeto
 
 1. **Agora:** testar a demo em celular real e ajustar controle, câmera e desempenho.
@@ -128,5 +142,7 @@ Opcionais, sem inimigos e sem relógio. Cair no mar só devolve Nara ao último 
 ## Mapa do código
 
 `src/jogo.js` laço principal e câmera · `heroi.js` física e golpes · `fisica.js` colisões e vento · `mapa.js` relevo · `cenario.js` vila, mar, plantas e estrelas · `historia.js` missões, falas e fases · `inimigos.js` e `chefe.js` · `hud.js` controles e telas · `materiais.js` e `estampas.js` cores e estampas · `personagens.js` corpos, cabelo e roupas · `rosto.js` olhos, boca e expressões · `moradores.js` rotina dos moradores · `cadernos.js` pontos de salvar · `brinquedos.js` escorregador, circuito e bolas · `casca.js` colisão pela malha dos objetos (só para Nara; inimigos e câmera usam as formas simples de `fisica.js`) · `travessias.js`, `enigmas.js` e `noel.js` ilhas extras · `som.js` música e efeitos.
+
+`pecas.js` monta cada personagem com peças soltas (`dados/pecas.bin`, esculpidas por `ferramentas/pecas.py`), e `ferramentas/leves.mjs` faz com o meshoptimizer a versão de cada um com um terço dos triângulos, usada nos gráficos leves e nos moradores.
 
 `ferramentas/modelos.py` esculpe o cenário, `bonecos.py` esculpe os personagens no esqueleto, `gerar-apk.sh` monta o APK e `pagina-unica.js` junta tudo numa página só.
