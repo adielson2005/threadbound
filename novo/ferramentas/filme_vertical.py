@@ -9,7 +9,7 @@ Q, S, arq, fonte = sys.argv[1:5]; FPS, W, H = 24, 1080, 1920; PAUTA = 89; X0, Y0
 PAPEL, TINTA, CANETA = (246, 241, 230), (37, 34, 46), (43, 73, 184); P = json.load(open(arq))['planos']
 FALAS = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), '../dados/historia.json')))
 # centro do recorte em cada plano (fração da largura), no começo e no fim dele
-MEIO = {'ceu': (.5, .5), 'familia': (.49, .49), 'ravi': (.5, .5), 'nomes': (.44, .44), 'acorda': (.52, .56), 'praia': (.5, .56), 'ninguem': (.48, .48), 'avo': (.46, .5), 'bento': (.55, .55), 'mao': (.5, .5), 'verm': (.5, .5), 'azul': (.46, .5), 'amar': (.5, .52), 'duelo': (.52, .5), 'quem': (.5, .5), 'lado': (.5, .5), 'juntos': (.5, .5)}
+MEIO = {'ceu': (.5, .5), 'familia': (.49, .49), 'ravi': (.5, .5), 'nomes': (.44, .44), 'acorda': (.52, .56), 'praia': (.5, .56), 'ninguem': (.52, .52), 'avo': (.46, .5), 'bento': (.55, .55), 'mao': (.5, .5), 'verm': (.5, .5), 'azul': (.46, .5), 'amar': (.5, .52), 'duelo': (.52, .5), 'quem': (.5, .5), 'lado': (.5, .5), 'juntos': (.5, .5)}
 INI = np.cumsum([0] + [p[1] for p in P]); sv = lambda k: k * k * (3 - 2 * k); cl = lambda k: min(1, max(0, k))
 def meio(t):
     i = min(len(P) - 1, int(np.searchsorted(INI, t, 'right') - 1)); a, b = MEIO[P[i][0]]; m = a + (b - a) * sv(cl((t - INI[i]) / P[i][1]))
