@@ -67,5 +67,5 @@ jobs:
           R="$(xcrun simctl get_app_container "$ID" com.pavulagemstudios.quemlembradenara data)/Documents/resultado.json"
           for i in $(seq 1 70); do xcrun simctl io "$ID" screenshot "t/$(printf %02d $i).png" >/dev/null 2>&1 || true; [ -f "$R" ] && break; sleep 3; done
           cp "$R" t/resultado.json || echo '{"ok":false,"porque":"sem resultado"}' > t/resultado.json; cat t/resultado.json
-          for f in t/*.png; do sips -Z 1100 "$f" >/dev/null; done; zip -qr teste-iphone.zip t; gh release upload "$RASCUNHO" teste-iphone.zip --clobber
+          for f in t/*.png; do sips -Z 1100 -r 270 "$f" >/dev/null; done; zip -qr teste-iphone.zip t; gh release upload "$RASCUNHO" teste-iphone.zip --clobber
           python3 -c "import json; r=json.load(open('t/resultado.json')); raise SystemExit(0 if r['ok'] else 1)"
