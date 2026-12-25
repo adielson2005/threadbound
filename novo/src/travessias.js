@@ -21,12 +21,12 @@ export function criarTravessias(J, H, { concha }) {
   const firme = (x, y, z, r, c1, c2) => { const m = prato(new Pilha(), r, c1, c2).malha(mat); m.position.set(x, y, z); R.add(m); m.updateMatrixWorld(); solido(m.geometry, m.matrixWorld, { chao: false }); const g = Math.max(altura(x, z), -3); inflar(fixo, [[x, g - .4, z], [x, (g + y) / 2, z], [x, y - .6, z]], Math.min(.7, r * .38), [c2, BRAN], .9, 12); return cilindro(x, z, r + .1, y - .6, y, { plataforma: true }); };
   const arco = (x, y, z, rumo, cores) => { const p = []; for (let i = 0; i <= 14; i++) { const w = i / 14 * Math.PI, l = Math.cos(w) * 2.3; p.push([x + Math.cos(rumo) * l, y - .2 + Math.sin(w) * 4.1, z - Math.sin(rumo) * l]); } inflar(fixo, p, .4, cores, .8, 14); for (const l of [-2.3, 2.3]) { const X = x + Math.cos(rumo) * l, Z = z - Math.sin(rumo) * l; fixo.por(new THREE.TorusGeometry(.5, .2, 10, 18), AMAR, { pos: [X, y + .1, Z], rot: [Math.PI / 2, 0, 0] }); } fixo.por(bolaG(.46), AMAR, { pos: [x, y + 4.35, z] }); };
   const move = (f, x, y, z, dt) => { const d = Math.max(dt, .001); f.vx = (x - f.x) / d; f.vy = (y - f.y1) / d; f.vz = (z - f.z) / d; f.y0 += y - f.y1; f.x = x; f.y1 = y; f.z = z; };
-  const bate = (dx, dz, f = 9, up = 6.5) => { if (h.tombo > 0 || J.estado !== 'jogo') return; const d = Math.hypot(dx, dz) || 1; h.trombar(dx / d * f, up, dz / d * f); };
+  const bate = (dx, dz, f = 9, up = 6.5) => { if (h.tombo > 0 || h.inv > 0 || h.morta || J.estado !== 'jogo') return; const d = Math.hypot(dx, dz) || 1; h.trombar(dx / d * f, up, dz / d * f); };
 
   // ===== Rolos: do bosque à Ilha dos Enigmas =====
-  const Z = -2; arco(65.6, altura(65.6, Z), Z, Math.PI / 2, [ROXO, BRAN]); firme(70.2, 6.6, Z, 1.6, ROXO, LILA);
+  const Z = -2; arco(65.6, altura(65.6, Z), Z, Math.PI / 2, [ROXO, BRAN]); firme(69.3, 6.72, Z, 1.75, ROXO, LILA);
   const rolo = (x0, x1, y, r, cs) => { const P = new Pilha(), n = 7; for (let i = 0; i < n; i++) P.faces(new THREE.CylinderGeometry(r, r, (x1 - x0) / n, 24, 1, true).rotateZ(Math.PI / 2), (_, q) => (q + i * 2 >> 2) % 2 ? cs[0] : cs[1], { pos: [x0 + (i + .5) / n * (x1 - x0) - (x0 + x1) / 2, 0, 0], esc: 1 }); for (const l of [-1, 1]) P.por(new THREE.TorusGeometry(r * .9, .2, 10, 24), AMAR, { pos: [l * (x1 - x0) / 2, 0, 0], rot: [0, Math.PI / 2, 0] }).por(new THREE.CircleGeometry(r * .92, 24).rotateY(l * Math.PI / 2), BRAN, { pos: [l * (x1 - x0) / 2, 0, 0] }); const m = P.malha(mat); m.position.set((x0 + x1) / 2, y - r, Z); R.add(m); m.updateMatrixWorld(); solido(m.geometry, m.matrixWorld, { chao: false }); return { m, r, f: caixa((x0 + x1) / 2, Z, (x1 - x0) / 2, .62, 0, y - .5, y, { plataforma: true, move: true }) }; };
-  const rolos = [rolo(72.4, 79.4, 6.6, .85, [TURQ, BRAN])]; firme(81.9, 6.4, Z, 1.6, TURQ, '#8fe3dc');
+  const rolos = [rolo(71.7, 79.4, 6.6, .85, [TURQ, BRAN])]; firme(81.9, 6.4, Z, 1.6, TURQ, '#8fe3dc');
   const DX = 87.3, DY = 6.2, DR = 3.1, disco = prato(new Pilha(), DR, AMAR, '#ffe07a', BRAN, 10).malha(mat); disco.position.set(DX, DY, Z); R.add(disco); disco.updateMatrixWorld(); solido(disco.geometry, disco.matrixWorld, { chao: false }); inflar(fixo, [[DX, -3, Z], [DX, 1, Z], [DX, DY - .8, Z]], .85, [VERM, BRAN], .9, 14); const fD = cilindro(DX, Z, DR + .1, DY - .6, DY, { plataforma: true, move: true });
   const pb = new Pilha(); inflar(pb, [[-DR, .62, 0], [0, .62, 0], [DR, .62, 0]], .3, [VERM, BRAN], .7, 12); pb.por(new THREE.CylinderGeometry(.42, .55, 1.1, 18), TURQ, { pos: [0, .5, 0] }).por(bolaG(.45, 18, 12), AMAR, { pos: [0, 1.15, 0] }); const barra = pb.malha(mat); barra.position.set(DX, DY, Z); R.add(barra); cilindro(DX, Z, .5, DY - .1, DY + 1.3, { vaza: true });
   firme(92.6, 6.1, Z, 1.6, VERM, '#ff8a8f');
@@ -61,7 +61,7 @@ export function criarTravessias(J, H, { concha }) {
 
   let dR = 0, dD = 0;
   B.passo = (dt, t) => {
-    const joga = J.estado === 'jogo', px = h.p.x, py = h.p.y, pz = h.p.z;
+    const joga = J.estado === 'jogo' && !h.montada, px = h.p.x, py = h.p.y, pz = h.p.z;
     if (joga && !dR && px > 61 && px < 72 && Math.abs(pz - Z) < 6 && py > 5) { dR = 1; J.hud.dica('Travessia dos Rolos: ande contra o giro para não escorregar!'); }
     if (joga && !dD && px < -57 && pz < -21 && pz > -30 && py > 12) { dD = 1; J.hud.dica('Travessia Doce: o biscoito cai logo depois que você pisa!'); }
     if (B.tb) { const k = B.tb.userData.b = (B.tb.userData.b || 0) * Math.exp(-7 * dt); B.tb.scale.set(1 + k * .18, 1 - k * .4 * Math.cos(k * 9), 1 + k * .18); }

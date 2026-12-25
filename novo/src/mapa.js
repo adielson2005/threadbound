@@ -13,7 +13,7 @@ const ZONAS = [
 ];
 // caminhos: pontos [x, z, altura] e largura
 // pisos de pedra onde a grama não nasce: x, z, meia largura, meia fundura, redondo?
-export const PISOS = [[122, 2, 2.4, 2.4, 1], [121, 14.4, 5, 5, 1], [130.4, 3, 4.9, 4.9, 0]];
+export const PISOS = [[122, 2, 2.4, 2.4, 1], [121, 12.6, 4.8, 4.8, 1], [130.4, 3, 4.9, 4.9, 0]];
 export const noPiso = (x, z, f = .9) => PISOS.some(([X, Z, a, b, r]) => r ? Math.hypot(x - X, z - Z) < a + f : Math.abs(x - X) < a + f && Math.abs(z - Z) < b + f);
 export const CAMINHOS = [
   { l: 2.6, p: [[0, 60, 1.6], [2, 46, 2.6], [0, 38, 4], [0, 26, 4]] },

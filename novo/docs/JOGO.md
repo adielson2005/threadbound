@@ -24,11 +24,12 @@ Tema: ninguém some enquanto alguém lembra.
 | **Dona Celeste** [demo] | A avó que não lembra de Nara; dá a espada e a sombrinha | Óculos dourados, coque com flor, xale, vestido florido |
 | **Jatobá** [demo] | Cuida da Árvore do Céu e conta quem é Ravi | Barba branca, chapéu de palha, casaco verde |
 | **Nuvem** [demo] | Pônei alado, leva para o próximo capítulo | Crina colorida |
+| **Noel** [demo] | Perdeu os presentes quando o céu apagou; empresta o trenó voador | Roupa vermelha, barba branca, óculos dourados, luvas verdes |
 | **Zefa** | Capítulo 3, anotou o nome de todo mundo num caderno | A desenhar |
 
 Traço de desenho animado: contorno de tinta, cor chapada com sombra seca, cabeça grande, corpo fino e olhos enormes. O cenário usa o mesmo traço. Todos têm corpo inteiro animado e rosto vivo: piscam, seguem quem está perto com os olhos e mexem a boca ao falar. Nara se espreguiça, procura e dança quando fica parada, e festeja quando ganha algo.
 
-Roupas de Nara [demo]: Vestido Lilás, Chita Vermelha, Onda do Mar, Noite de São João, Luar de Ouro (com as 5 luas de ouro).
+Roupas de Nara [demo]: Vestido Lilás, Chita Vermelha, Onda do Mar, Noite de São João, Luar de Ouro (com as 5 luas de ouro) e Roupa de Papai Noel (de graça com os seis presentes do Noel, ou 60 conchas na barraca).
 
 ### Vilões
 
@@ -98,7 +99,7 @@ Cada fase apresenta uma ideia em lugar seguro, usa a ideia com risco, mistura co
 5. **Ilha dos Cristais:** Ravi, em três partes. Depois da luta ele reconhece a estrela no vestido.
 6. **Despedida:** a confissão de Bento, e Nuvem leva Nara para o Recife.
 
-**Cadernos dos Nomes** (`src/cadernos.js`), onde se salva: oito mesas com um caderno aberto (praia, praça, caminho e alto do moinho, píer, ilhota, bosque e Árvore do Céu). Nara escreve "Eu sou Nara", cinco estrelas se acendem na tela enquanto salva e a estrela do caderno fica acesa. A gravação acontece no começo da cena e é conferida; se falhar, o jogo avisa. Salvar enche os corações, e quem cai numa luta volta no caderno aceso mais perto (até 48 m). Só funcionam depois da conversa com Bento, que é quem diz o nome dela, e nunca no meio de uma briga.
+**Cadernos dos Nomes** (`src/cadernos.js`), onde se salva: dez mesas com um caderno aberto (praia, praça, caminho e alto do moinho, píer, ilhota, bosque, Árvore do Céu, Ilha do Noel e Ilha dos Enigmas). Nara escreve "Eu sou Nara", cinco estrelas se acendem na tela enquanto salva e a estrela do caderno fica acesa. A gravação acontece no começo da cena e é conferida; se falhar, o jogo avisa. Salvar enche os corações, e quem cai numa luta volta no caderno aceso mais perto (até 48 m). Só funcionam depois da conversa com Bento, que é quem diz o nome dela, e nunca no meio de uma briga.
 
 Extras: 5 luas de ouro, baús, telhados e uma ilhota.
 
@@ -106,6 +107,16 @@ Extras: 5 luas de ouro, baús, telhados e uma ilhota.
 - *Escorregador:* do platô do moinho até a praça. Dá para desviar para os lados e pular no meio.
 - *Circuito da Feira*, no campo leste: almofadas, ponte com três bolas que balançam, gira-gira com duas barras e o arco final, que guarda o melhor tempo.
 - *Bola da praça:* chutar, bater ou quicar em cima.
+
+### Ilhas extras [demo]
+
+Opcionais, sem inimigos e sem relógio. Cair no mar só devolve Nara ao último lugar firme.
+
+- **Travessia dos Rolos** (`src/travessias.js`), do bosque à Ilha dos Enigmas: rolo que gira, disco com barra, ponte dos martelos.
+- **Travessia Doce**, do platô do moinho à Ilha do Noel: biscoitos que caem 0,75 s depois de pisados e voltam, roda-gigante, prato que balança. As duas dão para passar sem a sombrinha.
+- **Canhões:** Ilha dos Enigmas para o bosque, Ilha do Noel para a ilhota e ilhota para a Ilha do Noel.
+- **Ilha dos Enigmas** (`src/enigmas.js`): *luz*, girar quatro espelhos até o raio tocar a estrela; *música*, repetir a ordem das cores em três rodadas; *blocos*, empurrar três blocos até as estrelas, com botão de recomeçar. Cada um solta um presente do Noel; os três abrem o baú do meio (coração extra).
+- **Ilha do Noel** (`src/noel.js`): na primeira conversa ele empresta o **trenó voador**, que viaja entre a Ilha do Noel, a praça, a Ilha dos Enigmas e a ilhota. Missão: seis presentes perdidos (dois nas travessias, três nos enigmas, um perto da Árvore do Céu), marcados no mapa em vermelho. A recompensa é a Roupa de Papai Noel; quem já comprou recebe 40 conchas. De tempos em tempos ele dá um mimo: vida cheia ou conchas.
 
 ## Rumo do projeto
 
@@ -116,6 +127,6 @@ Extras: 5 luas de ouro, baús, telhados e uma ilhota.
 
 ## Mapa do código
 
-`src/jogo.js` laço principal e câmera · `heroi.js` física e golpes · `fisica.js` colisões e vento · `mapa.js` relevo · `cenario.js` vila, mar, plantas e estrelas · `historia.js` missões, falas e fases · `inimigos.js` e `chefe.js` · `hud.js` controles e telas · `materiais.js` e `estampas.js` cores e estampas · `personagens.js` corpos, cabelo e roupas · `rosto.js` olhos, boca e expressões · `moradores.js` rotina dos moradores · `cadernos.js` pontos de salvar · `brinquedos.js` escorregador, circuito e bolas · `som.js` música e efeitos.
+`src/jogo.js` laço principal e câmera · `heroi.js` física e golpes · `fisica.js` colisões e vento · `mapa.js` relevo · `cenario.js` vila, mar, plantas e estrelas · `historia.js` missões, falas e fases · `inimigos.js` e `chefe.js` · `hud.js` controles e telas · `materiais.js` e `estampas.js` cores e estampas · `personagens.js` corpos, cabelo e roupas · `rosto.js` olhos, boca e expressões · `moradores.js` rotina dos moradores · `cadernos.js` pontos de salvar · `brinquedos.js` escorregador, circuito e bolas · `casca.js` colisão pela malha dos objetos (só para Nara; inimigos e câmera usam as formas simples de `fisica.js`) · `travessias.js`, `enigmas.js` e `noel.js` ilhas extras · `som.js` música e efeitos.
 
 `ferramentas/modelos.py` esculpe o cenário, `bonecos.py` esculpe os personagens no esqueleto, `gerar-apk.sh` monta o APK e `pagina-unica.js` junta tudo numa página só.

@@ -49,7 +49,7 @@ function terreno(cena) {
       float hh=vP.y+(R2.r-.5)*.9; cor=mix(areia,cor,smoothstep(1.45,1.8,hh));
       vec4 pd=texture(tCor,vec3(vP.xz*.2,9.)); vec3 pr=texture(tRel,vec3(vP.xz*.2,9.)).xyz-vec3(.502,.502,.627); vec3 trilha=mix(sqrt(vec3(.86,.62,.42)),sqrt(pd.rgb/max(pd.a,.01)),pd.a); trilha*=trilha*(1.+pr.z)*(.85+.3*R2.r);
       float bo=A.g+(R2.r-.5)*.3+(texture2D(tRuido,vP.xz*.5).r-.5)*.16, cm=smoothstep(.38,.5,bo); cor=mix(cor,vec3(.42,.30,.17)*(.8+.4*R2.r),smoothstep(.2,.4,bo)*.75*step(1.4,vP.y)); trilha=mix(trilha,cor*1.1,.35*smoothstep(.62,.72,R2.r)); cor=mix(cor,trilha,cm); re=mix(re,pr*1.25,cm);
-      float nv=neve(vP.xz,R2.r)*smoothstep(1.2,1.9,hh); vec3 cn=mix(vec3(.80,.90,1.),vec3(1.,.99,.96),smoothstep(.38,.6,R1.r+(R2.r-.5)*.3)); cor=mix(cor,cn,nv*(1.-cm*.72)); re*=1.-nv*.6; float brN=step(.93,texture2D(tRuido,vP.xz*1.7).a)*nv;
+      float nv=neve(vP.xz,R2.r)*smoothstep(1.2,1.9,hh); float on=sin(vP.x*.55+vP.z*.95+R1.r*9.)*.5+.5; vec3 cn=mix(vec3(.70,.84,1.),vec3(1.,.985,.95),smoothstep(.30,.62,R1.r*.62+on*.26+(R2.r-.5)*.35)); cor=mix(cor,cn,nv*(1.-cm*.72)); re*=1.-nv*.6; float brN=step(.93,texture2D(tRuido,vP.xz*1.7).a)*nv;
       // barranco: camadas de terra empilhadas
       float ing=smoothstep(.80,.70,vNo.y); float cy=vP.y*1.15+(R1.r-.5)*2.2, fa=floor(cy), fr=fract(cy); float kk=h1(vec2(fa,3.)); vec3 b1=kk<.25?vec3(.70,.42,.28):kk<.5?vec3(.80,.58,.38):kk<.75?vec3(.60,.35,.26):vec3(.86,.70,.50);
       b1*=(.62+.45*smoothstep(0.,.5,fr))*(.85+.3*R2.r); 
@@ -177,7 +177,7 @@ export function criarCenario(cena, nivel) {
   for (const [x, z, a] of [[-9.5, 27.5, .3], [9.6, 29, -.35], [15.5, 18.5, 1.57], [-15.5, 17.5, 1.57], [25, 31, .6], [-24, 33, -.5], [-27.5, 36, .8]]) { const q = por('cerca', x, z, { ry: a }); caixa(x, z, 1.55, .14, a, q.y - .5, q.y + .85, { vaza: true }); }
   for (const [x, z, a] of [[5.5, 9, 2.2], [-5.5, 9, .9], [6.2, 27, -2.2], [-6, 24.5, -.6], [-24, 7.5, 0], [25.5, 8, 3], [3.2, 44, 3.1], [-1.2, -13, 0], [-5, -27, 0], [5, -43, 2.6]]) { const q = por('poste', x, z, { ry: a, e: Math.hypot(x, z - 16) < 14 ? 1.75 : 1.12 }); cilindro(x, z, .2, q.y - 1, q.y + 3.2, { vaza: true }); }
   for (const [n, x, z, r, h] of [['barril', 13.6, 22, .5, 1.05], ['barril', 14.6, 21, .5, 1.05], ['caixote', 11.8, 24.4, .5, 1], ['barril', -15.4, 14.2, .5, 1.05], ['caixote', -54, 36.2, .5, 1], ['barril', -53, 31.8, .5, 1.05], ['caixote', 8, 62, .5, 1]]) { const q = por(n, x, z, { ry: x * 1.3 }); n === 'barril' ? cilindro(x, z, r, q.y - .5, q.y + h) : caixa(x, z, r, r, x * 1.3, q.y - .5, q.y + h); }
-  for (const [x, z, a] of [[1.9, 53, 0], [-16.5, 8.6, 3.6], [16.4, 8.6, -.5], [-2.6, 1, 1.4], [-17, 23.2, 2.9]]) por('placa', x, z, { ry: a });
+  for (const [x, z, a] of [[4.7, 53.6, -.35], [-16.5, 8.6, 3.6], [16.4, 8.6, -.5], [-2.6, 1, 1.4], [-17, 23.2, 2.9]]) por('placa', x, z, { ry: a });
   for (const [x, z, e, h] of [[-26, -12, 1, 2], [-24, -16.5, .8, 1.6], [32, -26, 1.25, 2.5], [59, -2, 1.1, 2.2], [-13, 58, 1, 2], [-98, 37, 1.5, 3], [14, -106, 1.3, 2.6], [-14, -121, 1.2, 2.4]]) { const q = por('vaso', x, z, { ry: x, e, dy: -.12 }); cilindro(x, z, e, q.y, q.y + h); }
   for (const [x, z, e] of [[-29, 14, 1.3], [27, 15, 1.1], [55, -24, 1.5], [-9, -36, 1.2], [13, -46, 1.3], [-56, -14, 1.2]]) { const q = por('arbusto', x, z, { ry: x, e }); cilindro(x, z, .85 * e, q.y - .5, q.y + 1.0 * e); }
   for (const [x, z, a] of [[34, 6, .4], [-14, -40, -.5], [62, -16, 1.4], [-116, 20, .5]]) { const q = por('cristal', x, z, { ry: a, rz: .1, dy: -.5, e: 1.15 }); cilindro(x, z, .55, q.y, q.y + 4); }

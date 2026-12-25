@@ -35,7 +35,7 @@ export function paredesFinas(p, r, v, alto = 1.62) {
     for (const s of viz) { if (!s.ativa || Math.hypot(s.x - p.x, s.z - p.z) > s.r + r || p.y > s.y + s.r || p.y + alto < s.y - s.r) continue; const M = malhaDe(s.geo), R = r / s.e; let fundo = 0;
       for (const h of ALT) { o.set(p.x, p.y + h, p.z).applyMatrix4(s.inv); M.cada(o.x - R, o.y - R, o.z - R, o.x + R, o.y + R, o.z + R, t => { M.tri(t); maisPerto(o, q); const D = d.subVectors(o, q).length(); if (D >= R || D < 1e-6) return; e1.subVectors(b, a); e2.subVectors(c, a); n.crossVectors(e1, e2); if (n.dot(d) < 0) return; // só o lado de fora
           d.transformDirection(s.m); const lado = Math.hypot(d.x, d.z); if (lado < .3) return; const f = (R - D) * s.e / Math.max(lado, .5); if (f > fundo) { fundo = f; melhor.set(d.x / lado, 0, d.z / lado); } }); }
-      if (fundo > 1e-4) { fundo = Math.min(fundo, r); p.x += melhor.x * fundo; p.z += melhor.z * fundo; achou = bateu = true; if (v) { const k = v.x * melhor.x + v.z * melhor.z; if (k < 0) { v.x -= melhor.x * k; v.z -= melhor.z * k; } } } }
+      if (fundo > 1e-4) { fundo = Math.min(fundo, r); p.x += melhor.x * fundo; p.z += melhor.z * fundo; achou = bateu = true; if (v) { const k = v.x * melhor.x + v.z * melhor.z; if (k < 0) { v.x -= melhor.x * k; v.z -= melhor.z * k; if (s.r < 1.7 && Math.hypot(v.x, v.z) < -k * .5) { const tx = -melhor.z, tz = melhor.x, l = (p.x - s.x) * tx + (p.z - s.z) * tz < 0 ? -1 : 1; v.x -= tx * l * k * .6; v.z -= tz * l * k * .6; } } } } }
     if (!achou) break; }
   return bateu;
 }
