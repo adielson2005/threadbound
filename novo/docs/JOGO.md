@@ -187,3 +187,18 @@ A cidade se chama **Maré Alta**. Lugares: Praça do Cochicho, Praia da Chegada,
 `pecas.js` monta cada personagem com peças soltas (`dados/pecas.bin`, esculpidas por `ferramentas/pecas.py`), e `ferramentas/leves.mjs` faz com o meshoptimizer a versão de cada um com um terço dos triângulos, usada nos gráficos leves e nos moradores.
 
 `ferramentas/modelos.py` esculpe o cenário do capítulo 1 e `recife.py` o do capítulo 2 (os dois usam `escultor.py`), `bonecos.py` esculpe os personagens no esqueleto, `gerar-apk.sh` monta o APK e `pagina-unica.js` junta tudo numa página só.
+
+## Pacotes
+
+Todos levam os mesmos arquivos do jogo (`ferramentas/juntar-www.sh`) e funcionam sem internet.
+
+| Onde | Como gerar | Sai em |
+|---|---|---|
+| Android | `sh novo/ferramentas/gerar-apk.sh` (Linux) | `build/QuemLembraDeNara.apk` |
+| Windows 10/11, 64 bits | `node novo/ferramentas/gerar-pc.js` (Linux) | `build/QuemLembraDeNara-Instalador.exe` |
+| iPhone e iPad, iOS 16.4 ou mais novo | `sh novo/ferramentas/gerar-ipa.sh ipa` (só no Mac) | `build/QuemLembraDeNara.ipa` |
+
+- **GitHub Actions** (`.github/workflows/pacotes.yml`, só roda quando o dono manda, na aba Actions, depois de estar na main) monta os do Windows e do iPhone, instala, joga um pouco em cada um e guarda tudo no rascunho de release `pacotes-2.0`. O repositório é público, então os arquivos **não** podem virar artefato nem release publicada sem o dono pedir.
+- **iPhone:** o IPA sai sem assinatura. Quem instala assina com a própria conta Apple (Sideloadly ou AltStore). TestFlight e App Store exigem a conta paga de desenvolvedor da Apple.
+- **Windows:** o instalador não é assinado, então o SmartScreen avisa na primeira vez. Jogos salvos ficam em `%APPDATA%\Quem Lembra de Nara` e continuam lá depois de desinstalar. F11 ou Alt+Enter troca a tela cheia.
+- **`--teste=pasta`** no aplicativo do Windows (e `--teste` no simulador do iPhone) abre, joga, salva e escreve `resultado.json`.

@@ -1,0 +1,9 @@
+{
+  "name": "quem-lembra-de-nara",
+  "productName": "Quem Lembra de Nara",
+  "version": "2.0.0",
+  "description": "Quem Lembra de Nara? Um jogo da Pavulagem Studios.",
+  "author": "Pavulagem Studios",
+  "main": "principal.js",
+  "private": true
+}

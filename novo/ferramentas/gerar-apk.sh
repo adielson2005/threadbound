@@ -6,9 +6,8 @@ set -e
 ANDROID_JAR=${ANDROID_JAR:-/usr/lib/android-sdk/platforms/android-23/android.jar}
 DX=${DX:-/usr/lib/android-sdk/build-tools/debian/dx}
 cd "$(dirname "$0")/../.."
-B=build/apk-demo; W="$B/assets/www"; rm -rf "$B"; mkdir -p "$W/novo" "$W/vendor/three/build" "$W/vendor/three/examples/jsm/loaders" "$W/vendor/three/examples/jsm/utils" "$W/vendor/jolt" "$B/classes" "$B/java"
-cp -r novo/index.html novo/src novo/dados novo/fontes "$W/novo/"; T=vendor/three
-cp vendor/jolt/* "$W/vendor/jolt/"; cp $T/build/three.module.js "$W/$T/build/"; cp $T/examples/jsm/loaders/GLTFLoader.js "$W/$T/examples/jsm/loaders/"; cp $T/examples/jsm/utils/BufferGeometryUtils.js "$W/$T/examples/jsm/utils/"
+B=build/apk-demo; W="$B/assets/www"; rm -rf "$B"; mkdir -p "$B/classes" "$B/java"
+sh novo/ferramentas/juntar-www.sh "$W"
 cp -r android/res "$B/res"; cp -r novo/android/res/. "$B/res/"
 sed -i 's/#2e231b/#000000/' "$B/res/values/estilos.xml" # preto, como o primeiro quadro da abertura
 sed "s/android:label=\"Fiapo\"/android:label=\"Quem Lembra de Nara?\"/; s/versionCode=\"1\"/versionCode=\"$(date +%y%m%d%H)\"/; s/versionName=\"1.0\"/versionName=\"2.0\"/" android/AndroidManifest.xml > "$B/AndroidManifest.xml"
