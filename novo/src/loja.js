@@ -86,5 +86,5 @@ export function criarLoja(J, guarda) {
       if (d.sorteia !== undefined) { const alt = L.alt; ed.look = acaso(); if (ed.fixo && ed.id !== 'nara') ed.look.alt = alt; prov(); h.festejar?.(.7); return editor(); }
       if (d.pronto !== undefined) { const nome = limpo(e.querySelector('h2 input')?.value.trim() || ''); if (ed.fixo) { T.ed[ed.id] = ed.look; if (ed.id === 'nara' && !T.quem) H.roupa = 'propria'; } else { const p = T.L.find(p => p.id === ed.id); if (p) Object.assign(p, { look: ed.look, nome: nome || p.nome }); else { T.L.push({ id: ed.id, nome: nome || 'Sem nome', look: ed.look }); J.contar?.('criar', ed.id); } } grava(); J.aplicarGente(); som('salvo'); h.festejar?.(1.4); return lista(); }
       if (d.p) { L[d.p] = d.v; if (d.p === 'roupa') { L.est = null; } h.festejar?.(.6); } else if (d.c) L[d.c] = d.v || null; else if (d.s) L[d.s] = +d.v; else if (d.e !== undefined) { L.est = d.e === '' ? null : +d.e; L.esc = ESTAMPAS.find(q => q[0] === L.est)?.[2] ?? 5; } prov(); editor(); }); }
-  const rotulos = () => document.querySelectorAll('[data-x=criador],[data-x=criador0]').forEach(b => { b.hidden = !T.livre; }); rotulos();
+  const rotulos = () => document.querySelectorAll('[data-x=criador],[data-x=criador0]').forEach(b => { b.hidden = !T.livre; }) || document.querySelector('#menu .lista').classList.toggle('cinco', !!T.livre); rotulos();
 }

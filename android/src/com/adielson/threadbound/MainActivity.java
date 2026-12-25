@@ -3,10 +3,16 @@ package com.adielson.threadbound;
 import android.app.Activity;
 import android.content.Intent;
 import android.content.res.AssetManager;
+import android.graphics.Bitmap;
+import android.graphics.BitmapFactory;
 import android.net.Uri;
+import android.os.Build;
 import android.os.Bundle;
+import android.provider.MediaStore;
+import android.util.Base64;
 import android.view.View;
 import android.view.WindowManager;
+import android.webkit.JavascriptInterface;
 import android.webkit.WebResourceRequest;
 import android.webkit.WebResourceResponse;
 import android.webkit.WebSettings;
@@ -29,7 +35,7 @@ public class MainActivity extends Activity {
         TIPOS.put("json", "application/json"); TIPOS.put("wasm", "application/wasm");
         TIPOS.put("png", "image/png"); TIPOS.put("jpg", "image/jpeg"); TIPOS.put("jpeg", "image/jpeg");
         TIPOS.put("ktx2", "image/ktx2"); TIPOS.put("woff2", "font/woff2"); TIPOS.put("svg", "image/svg+xml");
-        TIPOS.put("mp4", "video/mp4");
+        TIPOS.put("mp4", "video/mp4"); TIPOS.put("webp", "image/webp");
     }
 
     private WebView web;
@@ -48,6 +54,7 @@ public class MainActivity extends Activity {
         s.setAllowContentAccess(false);
         s.setTextZoom(100);                           // a fonte grande do sistema não desmonta o HUD
         s.setSupportZoom(false);
+        web.addJavascriptInterface(new Aparelho(), "Aparelho"); // só as páginas de dentro do APK abrem aqui
         web.setWebViewClient(new WebViewClient() {
             @Override
             public WebResourceResponse shouldInterceptRequest(WebView view, WebResourceRequest req) {
@@ -69,6 +76,19 @@ public class MainActivity extends Activity {
         telaCheia();
         if (estado == null) web.loadUrl("https://" + HOST + "/index.html");
         else web.restoreState(estado);
+    }
+
+    // o modo foto do jogo guarda na galeria; antes do Android 10 isso pediria permissão, então fica só no álbum
+    private class Aparelho {
+        @JavascriptInterface
+        public boolean foto(String base64) {
+            if (Build.VERSION.SDK_INT < 29) return false;
+            try {
+                byte[] b = Base64.decode(base64, Base64.DEFAULT);
+                Bitmap img = BitmapFactory.decodeByteArray(b, 0, b.length);
+                return img != null && MediaStore.Images.Media.insertImage(getContentResolver(), img, "Maré Alta", "Quem Lembra de Nara?") != null;
+            } catch (Exception e) { return false; }
+        }
     }
 
     private WebResourceResponse arquivo(String caminho) {

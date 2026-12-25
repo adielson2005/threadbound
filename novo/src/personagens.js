@@ -7,11 +7,11 @@ import { Rosto, ROSTOS } from './rosto.js';
 import { carregarPecas, montar, NARA } from './pecas.js';
 const EU = new THREE.Euler(), V = () => new THREE.Vector3(), a1 = V(), a2 = V(), a3 = V(), q1 = new THREE.Quaternion(), q2 = new THREE.Quaternion(), q3 = new THREE.Quaternion();
 let indice, buf; // malhas esculpidas
-function malhaDe(id, esqueleto) {
+function malhaDe(id, esqueleto, leve) {
   const p = indice[id], g = new THREE.BufferGeometry(), i16 = new Int16Array(buf, p.o, p.v * 14), i8 = new Int8Array(buf, p.o, p.v * 28), u8 = new Uint8Array(buf, p.o, p.v * 28), pos = new Float32Array(p.v * 3), os = new Uint8Array(p.v * 4), pe = new Uint8Array(p.v * 4), mapa = p.ossos.map(n => esqueleto.bones.findIndex(b => b.name.replace('mixamorig', '') === n));
   for (let i = 0; i < p.v; i++) { for (let j = 0; j < 3; j++) pos[i * 3 + j] = i16[i * 14 + j] / 32767 * p.e * 100; for (let j = 0; j < 4; j++) { os[i * 4 + j] = mapa[u8[i * 28 + 20 + j]]; pe[i * 4 + j] = u8[i * 28 + 24 + j]; } }
   g.setAttribute('position', new THREE.BufferAttribute(pos, 3)); g.setAttribute('normal', new THREE.InterleavedBufferAttribute(new THREE.InterleavedBuffer(i8, 28), 3, 8, true)); const ib = new THREE.InterleavedBuffer(u8, 28); g.setAttribute('aCor', new THREE.InterleavedBufferAttribute(ib, 4, 12, true)); g.setAttribute('aTec', new THREE.InterleavedBufferAttribute(ib, 4, 16, true));
-  g.setAttribute('skinIndex', new THREE.BufferAttribute(os, 4)); g.setAttribute('skinWeight', new THREE.BufferAttribute(pe, 4, true)); g.setIndex(new THREE.BufferAttribute(new Uint16Array(buf, p.i, p.f), 1)); g.userData.cabeca = p.cab; g.userData.escala = p.cabeca; return g;
+  g.setAttribute('skinIndex', new THREE.BufferAttribute(os, 4)); g.setAttribute('skinWeight', new THREE.BufferAttribute(pe, 4, true)); g.setIndex(new THREE.BufferAttribute(leve && p.f2 ? new Uint16Array(buf, p.i2, p.f2) : new Uint16Array(buf, p.i, p.f), 1)); g.userData.cabeca = leve && p.cab2 || p.cab; g.userData.escala = p.cabeca; return g;
 }
 // vira o osso para que a ponta dele (filho) aponte para a direção (mundo), com peso p
 export function mirar(osso, filho, dir, p = 1) {
@@ -30,11 +30,13 @@ export class Personagem {
   }
   // veste um visual feito de peças (ver pecas.js); o rosto só é refeito quando muda
   montar(L) {
-    this.visual = L; const g = montar(L, this.malha.skeleton), velha = this.malha.geometry; this.malha.geometry = this.contorno.geometry = g; velha.dispose(); this.material.userData.uEst.value = -1; this.alt = L.alt || 1;
+    this.visual = L; const g = montar(L, this.malha.skeleton, this.leve), velha = this.malha.geometry; this.malha.geometry = this.contorno.geometry = g; velha.dispose(); this.material.userData.uEst.value = -1; this.alt = L.alt || 1;
     const k = [L.olho, L.tamOlho, L.cilio, L.pele, L.corSob || L.corCabelo, L.cab, L.sob].join(); if (k !== this.chaveRosto) { this.chaveRosto = k; const r = ROSTOS.nara, t = L.tamOlho || 1, [c, y, w, e] = r.sob; this.rosto?.tirar(); const p = this.raiz.scale.x; this.raiz.scale.setScalar(1); this.raiz.updateMatrixWorld(true); this.rosto = new Rosto(this, 'nara', g, { iris: L.olho || r.iris, pele: L.pele || r.pele, cilio: L.cilio ?? 1, olho: [r.olho[0], r.olho[1], r.olho[2] * t, r.olho[3] * t * (t < .9 ? .94 : 1)], sob: [L.corSob || c, y - (1 - t) * .06, w * (L.sob === 2 ? 1.12 : 1), e * (L.sob === 2 ? 1.7 : L.sob === 0 ? .7 : 1)] }); this.raiz.scale.setScalar(p); }
     if (this.lenco) { const v = !!L.lenco; for (const f of this.lenco.fitas) f.m.visible = v; this.lenco.gola.visible = v; if (v) { this.lenco.material.color.set(L.lenco); this.lenco.material.emissive.set(L.lenco); } }
   }
-  restaurar() { const v = this.malha.geometry; this.malha.geometry = this.contorno.geometry = malhaDe(this.id, this.malha.skeleton); v.dispose(); this.rosto.tirar(); const p = this.raiz.scale.x; this.raiz.scale.setScalar(1); this.raiz.updateMatrixWorld(true); this.rosto = new Rosto(this, this.id, this.malha.geometry); this.raiz.scale.setScalar(p); this.chaveRosto = null; this.alt = 1; }
+  // versão leve (menos triângulos) para celular fraco ou para quem está longe
+  detalhe(leve) { if (!!this.leve === !!leve) return; this.leve = leve; this.chaveRosto = null; if (this.visual) this.montar(this.visual); else this.restaurar(); }
+  restaurar() { const v = this.malha.geometry; this.malha.geometry = this.contorno.geometry = malhaDe(this.id, this.malha.skeleton, this.leve); v.dispose(); this.rosto.tirar(); const p = this.raiz.scale.x; this.raiz.scale.setScalar(1); this.raiz.updateMatrixWorld(true); this.rosto = new Rosto(this, this.id, this.malha.geometry); this.raiz.scale.setScalar(p); this.chaveRosto = null; this.alt = 1; }
   // clipe que toca uma vez por cima da locomoção: de t0 a t1 (s), na velocidade v
   // soma um giro por cima do clipe (desfeito no quadro seguinte, para não acumular)
   somar(osso, x, y = 0, z = 0) { const o = this.ossos[osso]; if (!o) return; if (!this.mexidos.has(o)) this.mexidos.set(o, o.quaternion.clone()); o.quaternion.multiply(q1.setFromEuler(EU.set(x, y, z))); }
@@ -70,5 +72,5 @@ export class Lenco {
 }
 export async function carregarPersonagens(ler) {
   const [ix, b, eB, eR] = await Promise.all([ler('bonecos.json', 'json'), ler('bonecos.bin', 'bin'), ler('nara.glb', 'bin'), ler('ravi.glb', 'bin'), carregarPecas(ler)]); indice = ix; buf = b; const L = new GLTFLoader(), g = async (id, e) => new Personagem(await L.parseAsync(e.slice(0), ''), id), r = {};
-  for (const id of ['nara', 'bento', 'celeste', 'jatoba', 'noel']) r[id] = await g(id, eB); r.ravi = await g('ravi', eR); r.novo = async L => { const p = await g('nara', eB); p.montar(L); return p; }; return r;
+  for (const id of ['nara', 'bento', 'celeste', 'jatoba', 'noel']) r[id] = await g(id, eB); r.ravi = await g('ravi', eR); r.novo = async (L, leve) => { const p = await g('nara', eB); p.leve = leve; p.montar(L); return p; }; return r;
 }

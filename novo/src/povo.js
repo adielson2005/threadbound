@@ -24,7 +24,7 @@ export function criarPovo(J) {
   const livre = (x, z) => { if (altura(x, z) < 1.1 || Math.abs(altura(x + .7, z) - altura(x - .7, z)) > .8 || Math.abs(altura(x, z + .7) - altura(x, z - .7)) > .8 || aguaEm(x, z).n > altura(x, z) + .05) return false; a.set(x, altura(x, z), z); return !paredes(a, .5, 1.4); };
   const ponto = (n, m = 24) => { for (let i = 0; i < 24; i++) { const w = rnd(0, 6.283), d = 5 + Math.random() * m, x = LUGAR.praca[0] + Math.sin(w) * d, z = LUGAR.praca[1] + 4 + Math.cos(w) * d * 1.15; if (livre(x, z) && (!n || Math.hypot(x - n.x, z - n.z) > 5)) return [x, z]; } return [rnd(-3, 3), 30 + rnd(-3, 3)]; };
   async function cria(d, minha) {
-    const P = await J.gente.novo({ ...d.look }); if (minha !== geracao) return; const e = (d.look.alt || 1), g = P.raiz, [x, z] = ponto(); R.add(g); g.scale.setScalar(e); P.corpo.position.y = -.04;
+    const P = await J.gente.novo({ ...d.look }, J.conf.nivel !== 'lindo'); if (minha !== geracao) return; const e = (d.look.alt || 1), g = P.raiz, [x, z] = ponto(); R.add(g); g.scale.setScalar(e); P.corpo.position.y = -.04;
     const n = { g, P, d, id: d.id, nome: d.nome, x, z, y: altura(x, z), yaw: rnd(0, 6), r: 2.4, vel: 0, est: 'para', t: rnd(1, 5), fase: rnd(0, 9), par: null, preso: 0, f: cilindro(x, z, .38, 0, 0, { vaza: true }), e, rot: 'Falar', viu: 0 };
     n.fazer = () => falar(n); P.aposClipe = () => { const t = J.tempo + n.fase, fala = J.hud.quem === rotulo(n) || n.papo > 0; P.somar('Spine1', Math.sin(t * 2.2) * .03, Math.sin(t * .7) * .06, Math.sin(t * 1.1) * .04); P.somar('Head', fala ? Math.sin(t * 7) * .07 : Math.sin(t * 1.3) * .03, (n.gira || 0) + Math.sin(t * .8) * .08, Math.sin(t * 1.6) * .05); };
     W.L.push(n); H.maisUsos([n]); }

@@ -50,7 +50,6 @@ const E = {
   n1: t => sino(t, 72), n2: t => sino(t, 76), n3: t => sino(t, 79), n4: t => sino(t, 84),
   vento: t => chiado(t, .5, .22, 500, 'bandpass', efeitos, 1700),
   guizo: t => [0, .11, .22, .36].forEach((d, i) => { nota('triangle', 3100 + i % 2 * 420, t + d, .09, .07, efeitos); chiado(t + d, .05, .07, 8800, 'bandpass', efeitos, 8800, 6); }),
-  foto: t => { chiado(t, .03, .3, 3400, 'bandpass', efeitos, 3400, 2); chiado(t + .09, .05, .22, 2200, 'bandpass', efeitos, 2200, 2); },
   canhao: t => { nota('sine', 150, t, .5, .8, efeitos, 34); chiado(t, .4, .7, 900, 'lowpass', efeitos, 160); [86, 90, 93].forEach((n, i) => nota('triangle', f(n), t + .12 + i * .07, .2, .1, efeitos)); },
   fala: t => nota('square', 280 + Math.random() * 160, t, .045, .05, efeitos, undefined, 1500), botao: t => nota('triangle', 660, t, .07, .15, efeitos, 880), alerta: t => { nota('square', 740, t, .08, .13, efeitos); nota('square', 990, t + .09, .12, .13, efeitos); }, foice: t => { chiado(t, .2, .5, 4200, 'bandpass', efeitos, 7800, 5); nota('sawtooth', 1500, t, .1, .08, efeitos, 3000); }, estrondo: t => { nota('sine', 110, t, .6, .9, efeitos, 30); chiado(t, .5, .6, 260, 'lowpass'); }, vitoria: t => [62, 66, 69, 74, 78, 81, 86].forEach((n, i) => { nota('triangle', f(n + 12), t + i * .13, .9, .2, efeitos); nota('sawtooth', f(n), t + i * .13, .5, .05, efeitos, undefined, 1500); }),
 };
