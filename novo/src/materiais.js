@@ -2,8 +2,8 @@
 // da borda da sombra, como em pano), sombra colorida, contraluz do céu e névoa que toma a cor do sol.
 import * as THREE from 'three';
 import { criarEstampas } from './estampas.js';
-export const U = { tempo: { value: 0 }, sol: { value: new THREE.Vector3(.45, .62, .5).normalize() }, corNevoa: { value: new THREE.Color('#bfe3f2') }, corNevoaSol: { value: new THREE.Color('#ffe2b0') }, densidade: { value: .0052 }, vento: { value: 1 }, heroi: { value: new THREE.Vector3() }, tinta: { value: 0 } };
-export const TOM = `vec3 tomJogo(vec3 c){ c*=.97; float lu=dot(c,vec3(.3,.6,.1)); c=max(vec3(0.),mix(vec3(lu),c,.94)); float x=min(c.r,min(c.g,c.b)); float o=x<.08?x-6.25*x*x:.04; c-=o; float p=max(c.r,max(c.g,c.b)); if(p<.72) return c; float n=1.-.28*.28/(p+.28-.72); c*=n/p; float g=1.-1./(.18*(p-n)+1.); return mix(c,vec3(n),g); }`;
+export const U = { tempo: { value: 0 }, sol: { value: new THREE.Vector3(.45, .62, .5).normalize() }, corNevoa: { value: new THREE.Color('#bfe3f2') }, corNevoaSol: { value: new THREE.Color('#ffe2b0') }, densidade: { value: .0052 }, vento: { value: 1 }, heroi: { value: new THREE.Vector3() }, tinta: { value: 0 }, ruido: { value: null } };
+export const TOM = `vec3 tomJogo(vec3 c){ c*=.97; float lu=dot(c,vec3(.3,.6,.1)); c=max(vec3(0.),mix(vec3(lu),c,1.05)); float x=min(c.r,min(c.g,c.b)); float o=x<.08?x-6.25*x*x:.04; c-=o; float p=max(c.r,max(c.g,c.b)); if(p<.72) return c; float n=1.-.28*.28/(p+.28-.72); c*=n/p; float g=1.-1./(.18*(p-n)+1.); return mix(c,vec3(n),g); }`;
 const C = THREE.ShaderChunk;
 C.tonemapping_pars_fragment = C.tonemapping_pars_fragment.replace('vec3 CustomToneMapping( vec3 color ) { return color; }', TOM + ' vec3 CustomToneMapping( vec3 color ) { return tomJogo(color*toneMappingExposure); }');
 C.lights_lambert_pars_fragment = C.lights_lambert_pars_fragment.replace('float dotNL = saturate( dot( geometryNormal, directLight.direction ) );', 'float nl = dot( geometryNormal, directLight.direction ); float dotNL = mix(smoothstep(-.18,.95,nl),smoothstep(.02,.22,nl)*.86,.7);');
@@ -17,9 +17,11 @@ C.fog_fragment = `#ifdef USE_FOG
 // liga os uniformes comuns a qualquer material do three
 export function comum(m, extra, chave = '') {
   m.fog = true;
-  m.onBeforeCompile = s => { s.uniforms.uSol = U.sol; s.uniforms.uNevoaSol = U.corNevoaSol; s.uniforms.uTempo = U.tempo; s.uniforms.uVento = U.vento; s.uniforms.uHeroi = U.heroi; extra?.(s); };
+  m.onBeforeCompile = s => { s.uniforms.uSol = U.sol; s.uniforms.uNevoaSol = U.corNevoaSol; s.uniforms.uTempo = U.tempo; s.uniforms.uVento = U.vento; s.uniforms.uHeroi = U.heroi; extra?.(s); if (!m.userData.cel && s.fragmentShader.includes('#include <lights_fragment_end>')) { s.uniforms.tNuvem = U.ruido; s.uniforms.uTempoN = U.tempo; s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\n uniform sampler2D tNuvem; uniform float uTempoN;').replace('#include <lights_fragment_end>', '#include <lights_fragment_end>\n' + GLSL_NUVEM); } };
   m.customProgramCacheKey = () => 'fio' + chave; return m;
 }
+// sombra das nuvens passando devagar por cima de tudo
+const GLSL_NUVEM = `{ vec2 pN=(cameraPosition+vMundoF).xz*.0068+uTempoN*vec2(.0021,.0008); float nN=texture2D(tNuvem,pN).r*.8+texture2D(tNuvem,pN*3.1).r*.2; reflectedLight.directDiffuse*=mix(vec3(1.),vec3(.52,.55,.66),smoothstep(.53,.62,nN)); }`;
 export const GLSL_CONTRALUZ = `{ float nv=clamp(1.-dot(normal,normalize(vViewPosition)),0.,1.); vec3 cima=(vec4(normal,0.)*viewMatrix).xyz; outgoingLight+=diffuseColor.rgb*pow(nv,2.6)*(.25+.75*saturate(cima.y*.5+.6))*vec3(.62,.72,.85)*uContra; }`;
 // lustro: brilho do sol e reflexo do céu, mais forte em vinil, louça e verniz do que em pano
 export const GLSL_LUSTRO_F = `
@@ -54,7 +56,7 @@ let est = null; export const estampas = () => (est ??= criarEstampas());
 
 export function materialPano({ contra = 1, brilho = 0, corpo = false, cel = corpo } = {}) {
   const m = new THREE.MeshLambertMaterial({ color: 0xffffff }); const uDano = { value: 0 }, uTinge = { value: new THREE.Color(1, 1, 1) }, uBrilho = { value: brilho }, uSome = { value: 0 }, roupa = corpo ? { uRoupa: { value: new THREE.Color() }, uSapato: { value: new THREE.Color() }, uEst: { value: -1 }, uEscR: { value: 5 }, uTecS: { value: 11 } } : null;
-  m.userData = { uDano, uTinge, uBrilho, uSome, ...roupa };
+  m.userData = { cel, uDano, uTinge, uBrilho, uSome, ...roupa };
   return comum(m, s => {
     const e = estampas(); Object.assign(s.uniforms, { tCor: { value: e.cor }, tRel: { value: e.rel }, uDano, uTinge, uBrilho, uSome, uContra: { value: contra }, ...roupa });
     s.vertexShader = s.vertexShader.replace('#include <common>', `#include <common>

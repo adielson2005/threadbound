@@ -2,12 +2,12 @@
 // vigia o mar), reagem quando Nara chega e gesticulam quando falam.
 import * as THREE from 'three';
 import { altura } from './mapa.js';
-import { cilindro } from './fisica.js';
+import { cilindro, paredes } from './fisica.js';
 import { boneco } from './modelos.js';
 import { mirar } from './personagens.js';
 import { giraPara } from './heroi.js';
 const V = () => new THREE.Vector3(), b = V();
-const TIPO = { bento: { e: .76, abre: .1 }, celeste: { e: .97, abre: .22 }, jatoba: { e: 1.08, abre: .2 } };
+const TIPO = { bento: { e: .76, abre: .1 }, celeste: { e: .97, abre: .22 }, jatoba: { e: 1.08, abre: .2 }, noel: { e: 1.12, abre: .34 } };
 export function criarMorador(J, id, nome, x, z, olha, r = 2.7) {
   const P = J.gente[id], T = TIPO[id], g = P.raiz, y0 = altura(x, z); g.position.set(x, y0, z); g.rotation.y = olha; g.scale.setScalar(T.e); J.cenaRaiz.add(g); const f = cilindro(x, z, .42, y0 - 1, y0 + 1.6, { vaza: true });
   const n = { g, P, nome, x, z, yaw: olha, base: olha, r, fase: x, casa: { x, z }, rot: 0, vel: 0, pulo: 0, viu: false }; let bola = null, item = null, w = 0, tChute = 0;
@@ -16,7 +16,7 @@ export function criarMorador(J, id, nome, x, z, olha, r = 2.7) {
   n.passo = (dt, t) => {
     const h = J.heroi, O = P.ossos, dx = h.p.x - n.x, dz = h.p.z - n.z, d = Math.hypot(dx, dz), fala = J.hud.quem === nome, perto = d < 8 && Math.abs(h.p.y - g.position.y) < 4, alvo = {}; g.visible = d < 75; P.malha.castShadow = J.S.nivel.pos || d < 12; if (bola) bola.visible = g.visible; if (!g.visible) return; let vai = n.base, ritmo = 1; n.vel = 0;
     // rotina
-    if (bola && !n.parado && J.H.etapa > 0 && !perto && J.estado !== 'fala') { b.copy(n.bp).sub(n.g.position).setY(0); const D = b.length(); vai = Math.atan2(b.x, b.z); if (D > .55) { n.vel = Math.min(3.6, 1.2 + D * 1.6); n.x += Math.sin(n.yaw) * n.vel * dt; n.z += Math.cos(n.yaw) * n.vel * dt; } else if ((tChute -= dt) < 0) { tChute = .8; P.tocar('chute', { t0: .5, t1: 1.5, v: 2.4 }); const c = Math.atan2(n.casa.x + (Math.random() - .5) * 4 - n.x, n.casa.z + (Math.random() - .5) * 4 - n.z); n.bv.set(Math.sin(c) * 4.6, 3.4, Math.cos(c) * 4.6); } }
+    if (bola && !n.parado && J.H.etapa > 0 && !perto && J.estado !== 'fala') { b.copy(n.bp).sub(n.g.position).setY(0); const D = b.length(); vai = Math.atan2(b.x, b.z); if (D > .55) { n.vel = Math.min(3.6, 1.2 + D * 1.6); n.x += Math.sin(n.yaw) * n.vel * dt; n.z += Math.cos(n.yaw) * n.vel * dt; b.set(n.x, g.position.y, n.z); f.ativa = false; paredes(b, .34, 1.1); f.ativa = true; n.x = b.x; n.z = b.z; } else if ((tChute -= dt) < 0) { tChute = .8; P.tocar('chute', { t0: .5, t1: 1.5, v: 2.4 }); const c = Math.atan2(n.casa.x + (Math.random() - .5) * 4 - n.x, n.casa.z + (Math.random() - .5) * 4 - n.z); n.bv.set(Math.sin(c) * 4.6, 3.4, Math.cos(c) * 4.6); } }
     else if (perto || fala) vai = Math.atan2(dx, dz); else if (id === 'celeste') vai = n.base + (Math.sin(t * .35) > .2 ? 1.5 : 0); else if (id === 'jatoba') vai = n.base + Math.sin(t * .25) * .9;
     if (bola) { n.bv.y -= 14 * dt; n.bp.addScaledVector(n.bv, dt); const y = altura(n.bp.x, n.bp.z) + .24; if (n.bp.y < y) { n.bp.y = y; n.bv.y *= -.5; n.bv.x *= Math.exp(-1.6 * dt * 8); n.bv.z *= Math.exp(-1.6 * dt * 8); } const q = Math.hypot(h.p.x - n.bp.x, h.p.z - n.bp.z); if (q < .6 && q > .01) { n.bv.set((n.bp.x - h.p.x) / q * 6, 3.5, (n.bp.z - h.p.z) / q * 6); } if (Math.hypot(n.bp.x - n.casa.x, n.bp.z - n.casa.z) > 6 && n.bv.lengthSq() < 1) n.bv.set((n.casa.x - n.bp.x) * .6, 3, (n.casa.z - n.bp.z) * .6); bola.position.copy(n.bp); bola.rotation.x += n.bv.z * dt * 4; bola.rotation.z -= n.bv.x * dt * 4; f.x = n.x; f.z = n.z; }
     let q = (vai - n.yaw) % 6.283; if (q > 3.14) q -= 6.283; if (q < -3.14) q += 6.283; n.gira = (n.gira || 0) + (Math.max(-.6, Math.min(.6, q * .7)) - (n.gira || 0)) * Math.min(1, 9 * dt); n.yaw = giraPara(n.yaw, vai, Math.min(1, (n.vel ? 9 : 4) * dt)); 

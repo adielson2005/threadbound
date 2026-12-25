@@ -24,11 +24,12 @@ Tema: ninguém some enquanto alguém lembra.
 | **Dona Celeste** [demo] | A avó que não lembra de Nara; dá a espada e a sombrinha | Óculos dourados, coque com flor, xale, vestido florido |
 | **Jatobá** [demo] | Cuida da Árvore do Céu e conta quem é Ravi | Barba branca, chapéu de palha, casaco verde |
 | **Nuvem** [demo] | Pônei alado, leva para o próximo capítulo | Crina colorida |
+| **Noel** [demo] | Perdeu os presentes quando o céu apagou; empresta o trenó voador | Roupa vermelha, barba branca, óculos dourados, luvas verdes |
 | **Zefa** | Capítulo 3, anotou o nome de todo mundo num caderno | A desenhar |
 
 Traço de desenho animado: contorno de tinta, cor chapada com sombra seca, cabeça grande, corpo fino e olhos enormes. O cenário usa o mesmo traço. Todos têm corpo inteiro animado e rosto vivo: piscam, seguem quem está perto com os olhos e mexem a boca ao falar. Nara se espreguiça, procura e dança quando fica parada, e festeja quando ganha algo.
 
-Roupas de Nara [demo]: Vestido Lilás, Chita Vermelha, Onda do Mar, Noite de São João, Luar de Ouro (com as 5 luas de ouro).
+Roupas de Nara [demo]: Vestido Lilás, Chita Vermelha, Onda do Mar, Noite de São João, Luar de Ouro (com as 5 luas de ouro) e Roupa de Papai Noel (de graça com os seis presentes do Noel, ou 60 conchas na barraca).
 
 ### Vilões
 
@@ -48,7 +49,7 @@ Roupas de Nara [demo]: Vestido Lilás, Chita Vermelha, Onda do Mar, Noite de Sã
 | Atacar | Botão da espada; no ar, mergulho | Clique ou J |
 | Esquivar | Botão das setas duplas | Shift |
 | Laço de luz | Botão que aparece quando há onde prender | L ou Q |
-| Falar, abrir | Botão que aparece na tela | E |
+| Falar, abrir, salvar | Botão que aparece na tela | E |
 
 **Física.** A queda é mais pesada que a subida (36 contra 23 m/s²), soltar o pulo cedo faz um pulo baixo, e há uma pequena tolerância ao sair da borda (0,13 s) e ao apertar o pulo antes de tocar o chão (0,15 s). O laço é um pêndulo: soltar na subida guarda a velocidade. A sombrinha desce devagar e sobe nas colunas de vento. Tambores jogam para cima, e plataformas levam quem está nelas.
 
@@ -63,9 +64,10 @@ Uma ideia só: a letra de caneta com que Bento escreveu o nome de Nara na mão. 
 - **Durante o jogo** só aparece o que muda: corações pequenos; conchas quando o número muda; objetivo por alguns segundos, de volta se o jogador fica parado; alvos como pontos com a distância; o direcional só com o dedo na tela. Botões são círculos vazados. Espada e laço só existem quando servem.
 - **Pausa:** uma lista grande e, embaixo, objetivo, conchas e luas. **Configurações** em três abas que cabem sem rolar: Som (música, efeitos, vibração), Controles (câmera, tamanho dos botões, botões na esquerda) e Tela (gráficos, mapa). Os controles são riscos de caneta: linha, volta e visto. O menu inicial abre as mesmas.
 - **Ao abrir:** abertura da Pavulagem Studios (`dados/abertura.mp4`, um toque pula), tela de carregamento, menu. Sair para o menu não repete a abertura. No navegador, o som pede um toque antes.
-- **Filme do começo:** ao iniciar um jogo novo toca `dados/historia.mp4` (47 s, 720p), com legendas de `dados/historia.json` e botão Pular; se o vídeo falhar ou demorar, o jogo começa direto. Continuar um jogo salvo não passa pelo filme. O mesmo filme em 1080p é o trailer. As cenas são dirigidas em `ferramentas/filme.js`, gravadas quadro a quadro por `ferramentas/filmar.cjs`, e a trilha e os efeitos saem de `ferramentas/filme_som.py`. A voz do narrador é sintetizada (Qwen3-TTS, licença Apache 2.0) a partir de uma voz inventada, não de uma pessoa real; para usar uma gravação de verdade, troque o arquivo de voz e refaça o som.
+- **Tela de carregamento** (`src/carregando.js`): a vila à noite (`dados/carga.webp`, plano `capa` de `ferramentas/filme.js`) e nove estrelas que acendem com o que já chegou. É a mesma na entrada do jogo e antes do filme; só CSS anima, para não travar enquanto o mundo é montado.
+- **Filme do começo:** ao iniciar um jogo novo toca `dados/historia.mp4` (49 s, 720p), com legendas de `dados/historia.json` e botão Pular (que também aparece se o download passar de 5 s); se o vídeo falhar ou demorar demais, o jogo começa direto. Continuar um jogo salvo não passa pelo filme. O mesmo filme em 1080p é o trailer. As cenas são dirigidas em `ferramentas/filme.js`, gravadas quadro a quadro por `ferramentas/filmar.cjs`, emendadas por `ferramentas/filme_junta.py` (estrela, tinta, corte, clarão, chicote), e a trilha e os efeitos saem de `ferramentas/filme_som.py`. A voz do narrador é sintetizada (Kokoro e Qwen3-TTS, licença Apache 2.0, sotaque brasileiro) a partir de uma voz inventada, não de uma pessoa real; para usar uma gravação de verdade, troque o arquivo de voz e refaça o som.
 - **Menu:** Jogar (Novo jogo ou Salvos), Configurações, Créditos e Sair.
-- **Salvos:** três vagas (`fiapo2-save-1` a `-3`). O jogo salva sozinho a cada avanço, em "Salvar e sair" e quando o aplicativo vai para o fundo. Jogo novo usa a primeira vaga livre; com as três cheias, pergunta qual apagar e confirma.
+- **Salvos:** três vagas (`fiapo2-save-1` a `-3`). O jogador salva nos Cadernos dos Nomes; além disso, o jogo salva sozinho a cada avanço, em "Salvar e sair" e quando o aplicativo vai para o fundo. Jogo novo usa a primeira vaga livre; com as três cheias, pergunta qual apagar e confirma.
 - **Dificuldade** (`dificuldade.js`), escolhida no começo de cada jogo: muda corações, força dos golpes, tempo do aviso dos inimigos e quantos atacam juntos.
 - **Gráficos** trocam na hora, sem recarregar.
 - Funciona deitado e em pé.
@@ -97,12 +99,24 @@ Cada fase apresenta uma ideia em lugar seguro, usa a ideia com risco, mistura co
 5. **Ilha dos Cristais:** Ravi, em três partes. Depois da luta ele reconhece a estrela no vestido.
 6. **Despedida:** a confissão de Bento, e Nuvem leva Nara para o Recife.
 
+**Cadernos dos Nomes** (`src/cadernos.js`), onde se salva: dez mesas com um caderno aberto (praia, praça, caminho e alto do moinho, píer, ilhota, bosque, Árvore do Céu, Ilha do Noel e Ilha dos Enigmas). Nara escreve "Eu sou Nara", cinco estrelas se acendem na tela enquanto salva e a estrela do caderno fica acesa. A gravação acontece no começo da cena e é conferida; se falhar, o jogo avisa. Salvar enche os corações, e quem cai numa luta volta no caderno aceso mais perto (até 48 m). Só funcionam depois da conversa com Bento, que é quem diz o nome dela, e nunca no meio de uma briga.
+
 Extras: 5 luas de ouro, baús, telhados e uma ilhota.
 
 **Brinquedos infláveis** (opcionais, empurram e não tiram vida):
 - *Escorregador:* do platô do moinho até a praça. Dá para desviar para os lados e pular no meio.
 - *Circuito da Feira*, no campo leste: almofadas, ponte com três bolas que balançam, gira-gira com duas barras e o arco final, que guarda o melhor tempo.
 - *Bola da praça:* chutar, bater ou quicar em cima.
+
+### Ilhas extras [demo]
+
+Opcionais, sem inimigos e sem relógio. Cair no mar só devolve Nara ao último lugar firme.
+
+- **Travessia dos Rolos** (`src/travessias.js`), do bosque à Ilha dos Enigmas: rolo que gira, disco com barra, ponte dos martelos.
+- **Travessia Doce**, do platô do moinho à Ilha do Noel: biscoitos que caem 0,75 s depois de pisados e voltam, roda-gigante, prato que balança. As duas dão para passar sem a sombrinha.
+- **Canhões:** Ilha dos Enigmas para o bosque, Ilha do Noel para a ilhota e ilhota para a Ilha do Noel.
+- **Ilha dos Enigmas** (`src/enigmas.js`): *luz*, girar quatro espelhos até o raio tocar a estrela; *música*, repetir a ordem das cores em três rodadas; *blocos*, empurrar três blocos até as estrelas, com botão de recomeçar. Cada um solta um presente do Noel; os três abrem o baú do meio (coração extra).
+- **Ilha do Noel** (`src/noel.js`): na primeira conversa ele empresta o **trenó voador**, que viaja entre a Ilha do Noel, a praça, a Ilha dos Enigmas e a ilhota. Missão: seis presentes perdidos (dois nas travessias, três nos enigmas, um perto da Árvore do Céu), marcados no mapa em vermelho. A recompensa é a Roupa de Papai Noel; quem já comprou recebe 40 conchas. De tempos em tempos ele dá um mimo: vida cheia ou conchas.
 
 ## Rumo do projeto
 
@@ -113,6 +127,6 @@ Extras: 5 luas de ouro, baús, telhados e uma ilhota.
 
 ## Mapa do código
 
-`src/jogo.js` laço principal e câmera · `heroi.js` física e golpes · `fisica.js` colisões e vento · `mapa.js` relevo · `cenario.js` vila, mar, plantas e estrelas · `historia.js` missões, falas e fases · `inimigos.js` e `chefe.js` · `hud.js` controles e telas · `materiais.js` e `estampas.js` cores e estampas · `personagens.js` corpos, cabelo e roupas · `rosto.js` olhos, boca e expressões · `moradores.js` rotina dos moradores · `brinquedos.js` escorregador, circuito e bolas · `som.js` música e efeitos.
+`src/jogo.js` laço principal e câmera · `heroi.js` física e golpes · `fisica.js` colisões e vento · `mapa.js` relevo · `cenario.js` vila, mar, plantas e estrelas · `historia.js` missões, falas e fases · `inimigos.js` e `chefe.js` · `hud.js` controles e telas · `materiais.js` e `estampas.js` cores e estampas · `personagens.js` corpos, cabelo e roupas · `rosto.js` olhos, boca e expressões · `moradores.js` rotina dos moradores · `cadernos.js` pontos de salvar · `brinquedos.js` escorregador, circuito e bolas · `casca.js` colisão pela malha dos objetos (só para Nara; inimigos e câmera usam as formas simples de `fisica.js`) · `travessias.js`, `enigmas.js` e `noel.js` ilhas extras · `som.js` música e efeitos.
 
 `ferramentas/modelos.py` esculpe o cenário, `bonecos.py` esculpe os personagens no esqueleto, `gerar-apk.sh` monta o APK e `pagina-unica.js` junta tudo numa página só.

@@ -11,6 +11,7 @@ export const ROUPAS = {
   mar: { nome: 'Onda do Mar', cor: '#1f83c4', est: 3, esc: 5, sapato: '#ffffff', lenco: '#ff7a5a', preco: 20 },
   junina: { nome: 'Noite de São João', cor: '#f0842a', est: 2, esc: 4.5, sapato: '#6b4aa0', lenco: '#6b4aa0', preco: 25 },
   ouro: { nome: 'Luar de Ouro', cor: '#f2b01e', est: 7, esc: 2.4, sapato: '#b3123b', lenco: '#b3123b', preco: -1 },
+  noel: { nome: 'Roupa de Papai Noel', cor: null, malha: 'naranoel', sapato: null, lenco: '#3f8f56', preco: 60, missao: true },
 };
 let indice, buf; // malhas esculpidas
 function malhaDe(id, esqueleto) {
@@ -34,7 +35,7 @@ export class Personagem {
     this.pesos = {}; this.atual = null; this.camada = null;
     this.mexidos = new Map(); this.raiz.updateMatrixWorld(true); this.rosto = new Rosto(this, id, this.malha.geometry); this.mola = [V(), V(), V()]; this.cabecaAnt = null;
   }
-  vestir(id) { const r = ROUPAS[id], u = this.material.userData; u.uEst.value = r.cor ? r.est : -1; if (r.cor) { u.uRoupa.value.set(r.cor); u.uSapato.value.set(r.sapato); u.uEscR.value = r.esc; } this.lenco?.material.color.set(r.lenco); this.lenco?.material.emissive.set(r.lenco); }
+  vestir(id) { const r = ROUPAS[id] || ROUPAS.lilas, u = this.material.userData; if (this.id === 'nara') { const m = r.malha || 'nara'; this.malhas ??= { nara: this.malha.geometry }; this.malha.geometry = this.contorno.geometry = this.malhas[m] ??= malhaDe(m, this.malha.skeleton); } u.uEst.value = r.cor ? r.est : -1; if (r.cor) { u.uRoupa.value.set(r.cor); u.uSapato.value.set(r.sapato); u.uEscR.value = r.esc; } this.lenco?.material.color.set(r.lenco); this.lenco?.material.emissive.set(r.lenco); }
   // clipe que toca uma vez por cima da locomoção: de t0 a t1 (s), na velocidade v
   // soma um giro por cima do clipe (desfeito no quadro seguinte, para não acumular)
   somar(osso, x, y = 0, z = 0) { const o = this.ossos[osso]; if (!o) return; if (!this.mexidos.has(o)) this.mexidos.set(o, o.quaternion.clone()); o.quaternion.multiply(q1.setFromEuler(EU.set(x, y, z))); }
@@ -70,5 +71,5 @@ export class Lenco {
 }
 export async function carregarPersonagens(ler) {
   const [ix, b, eB, eR] = await Promise.all([ler('bonecos.json', 'json'), ler('bonecos.bin', 'bin'), ler('nara.glb', 'bin'), ler('ravi.glb', 'bin')]); indice = ix; buf = b; const L = new GLTFLoader(), g = async (id, e) => new Personagem(await L.parseAsync(e.slice(0), ''), id), r = {};
-  for (const id of ['nara', 'bento', 'celeste', 'jatoba']) r[id] = await g(id, eB); r.ravi = await g('ravi', eR); return r;
+  for (const id of ['nara', 'bento', 'celeste', 'jatoba', 'noel']) r[id] = await g(id, eB); r.ravi = await g('ravi', eR); return r;
 }
