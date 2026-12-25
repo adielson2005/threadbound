@@ -753,14 +753,14 @@ def sapo():
 
 def fazer(n): return n, [dict(p.malha(), piv=p.piv) for p in M[n]()]
 
-if __name__ == '__main__':
-    aqui = os.path.dirname(os.path.abspath(__file__)); cache = os.environ.get('CACHE', '/tmp/escultura.pkl')
+def exportar(M, fazer, base='modelos', nomes=None):
+    aqui = os.path.dirname(os.path.abspath(__file__)); cache = os.environ.get('CACHE', f'/tmp/escultura{"" if base == "modelos" else "_" + base}.pkl')
     tudo = pickle.load(open(cache, 'rb')) if os.path.exists(cache) else {}
-    nomes = sys.argv[1:] or list(M)
+    nomes = nomes or list(M)
     with Pool(4) as pool:
         for n, r in pool.imap_unordered(fazer, nomes): tudo[n] = r; print(n, sum(len(x['F']) for x in r), flush=True)
     tudo = {k: v for k, v in tudo.items() if k in M}; pickle.dump(tudo, open(cache, 'wb'))
-    bin_, json_ = os.path.join(aqui, '../dados/modelos.bin'), os.path.join(aqui, '../dados/modelos.json')
+    bin_, json_ = os.path.join(aqui, f'../dados/{base}.bin'), os.path.join(aqui, f'../dados/{base}.json')
     blob = bytearray(); idx = {}
     if set(M) - set(tudo):  # sem tudo no cache: aproveita o arquivo pronto e troca (no fim) só os pedidos
         idx = json.load(open(json_)); blob = bytearray(open(bin_, 'rb').read()); tudo = {n: tudo[n] for n in nomes}
@@ -778,3 +778,5 @@ if __name__ == '__main__':
             idx[n].append(dict(n=p['nome'], o=o, v=nv, i=oi, f=len(p['F']) * 3, e=round(e, 5), p=[round(float(x), 4) for x in p['piv']]))
     open(bin_, 'wb').write(blob); json.dump(idx, open(json_, 'w'), separators=(',', ':'))
     print('total', len(blob) // 1024, 'KB', len(idx), 'modelos')
+
+if __name__ == '__main__': exportar(M, fazer, 'modelos', sys.argv[1:])

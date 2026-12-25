@@ -72,13 +72,14 @@ export function criarAgua(cena, { texAlt, texRuido, uvAlt, chao, nivel }) {
       c=mix(c,vec3(1.,.99,.97)*uLuz,clamp(e,0.,.93)); float al=mix(smoothstep(.0,.35,prof)*.82+.12,.9,qd); al=max(al,clamp(e,0.,.95));
       float gelo=smoothstep(.42,.62,uNeve)*lg; { vec2 p=vP.xz*.5; float r1=texture2D(tRuido,p*.23).r, tr=smoothstep(.022,.0,abs(texture2D(tRuido,p*.11).r-.5))+smoothstep(.014,.0,abs(texture2D(tRuido,p*.19+.3).r-.47)); vec3 ge=mix(vec3(.60,.82,.95),vec3(.86,.95,1.),smoothstep(.35,.65,r1)); ge=mix(ge,vec3(1.),clamp(tr,0.,1.)*.7); ge=ge*uLuz+uCorSol*pow(max(dot(normalize(vec3(g.x*.2,3.,g.y*.2)),hv),0.),90.)*.8; ge=mix(ge,ceuAgua(reflect(-v,vec3(0.,1.,0.))),pow(1.-max(v.y,0.),3.)*.5); c=mix(c,ge,gelo); al=mix(al,.97,gelo); }
       ${NEVOA.replace('NEV', '1.')} ${FIM}` });
+  if (RIO.length) {
   const P = [], K = [], I = [], qdo = i => i >= 0 && RIO[i][2] - RIO[i + 1]?.[2] > 1.2;
   RIO.forEach((q, i) => { const a = RIO[Math.max(0, i - 1)], b = RIO[Math.min(RIO.length - 1, i + 1)], l = Math.hypot(b[0] - a[0], b[1] - a[1]), nx = -(b[1] - a[1]) / l, nz = (b[0] - a[0]) / l, w = q[3] + .9; for (let k = 0; k <= 6; k++) { const u = k / 3 - 1; P.push(q[0] + nx * w * u, q[2], q[1] + nz * w * u); K.push(q[4], u * w, 0, 0); } if (i && !qdo(i - 1)) for (let k = 0; k < 6; k++) { const o = (i - 1) * 7 + k; I.push(o, o + 7, o + 1, o + 1, o + 7, o + 8); } });
   // cachoeira: a lâmina sai do planalto, faz a curva e cai na poça
   { const o = P.length / 3, Q = QUEDA, n = 12, s0 = RIO.find(q => Math.abs(q[0] - Q.x) < .1)?.[4] || 0; for (let i = 0; i <= n; i++) { const t = i / n, y = Q.y0 - (Q.y0 - Q.y1) * t ** 1.7, x = Q.x + .5 - 2.3 * Math.sqrt(t) - .25; for (let k = 0; k <= 6; k++) { const u = k / 3 - 1; P.push(x - (1 - u * u) * .25 * t, y - (i === n ? .1 : 0), Q.z + u * (Q.larg + .15 + t * .25)); K.push(s0 + t * 6, u * 2, suave(0, .22, t), 0); } if (i) for (let k = 0; k < 6; k++) { const e = o + (i - 1) * 7 + k; I.push(e, e + 7, e + 1, e + 1, e + 7, e + 8); } } }
   { const o = P.length / 3, L = LAGOA, n = 44, an = 7; P.push(L.x, L.n, L.z); K.push(0, 0, 0, 1); for (let r = 1; r <= an; r++) for (let i = 0; i < n; i++) { const a = i / n * 6.2832, R = (L.r + 1.8) * r / an; P.push(L.x + Math.cos(a) * R, L.n, L.z + Math.sin(a) * R); K.push(0, 0, 0, 1); const j = (i + 1) % n, e = o + 1 + (r - 1) * n; if (r === 1) I.push(o, e + j, e + i); else I.push(e - n + i, e - n + j, e + i, e + i, e - n + j, e + j); } }
-  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('aF', new THREE.Float32BufferAttribute(K, 4)); g.setIndex(I); g.computeBoundingSphere(); const doce = new THREE.Mesh(g, mDoce); doce.renderOrder = 2; cena.add(doce);
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('aF', new THREE.Float32BufferAttribute(K, 4)); g.setIndex(I); g.computeBoundingSphere(); const doce = new THREE.Mesh(g, mDoce); doce.renderOrder = 2; cena.add(doce); A.doce = doce; }
   A.passo = c => { const p = 2; mar.position.set(Math.round(c.x / p) * p, 0, Math.round(c.z / p) * p); };
   A.trocar = n => { mMar.defines = n.pos ? { REFLEXO: 1 } : {}; mMar.needsUpdate = true; mar.geometry.dispose(); mar.geometry = G(n.pos ? 170 : 104); };
-  A.mar = mar; A.doce = doce; return A;
+  A.mar = mar; return A;
 }

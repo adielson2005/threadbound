@@ -1,11 +1,11 @@
-// Carrega os modelos esculpidos (dados/modelos.bin): cada um é uma lista de peças com pivô.
+// Carrega os modelos esculpidos (dados/modelos.bin e, no recife, dados/recife.bin): cada um é uma lista de peças com pivô.
 import * as THREE from 'three';
 import { contorno, materialPano } from './materiais.js';
-let indice, buf; const geos = new Map(); export const PANO = materialPano();
-export async function carregarModelos(ler) { [indice, buf] = await Promise.all([ler('modelos.json', 'json'), ler('modelos.bin', 'bin')]); }
+const indice = {}, geos = new Map(); export const PANO = materialPano();
+export async function carregarModelos(ler, ...bases) { for (const b of ['modelos', ...bases]) { const [i, buf] = await Promise.all([ler(b + '.json', 'json'), ler(b + '.bin', 'bin')]); for (const n in i) { for (const p of i[n]) p.buf = buf; indice[n] = i[n]; } } }
 export function geometria(nome, k = 0) {
   const ch = nome + k; if (geos.has(ch)) return geos.get(ch);
-  const p = indice[nome][k], g = new THREE.BufferGeometry(), i16 = new Int16Array(buf, p.o, p.v * 10), i8 = new Int8Array(buf, p.o, p.v * 20), u8 = new Uint8Array(buf, p.o, p.v * 20);
+  const p = indice[nome][k], buf = p.buf, g = new THREE.BufferGeometry(), i16 = new Int16Array(buf, p.o, p.v * 10), i8 = new Int8Array(buf, p.o, p.v * 20), u8 = new Uint8Array(buf, p.o, p.v * 20);
   const pos = new Float32Array(p.v * 3); for (let i = 0; i < p.v; i++) for (let j = 0; j < 3; j++) pos[i * 3 + j] = i16[i * 10 + j] / 32767 * p.e;
   g.setAttribute('position', new THREE.BufferAttribute(pos, 3));
   g.setAttribute('normal', new THREE.InterleavedBufferAttribute(new THREE.InterleavedBuffer(i8, 20), 3, 8, true));
