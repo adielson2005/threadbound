@@ -7,7 +7,7 @@ import { materialPano, U } from './materiais.js';
 import { solidoBoneco } from './casca.js';
 import { aguaEm, nivelMar } from './agua.js';
 import { giraPara } from './heroi.js';
-import { som } from './som.js';
+import { som, ambiente } from './som.js';
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), a = V(), b = V(), rnd = (x, y) => x + Math.random() * (y - x), cl = (v, x, y) => Math.max(x, Math.min(y, v));
 export function criarVida(J, H) {
   const R = J.cenaRaiz, h = J.heroi, W = { usar: [], epoca: [[], [], [], []] };
@@ -21,7 +21,7 @@ export function criarVida(J, H) {
   W.trocarEpoca = e => W.epoca.forEach((L, i) => L.forEach(g => { g.visible = i === e; }));
   // --- Torre das Estações: os ponteiros marcam a hora do mundo; o sino muda a hora ---
   const torre = J.M.torre; if (torre) W.usar.push({ g: torre, x: torre.position.x + Math.sin(torre.rotation.y) * 2.6, z: torre.position.z + Math.cos(torre.rotation.y) * 2.6, r: 2.2, nome: 'torre', rot: 'Tocar o sino', fazer: () => J.telas?.torre() });
-  if (J.M.atelie) W.usar.push({ g: null, x: J.M.atelie.x, z: J.M.atelie.z, r: 2.6, nome: 'atelie', rot: 'Entrar no Ateliê', fazer: () => J.hud.loja('atelie') });
+  if (J.M.atelie) W.usar.push({ g: { position: V(J.M.atelie.x, altura(J.M.atelie.x, J.M.atelie.z), J.M.atelie.z) }, x: J.M.atelie.x, z: J.M.atelie.z, r: 2.6, nome: 'atelie', rot: 'Entrar no Ateliê', fazer: () => J.hud.loja('atelie') });
   W.sino = () => { W.badala = 2.6; som('sinoGrande'); if (torre) J.E.anel(a.copy(torre.position).setY(torre.position.y + 7.2), { r1: 9, T: 1.4, cor: '#ffe9a8' }); };
   // --- bichos ---
   const bichos = []; const pernas = (g, t, k) => { for (let i = 0; i < 4; i++) { const p = g.pecas['perna' + i]; if (p) p.rotation.x = Math.sin(t + (i === 0 || i === 3 ? 0 : 3.14)) * .6 * k; } };
@@ -60,9 +60,12 @@ export function criarVida(J, H) {
   const pulo = (q, dt) => { q.t -= dt; if (q.t < 0 && !q.g.visible) { q.t = rnd(5, 14); if (Math.hypot(q.x - h.p.x, q.z - h.p.z) > 60) return; q.g.visible = true; q.k = 0; q.a = rnd(0, 6.28); q.n = aguaEm(q.x, q.z).n; if (aguaEm(q.x, q.z).gelo) { q.g.visible = false; return; } } if (!q.g.visible) return; q.k += dt / 1.05; const k = q.k; if (k >= 1 || (k < .05 && !q.s)) { J.E.anel(a.set(q.x + Math.sin(q.a) * k * 2.4, q.n + .03, q.z + Math.cos(q.a) * k * 2.4), { r1: 1, T: .7 }); J.E.solta(a, 5, { cor: ['#fff', '#9fe4f2'], v: 1.4, up: 2.4, e: .16, g: 10, T: .6 }); q.s = true; } if (k >= 1) { q.g.visible = false; q.s = false; return; } q.g.position.set(q.x + Math.sin(q.a) * k * 2.4, q.n + Math.sin(k * 3.14) * 1.5 - .1, q.z + Math.cos(q.a) * k * 2.4); q.g.rotation.set(-Math.cos(k * 3.14) * 1.1, q.a, 0, 'YXZ'); q.g.pecas.rabo.rotation.y = Math.sin(k * 40) * .5; };
   // --- nome do lugar ao chegar ---
   let aqui = null, tN = 0; W.lugar = () => aqui; W.conhecidos = new Set();
-  const nomear = dt => { if ((tN -= dt) > 0) return; tN = .5; let m = null, md = 1; for (const l of LUGARES) { const d = Math.hypot(h.p.x - l.x, h.p.z - l.z) / l.r; if (d < md) { md = d; m = l; } } if (m && m !== aqui) { const novo = !W.conhecidos.has(m.id); W.conhecidos.add(m.id); if (aqui || novo) J.hud.lugar?.(m, novo); aqui = m; if (novo) J.contar?.('lugar', m.id); } };
+  // --- som do lugar ---
+  let tS = 0; const A = {}, perto = (x, z, r0, r1) => 1 - cl((Math.hypot(h.p.x - x, h.p.z - z) - r0) / (r1 - r0), 0, 1);
+  const soar = dt => { if ((tS -= dt) > 0) return; const D = aguaDoce(h.p.x, h.p.z); let m = 0; for (let i = 0; i < 8; i++) { const w = i * .785; for (const r of [7, 16]) if (altura(h.p.x + Math.cos(w) * r, h.p.z + Math.sin(w) * r) < -.1) m = Math.max(m, r < 9 ? 1 : .55); } A.mar = Math.max(m, .12) * (1 + U.onda.value * .5); A.rio = J.T.estacao() === 3 ? .3 : cl(1 - (D.d - 1) / 11, 0, 1); A.queda = perto(17, -14.5, 3, 24); A.chuva = J.T.chuva; A.vento = cl((J.T.vento - .8) / 2.2 + Math.max(0, h.p.y - 14) * .02, 0, 1.2); A.noite = J.T.noite; A.inverno = Math.max(U.est.value.w, J.T.friagem); A.agito = J.emLuta || J.chefe.ativo || !!J.desastre?.ativo; ambiente(.12, A); tS = .12; };
+  const nomear = dt => { if ((tN -= dt) > 0) return; tN = .5; let m = null, md = 1; for (const l of LUGARES) { const d = Math.hypot(h.p.x - l.x, h.p.z - l.z) / l.r; if (d < md) { md = d; m = l; } } if (m && m !== aqui) { const novo = !W.conhecidos.has(m.id); W.conhecidos.add(m.id); if (aqui || novo) J.hud.lugar?.(m, novo); aqui = m; if (novo) J.contar?.('lugar', m.id); J.contar?.('passeio', m.id); } };
   W.passo = (dt, t) => {
-    const T = J.T, joga = J.estado === 'jogo'; if (joga) nomear(dt);
+    const T = J.T, joga = J.estado === 'jogo'; soar(dt); if (joga) nomear(dt);
     if (torre) { const H_ = T.hora; torre.pecas.minutos.rotation.z = -(H_ % 1) * 6.283; torre.pecas.horas.rotation.z = -(H_ % 12) / 12 * 6.283; W.badala = Math.max(0, (W.badala || 0) - dt); torre.pecas.sino.rotation.x = Math.sin(W.badala * 7) * .5 * Math.min(1, W.badala); const hi = Math.floor(H_); if (W.hi !== undefined && hi !== W.hi && (hi === 6 || hi === 12 || hi === 18) && joga && Math.hypot(h.p.x - torre.position.x, h.p.z - torre.position.z) < 70) W.sino(); W.hi = hi; }
     const ve = U.vento.value; for (const g of roda) if (g.visible) g.pecas.pas.rotation.z = t * (2 + ve * 3) + g.position.x;
     const voa = ve > .9 && U.chuva.value < .4 && T.noite < .5 && T.estacao() !== 3; for (const q of pipas) { q.g.visible = q.f.visible = voa && Math.hypot(q.x - h.p.x, q.z - h.p.z) < 130; if (!q.g.visible) continue; const s = t * .5 + q.i * 2, y = q.y + 15 + ve * 2 + Math.sin(s * 1.7) * 2; q.g.position.set(q.x + 9 + ve * 2 + Math.sin(s) * 3, y, q.z + 5 + Math.cos(s * .8) * 3); q.g.rotation.set(-.5, -.6 + Math.sin(s * 1.3) * .4, Math.sin(s * 2.1) * .35); const p = q.f.geometry.attributes.position; for (let i = 0; i < 12; i++) { const k = i / 11; p.setXYZ(i, q.x + (q.g.position.x - q.x) * k, q.y + 1 + (q.g.position.y - q.y - 1) * k - Math.sin(k * 3.14) * 2.5, q.z + (q.g.position.z - q.z) * k); } p.needsUpdate = true; }

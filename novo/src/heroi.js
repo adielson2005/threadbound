@@ -66,14 +66,14 @@ export function criarHeroi(J) {
     if (h.laco) { const L = h.laco, q = L.q.p; L.t += dt; const lim = Math.max(3.6, q.y - Math.max(chao(h.p.x, h.p.y, h.p.z).y, 0) - 2.2); if (L.L > lim) L.L = Math.max(lim, L.L - 9 * dt); h.v.y -= 21 * dt; h.v.x += wx * 11 * dt; h.v.z += wz * 11 * dt; }
     else if (h.dash > 0) { h.dash -= dt; const s = 15.5 * (h.dash > .06 ? 1 : .7); h.v.set(Math.sin(h.yaw) * s, h.noChao ? h.v.y : 0, Math.cos(h.yaw) * s); }
     else {
-      const g = h.golpe, travado = g && h.noChao || !livre, vmax = (h.nada ? FIS.nado : h.planando ? 8.2 : FIS.corre * (h.noChao ? 1 - .42 * Math.min(1, h.fundo / .9) : 1)) * (h.carrega ? .8 : 1) * (h.turbo || 1), gelo = h.noChao && h.formaChao?.gelo; let ac = h.nada ? 13 : gelo ? 7 : h.noChao ? FIS.acel : FIS.ar; const tx = travado ? 0 : wx * vmax, tz = travado ? 0 : wz * vmax; if (h.noChao && m < .05 && !travado) ac = gelo ? 2.2 : FIS.freia; if (g && h.noChao) ac = 26; if (!livre) ac = 9; if (!h.noChao && m < .05) ac = 6;
+      const g = h.golpe, travado = g && h.noChao || !livre, vmax = (h.nada ? FIS.nado : h.planando ? 8.2 : FIS.corre * (h.noChao ? 1 - .42 * Math.min(1, h.fundo / .9) : 1)) * (h.carrega ? .8 : 1) * (h.turbo || 1) * (h.veloz > 0 ? 1.45 : 1), gelo = h.noChao && h.formaChao?.gelo; let ac = h.nada ? 13 : gelo ? 7 : h.noChao ? FIS.acel : FIS.ar; const tx = travado ? 0 : wx * vmax, tz = travado ? 0 : wz * vmax; if (h.noChao && m < .05 && !travado) ac = gelo ? 2.2 : FIS.freia; if (g && h.noChao) ac = 26; if (!livre) ac = 9; if (!h.noChao && m < .05) ac = 6;
       const dx = tx - h.v.x, dz = tz - h.v.z, d = Math.hypot(dx, dz), s = Math.min(d, ac * dt); if (d > 1e-4) { h.v.x += dx / d * s; h.v.z += dz / d * s; }
       if (m > .1 && !travado) h.alvoYaw = Math.atan2(wx, wz);
       const vento = h.temSombrinha && ventos.find(q => (h.p.x - q.x) ** 2 + (h.p.z - q.z) ** 2 < q.r * q.r && h.p.y > q.y0 - .5 && h.p.y < q.y1);
       if (!h.noChao && h.temSombrinha && !h.mergulho && !h.golpe && e.segura && h.v.y < (h.segura ? (vento ? 2 : -2) : 3) && h.tAr > .16 && livre) { if (!h.planando) { h.planando = true; som('abre'); } } else if (h.planando && (!e.segura || h.noChao)) h.planando = false;
       if (U.vento.value > 1.6 && !h.noChao && !h.nada) { const k = (U.vento.value - 1.4) * (h.planando ? 5 : .8) * dt; h.v.x += k * .86; h.v.z += k * .5; }
       if (h.nada) { /* a água segura */ } else if (h.planando) { if (vento) h.v.y += (8.5 - h.v.y) * Math.min(1, 4 * dt); else h.v.y += (-FIS.plana - h.v.y) * Math.min(1, 7 * dt); }
-      else if (h.mergulho) h.v.y -= 95 * dt; else h.v.y -= (h.v.y > 0 ? (h.segura || h.quique > 0 ? FIS.subida : FIS.solto) : FIS.queda) * dt; if (h.v.y <= 0) h.quique = 0; h.v.y = Math.max(h.v.y, h.mergulho ? -32 : -FIS.max);
+      else if (h.mergulho) h.v.y -= 95 * dt; else h.v.y -= (h.v.y > 0 ? (h.segura || h.quique > 0 ? FIS.subida : FIS.solto) : FIS.queda) * (h.leve > 0 ? .45 : 1) * dt; if (h.v.y <= 0) h.quique = 0; h.v.y = Math.max(h.v.y, h.mergulho ? -32 : -FIS.max);
     }
     // --- mover em passos pequenos ---
     const n = Math.max(1, Math.ceil(dt * 90)), q = dt / n; const vyAntes = h.v.y;
@@ -101,7 +101,7 @@ export function criarHeroi(J) {
     P.raiz.position.copy(h.p); const incl = h.laco ? cl(-h.v.y * .02, -.4, .4) : h.noChao ? Math.min(.16, s * .017) : h.planando ? .12 : cl(s * .02, 0, .16); let d = (h.alvoYaw - h.yaw) % 6.283; if (d > 3.14) d -= 6.283; if (d < -3.14) d += 6.283; vira = Math.max(0, vira - dt * 2.4);
     P.inclX = (P.inclX || 0) + (incl - (P.inclX || 0)) * Math.min(1, 9 * dt); P.inclZ = (P.inclZ || 0) + (cl(-d * .22, -.24, .24) * Math.min(1, s / 5) - (P.inclZ || 0)) * Math.min(1, 8 * dt);
     if (h.trilho) { P.inclX += (h.inclT - .3 - P.inclX) * Math.min(1, 14 * dt); P.inclZ = -h.bancoT; } if (h.tombo > 0) P.inclX = -.5 * h.tombo;
-    esq += -esq * Math.min(1, 11 * dt); P.raiz.rotation.set(P.inclX, h.yaw, P.inclZ); { const k = P.alt || 1; P.raiz.scale.set(k * (1 + esq * .5), k * (1 - esq), k * (1 + esq * .5)); } h.rastros(dt, s);
+    esq += -esq * Math.min(1, 11 * dt); P.raiz.rotation.set(P.inclX, h.yaw, P.inclZ); { const k = (P.alt || 1) * (h.tamK = (h.tamK || 1) + ((h.tamanho || 1) - (h.tamK || 1)) * Math.min(1, 6 * dt)); P.raiz.scale.set(k * (1 + esq * .5), k * (1 - esq), k * (1 + esq * .5)); } h.rastros(dt, s);
     // cambalhota do pulo duplo: gira em volta do meio do corpo
     P.corpo.rotation.x = 0; P.corpo.position.set(0, h.noChao ? -.04 : 0, 0); if (vira > 0 && !h.planando && !h.laco && !h.mergulho) { const k = 1 - vira, w = k * k * (3 - 2 * k) * 6.283; P.corpo.rotation.x = w; P.corpo.position.set(0, .85 - Math.cos(w) * .85, -Math.sin(w) * .85); }
     P.animar(dt, alvo, h.pesoRitmo ?? (h.dash > 0 ? 2.2 : s < 2.6 ? cl(s / 1.43, .7, 1.7) : cl(s / 5.6, .7, 1.45)));
