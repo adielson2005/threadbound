@@ -129,7 +129,7 @@ Extras: 5 luas de ouro, baús, telhados e uma ilhota.
 
 **Depois do fim:** Nuvem leva e traz entre os dois capítulos, com as mesmas conchas e roupas, e Nonato passa a morar ao lado de Celeste.
 
-**Troca de capítulo** (`src/capitulo.js`): cada capítulo é um mundo separado. Trocar salva o jogo e recarrega a página já no outro mundo. Para testar direto: `#cap2` no endereço.
+**Troca de capítulo** (`src/capitulo.js`): cada capítulo é um mundo separado. Trocar salva o jogo e recarrega a página já no outro mundo. Em Novo jogo dá para começar direto no capítulo 2. Para testar: `#cap2` no endereço.
 
 ### Ilhas extras [demo]
 
