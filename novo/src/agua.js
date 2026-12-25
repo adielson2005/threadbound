@@ -7,11 +7,13 @@ const V = (x, y, z) => new THREE.Vector3(x, y, z), cl = (v, a = 0, b = 1) => Mat
 // ondas do mar: direção, número de onda, velocidade, altura
 const OND = [[.8, .6, .285, 1.05, .2], [-.32, .947, .46, 1.35, .12], [.96, -.28, .78, 1.75, .06], [.2, .98, .17, .82, .26]];
 const forca = p => U.onda.value * (.1 + .9 * suave(.5, 5, p));
-export function nivelMar(x, z, t = U.tempo.value) { let a = 0; for (const [i, j, k, w, h] of OND) a += h * (Math.exp(Math.sin((x * i + z * j) * k + t * w) * .9 - .9) * 2 - .95); return U.mare.value + a * forca(U.mare.value - altura(x, z)); }
+// parede d'água da onda gigante: crista na frente e o mar alto atrás dela
+export const muroEm = (x, z) => { const m = U.muro.value; if (m.w <= 0) return 0; const s = x * m.x + z * m.y - m.z; return m.w * (Math.exp(-s * s / 60) * .85 + suave(4, -10, s)); };
+export function nivelMar(x, z, t = U.tempo.value) { let a = 0; for (const [i, j, k, w, h] of OND) a += h * (Math.exp(Math.sin((x * i + z * j) * k + t * w) * .9 - .9) * 2 - .95); const n = U.mare.value + muroEm(x, z); return n + a * forca(n - altura(x, z)); }
 // nível da água num ponto (mar ou água doce) e a força que ela faz em quem está nela
 const o1 = {}, saida = { n: -99, vx: 0, vz: 0, doce: false, gelo: false, fundo: 0, corrente: 0 };
 export const gelada = () => U.neve.value > .5;
-export function aguaEm(x, z, t) { const h = altura(x, z), D = aguaDoce(x, z); saida.vx = saida.vz = saida.corrente = 0; saida.gelo = false; saida.fundo = h; saida.doce = false; const m = nivelMar(x, z, t); saida.n = m; if (D.d < .5 && D.n > m) { saida.n = D.n; saida.doce = true; saida.vx = D.vx; saida.vz = D.vz; saida.gelo = D.lagoa && gelada(); saida.corrente = D.lagoa ? 0 : 1; } else if (h < m) { corrente(x, z, o1); saida.vx = o1.x; saida.vz = o1.z; saida.corrente = o1.k; } return saida; }
+export function aguaEm(x, z, t) { const h = altura(x, z), D = aguaDoce(x, z); saida.vx = saida.vz = saida.corrente = 0; saida.gelo = false; saida.fundo = h; saida.doce = false; const m = nivelMar(x, z, t); saida.n = m; if (D.d < .5 && D.n > m) { saida.n = D.n; saida.doce = true; saida.vx = D.vx; saida.vz = D.vz; saida.gelo = D.lagoa && gelada(); saida.corrente = D.lagoa ? 0 : 1; } else if (U.muro.value.w > .2 && h > 0 && h < m) { const q = U.muro.value, s = x * q.x + z * q.y - q.z, f = 9 * Math.exp(-s * s / 260); saida.vx = q.x * f; saida.vz = q.y * f; saida.corrente = 1; } else if (h < m) { corrente(x, z, o1); saida.vx = o1.x; saida.vz = o1.z; saida.corrente = o1.k; } return saida; }
 
 const GLSL_ONDAS = `
  vec3 ondas(vec2 p,float t){ vec3 r=vec3(0.); vec2 d; float f,e;
@@ -27,14 +29,14 @@ const FIM = `gl_FragColor=vec4(c,al);
       }`;
 
 export function criarAgua(cena, { texAlt, texRuido, uvAlt, chao, nivel }) {
-  const A = { animar: null }, base = () => ligaTempo({ uTempo: U.tempo, uSol: U.sol, tRuido: { value: texRuido }, tAlt: { value: texAlt }, fogColor: U.corNevoa, uNevoaSol: U.corNevoaSol, fogDensity: U.densidade, uMare: U.mare, uOnda: U.onda, uChuva: U.chuva, ...uCeu });
+  const A = { animar: null }, base = () => ligaTempo({ uTempo: U.tempo, uSol: U.sol, tRuido: { value: texRuido }, tAlt: { value: texAlt }, fogColor: U.corNevoa, uNevoaSol: U.corNevoaSol, fogDensity: U.densidade, uMare: U.mare, uMuro: U.muro, uOnda: U.onda, uChuva: U.chuva, ...uCeu });
   // mapa das correntezas: distância ao longo dela, desvio para o lado e força
   const w = 143, a = 118, F = THREE.DataUtils.toHalfFloat, fl = new Uint16Array(w * a * 4); for (let j = 0; j < a; j++) for (let i = 0; i < w; i++) { corrente(X0 + i / (w - 1) * LARG, Z0 + j / (a - 1) * PROF, o1); fl.set([F(o1.s), F(o1.l), F(o1.k), 0], (j * w + i) * 4); } const tFl = new THREE.DataTexture(fl, w, a, THREE.RGBAFormat, THREE.HalfFloatType); tFl.minFilter = tFl.magFilter = THREE.LinearFilter; tFl.needsUpdate = true;
   const uvFl = p => `(${p}-vec2(${X0.toFixed(1)},${Z0.toFixed(1)}))/vec2(${LARG.toFixed(1)},${PROF.toFixed(1)})`;
   const mMar = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, defines: nivel.pos ? { REFLEXO: 1 } : {}, uniforms: { ...base(), tFluxo: { value: tFl } },
-    vertexShader: `varying vec3 vP; varying vec3 vO; uniform float uTempo,uMare,uOnda; uniform sampler2D tAlt; ${GLSL_ONDAS}
-      void main(){ vec4 p=modelMatrix*vec4(position,1.); vec2 q=${uvAlt('p.x', 'p.z')}; float h=(q.x>0.&&q.x<1.&&q.y>0.&&q.y<1.)?texture2D(tAlt,q).r:-8.; float d=length(p.xz-cameraPosition.xz); float f=uOnda*(.1+.9*smoothstep(.5,5.,uMare-h)); vec3 o=ondas(p.xz,uTempo)*f; o*=smoothstep(330.,90.,d); p.y=uMare+o.x; vO=o; vP=p.xyz; gl_Position=projectionMatrix*viewMatrix*p; }`,
-    fragmentShader: `varying vec3 vP; varying vec3 vO; uniform float uTempo,fogDensity,uOnda,uMare,uChuva; uniform vec3 uSol,fogColor,uNevoaSol; uniform sampler2D tRuido,tAlt,tFluxo; ${chao} ${GLSL_CEU_AGUA}
+    vertexShader: `varying vec3 vP; varying vec3 vO; uniform vec4 uMuro; uniform float uTempo,uMare,uOnda; uniform sampler2D tAlt; ${GLSL_ONDAS}
+      varying float vM; void main(){ vec4 p=modelMatrix*vec4(position,1.); vec2 q=${uvAlt('p.x', 'p.z')}; float h=(q.x>0.&&q.x<1.&&q.y>0.&&q.y<1.)?texture2D(tAlt,q).r:-8.; float d=length(p.xz-cameraPosition.xz); float s=dot(p.xz,uMuro.xy)-uMuro.z, m=uMuro.w*(exp(-s*s/60.)*.85+smoothstep(4.,-10.,s))*smoothstep(420.,200.,abs(p.x)); float f=uOnda*(.1+.9*smoothstep(.5,5.,uMare+m-h)); vec3 o=ondas(p.xz,uTempo)*f; o*=smoothstep(330.,90.,d); p.y=uMare+m+o.x; vM=uMuro.w>.05?exp(-s*s/34.)*min(uMuro.w,3.)*.33:0.; vO=o; vP=p.xyz; gl_Position=projectionMatrix*viewMatrix*p; }`,
+    fragmentShader: `varying vec3 vP; varying vec3 vO; varying float vM; uniform float uTempo,fogDensity,uOnda,uMare,uChuva; uniform vec3 uSol,fogColor,uNevoaSol; uniform sampler2D tRuido,tAlt,tFluxo; ${chao} ${GLSL_CEU_AGUA}
       float alt(vec2 p){ vec2 q=${uvAlt('p.x', 'p.y')}; return (q.x>0.&&q.x<1.&&q.y>0.&&q.y<1.)?texture2D(tAlt,q).r:-8.; }
       void main(){ float h=alt(vP.xz); vec3 v=cameraPosition-vP; float d=length(v); v/=d;
       vec4 a=texture2D(tRuido,vP.xz*.045+uTempo*vec2(.012,.008)), b=texture2D(tRuido,vP.xz*.11-uTempo*vec2(.016,-.011)); vec2 g=(a.gb+b.gb-1.); vec3 n=normalize(vec3(g.x-vO.y*1.5,2.1+d*.02,g.y-vO.z*1.5));
@@ -50,7 +52,7 @@ export function criarAgua(cena, { texAlt, texRuido, uvAlt, chao, nivel }) {
       // correnteza: riscos de espuma que andam com ela
       vec3 fx=texture2D(tFluxo,${uvFl('vP.xz')}).rgb; float al=1., e=0.; if(fx.z>.03){ float r1=texture2D(tRuido,vec2(fx.x*.018-uTempo*.12,fx.y*.21)).r, r2=texture2D(tRuido,vec2(fx.x*.043-uTempo*.21,fx.y*.47+.3)).r; float st=smoothstep(.55,.68,r1*.6+r2*.45); e+=st*fx.z*.85; c=mix(c,c*1.18+vec3(.02,.06,.07),fx.z*.6); e+=smoothstep(.35,.2,abs(fract(fx.x*.09-uTempo*.55)-.5+abs(fx.y)*.09-.1))*step(abs(fx.y),1.5)*fx.z*.22; }
       // crista quebrando quando o mar engrossa
-      float cr=smoothstep(.42,.95,vO.x+(a.r-.5)*.55+(b.r-.5)*.3); e+=cr*smoothstep(.7,1.6,uOnda)*.9; e+=uChuva*step(.965,texture2D(tRuido,vP.xz*.37+floor(uTempo*9.)*.173).a)*.35*smoothstep(45.,5.,d);
+      float cr=smoothstep(.42,.95,vO.x+(a.r-.5)*.55+(b.r-.5)*.3); e+=cr*smoothstep(.7,1.6,uOnda)*.9; if(vM>.02) e+=smoothstep(.35,.75,vM+(a.r-.5)*.8+(b.r-.5)*.5); e+=uChuva*step(.965,texture2D(tRuido,vP.xz*.37+floor(uTempo*9.)*.173).a)*.35*smoothstep(45.,5.,d);
       // espuma de renda: barras de semicírculos que vão e vêm na praia
       { float o=prof+(a.r-.5)*.55; float t=uTempo*.24; for(int i=0;i<3;i++){ float f=fract(t+float(i)/3.); float l=(1.-f)*1.7*(.8+.5*uOnda); float w=.05+.05*f; float x=(vP.x+vP.z*.8)*1.3; float bico=abs(sin(x*1.6+float(i)))*.16; float dd=o-l+bico; e+=smoothstep(w,.0,abs(dd))*sin(f*3.14159)*step(h,uMare+2.); e+=smoothstep(.02,.0,abs(dd-.17))*.5*step(.35,fract(x))*sin(f*3.14159); } e+=smoothstep(.16,.02,o); e=clamp(e,0.,.92); c=mix(c,vec3(1.,.98,.94)*uLuz,e); al=smoothstep(.0,.55,prof)*.88+.1; al=max(al,e); al=mix(al,1.,smoothstep(2.,6.,prof)); }
       ${NEVOA.replace('NEV', '.62')} ${FIM}` });

@@ -41,6 +41,9 @@ h1,h2,.mao{font-family:Caneta,cursive;font-weight:400;line-height:.95}h2{font-si
 .balao{position:absolute;left:0;top:0;font-family:Caneta;font-size:42px;line-height:1;color:#fff}.balao.ok{font-size:30px}
 #dica{position:absolute;left:50%;bottom:calc(30px + var(--sb));transform:translateX(-50%);opacity:0;transition:opacity .4s;width:max-content;max-width:min(42vw,440px);text-align:center;text-wrap:balance;font:400 27px/1.02 Caneta}#dica.v{opacity:1}#b-fala:not([hidden])~#dica{opacity:0}
 #ganhou{position:absolute;left:50%;top:26%;transform:translate(-50%,-50%);opacity:0;text-align:center;width:max-content;max-width:62vw}#ganhou b{display:block;font:400 44px/1 Caneta}#ganhou small{font:400 27px/1 Caneta}#ganhou.v{animation:some 4.4s}@keyframes some{0%,100%{opacity:0}8%,85%{opacity:1}}
+#alerta{position:absolute;left:50%;top:calc(12px + var(--st));transform:translateX(-50%);text-align:center;width:max-content;max-width:min(62vw,560px);opacity:0;transition:opacity .4s}#alerta b{display:block;font:400 40px/1 Caneta}#alerta small{display:block;font:400 28px/1 Caneta;text-wrap:balance}#alerta.v{opacity:1}#alerta.v b{animation:treme .5s 3}#alerta.v~#lugar,#hud:has(#alerta.v) #obj{opacity:0!important}@keyframes treme{25%{transform:translateX(-4px) rotate(-1deg)}75%{transform:translateX(4px) rotate(1deg)}}
+#lugar{position:absolute;left:50%;bottom:22%;transform:translateX(-50%);text-align:center;width:max-content;max-width:84vw;opacity:0}#lugar b{display:block;font:400 min(13vh,58px)/1 Caneta;transform:rotate(-2deg)}#lugar b::after{content:'';display:block;height:9px;margin:2px 6% 0;background:var(--risco) 0 0/100% 100% no-repeat;filter:brightness(0) invert(1)}#lugar small{font:400 26px/1.1 Caneta}#lugar.v{animation:some 3.8s}
+#anel{position:absolute;left:0;top:0;width:44px;height:44px;margin:-22px;fill:none;stroke:#fff;stroke-width:5;stroke-linecap:round}#anel circle:first-child{stroke:#14122059;stroke-width:7}#anel circle+circle{stroke-dasharray:var(--k) 1;transform:rotate(-90deg);transform-origin:50% 50%}#anel.frio circle+circle{stroke:#a9dcff}#anel.fim circle+circle{stroke:#ff6a55}
 #chefe{position:absolute;left:50%;top:calc(14px + var(--st));transform:translateX(-50%);width:min(38vw,400px);text-align:center}#chefe b{display:block;font:400 25px/1 Caneta}#chefe .b{--v:1;height:4px;margin-top:6px;background:#ffffff4d;position:relative}#chefe .b::before{content:'';position:absolute;inset:0;background:#fff;transform-origin:0 0;transform:scaleX(var(--v));transition:transform .25s}#chefe .b::after{content:'';position:absolute;inset:-3px 33.3%;border:solid #fff;border-width:0 1.5px}#chefe:not([hidden])~#obj{display:none}
 #grito{position:absolute;left:50%;top:24%;transform:translateX(-50%);width:max-content;max-width:56vw;text-align:center;font:400 29px/1 Caneta;opacity:0}#grito.v{animation:some 4.6s}
 
@@ -132,7 +135,7 @@ h1,h2,.mao{font-family:Caneta,cursive;font-weight:400;line-height:.95}h2{font-si
 <canvas id="tela" aria-label="Quem Lembra de Nara?, jogo de aventura em 3D"></canvas>
 <div id="toque"></div>
 <div id="hud">
-  <div id="marcas"></div><div id="baloes"></div><div id="mira" hidden></div>
+  <div id="marcas"></div><div id="baloes"></div><div id="mira" hidden></div><svg id="anel" viewBox="0 0 40 40" hidden aria-hidden="true"><circle cx="20" cy="20" r="15"/><circle cx="20" cy="20" r="15" pathLength="1"/></svg>
   <div id="topo"><div id="vida"></div><div id="con"><svg class="ic"><use href="#i-con"/></svg><b>0</b></div></div>
   <div id="chefe" hidden><b></b><div class="b"></div></div>
   <div id="obj" role="status"></div>
@@ -145,7 +148,7 @@ h1,h2,.mao{font-family:Caneta,cursive;font-weight:400;line-height:.95}h2{font-si
     <button class="bt" id="b-laco" aria-label="Lançar o laço de luz"><svg class="ic"><use href="#i-lac"/></svg></button>
   </div>
   <button id="b-fala" hidden>Falar</button>
-  <div id="dica" role="status"></div><div id="ganhou" role="status"></div><div id="grito"></div>
+  <div id="alerta" role="alert"></div><div id="lugar" role="status"></div><div id="dica" role="status"></div><div id="ganhou" role="status"></div><div id="grito"></div>
 </div>
 <div class="faixa a"></div><div class="faixa b"></div><div id="legenda" class="somb"></div><button id="pular" class="somb">Pular</button>
 <div id="fala" hidden><div class="nome"></div><p></p><div id="opc"></div></div>
