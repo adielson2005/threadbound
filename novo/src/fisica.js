@@ -1,8 +1,9 @@
 // Física: terreno + formas simples. Cada forma tem base e um topo (que pode ser inclinado, como
 // telhado); por cima é chão, pelos lados é parede. As que se movem levam quem está em cima.
-import { altura } from './mapa.js';
+import { altura, LAGOA } from './mapa.js';
+import { gelada } from './agua.js';
 import { paredesFinas, chaoFino, tetoFino, visaoFina, PISO } from './casca.js';
-export const formas = [], ventos = [];
+export const formas = [], ventos = [], GELO = { gelo: true };
 const DEG = 48; // graus: acima disso o terreno escorrega
 export const cilindro = (x, z, r, y0, y1, o = {}) => nova({ t: 0, x, z, r, y0, y1, ...o });
 export const caixa = (x, z, mx, mz, ry, y0, y1, o = {}) => nova({ t: 1, x, z, mx, mz, c: Math.cos(ry), s: Math.sin(ry), r: Math.hypot(mx, mz), y0, y1, ...o });
@@ -19,6 +20,7 @@ const DEGRAU = .45;
 // fino: usa a malha esculpida no lugar das formas marcadas com `fina` (só para a heroína)
 export function chao(x, y, z, r = 0, saida = {}, fino = false) {
   let h = altura(x, z), f = null; if (fino) { const m = chaoFino(x, y, z, DEGRAU); if (m > h) { h = PISO.y1 = m; f = PISO; } }
+  if (gelada() && y > LAGOA.n - 1 && LAGOA.n > h && (x - LAGOA.x) ** 2 + (z - LAGOA.z) ** 2 < 72) { h = LAGOA.n; f = GELO; }
   for (const q of formas) { if (!q.ativa || q.fantasma || (fino && q.fina)) continue; const dx = x - q.x, dz = z - q.z, R = q.r + r; if (dx * dx + dz * dz > R * R) continue;
     let t = topo(q, x, z); if (t === null && r > 0) { const d = Math.hypot(dx, dz) || 1, k = Math.max(0, d - r) / d; t = topo(q, q.x + dx * k, q.z + dz * k); }
     if (t !== null && t > h && t <= y + DEGRAU) { h = t; f = q; } }

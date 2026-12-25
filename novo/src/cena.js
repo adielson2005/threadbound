@@ -43,6 +43,6 @@ export function criarCena(canvas, nome) {
       for (let i = 0; i < 2; i++) { const e = 1 + i * 1.6; borra.uniforms.t.value = b1.texture; borra.uniforms.d.value.set(e / b1.width, 0); passo(borra, b2); borra.uniforms.t.value = b2.texture; borra.uniforms.d.value.set(0, e / b1.height); passo(borra, b1); }
       fim.uniforms.t.value = rt.texture; fim.uniforms.b.value = b1.texture; fim.uniforms.uTinta.value = U.tinta.value;
       // raios de luz: só quando o sol está na frente da câmera
-      so.copy(U.sol.value).multiplyScalar(400).add(cam.position); const de = cam.getWorldDirection(fr).dot(U.sol.value); so.project(cam); const bo = Math.max(Math.abs(so.x), Math.abs(so.y)); fim.uniforms.uSolT.value.set(so.x * .5 + .5, so.y * .5 + .5, de > .15 ? Math.max(0, Math.min(1, (2.1 - bo) * 1.2)) : 0); passo(fim, null);
+      so.copy(U.sol.value).multiplyScalar(400).add(cam.position); const de = cam.getWorldDirection(fr).dot(U.sol.value); so.project(cam); const bo = Math.max(Math.abs(so.x), Math.abs(so.y)); fim.uniforms.uSolT.value.set(so.x * .5 + .5, so.y * .5 + .5, de > .15 ? Math.max(0, Math.min(1, (2.1 - bo) * 1.2)) * (1 - U.noite.value * .75) * (1 - U.nublado.value * .6) : 0); passo(fim, null);
     } };
 }
