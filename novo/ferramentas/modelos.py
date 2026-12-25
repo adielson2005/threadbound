@@ -615,6 +615,14 @@ def banco():
     return [c]
 
 @modelo
+def banquinho():  # banquinho de três pés, 46 cm, com uma estrela entalhada
+    c = P('m', 1100, passo=.022, ao=.5); c.mais(cone((0, .43, 0), .035, .27, .29, .025), '#c98a4e', .01, MADEIRA, 1.4)
+    for i in range(3): t = i * 2.0944 + .5; c.mais(caps((np.sin(t) * .15, .4, np.cos(t) * .15), (np.sin(t) * .25, .02, np.cos(t) * .25), .036), '#8f5d38', .015, MADEIRA, 1)
+    c.mais(toro((0, .2, 0), .17, .018), '#a4713f', .01)
+    for i in range(5): t = i * 1.2566; c.tinta(caps((0, .47, 0), (np.sin(t) * .16, .47, np.cos(t) * .16), .03), '#ffd257', borda=.012)
+    return [c]
+
+@modelo
 def poco():  # poço dos desejos
     c = P('m', 2600, passo=.05, ao=.7); c.mais(cone((0, .5, 0), .55, 1.12, 1.05, .1), '#cdb79a', .05, PEDRA, .7).menos(cone((0, 1.0, 0), .75, .8, .82, .02), .04, '#3a4f7c').mais(cone((0, .52, 0), .04, .78, .78, .01), '#4fc3d9', .01).mais(toro((0, 1.03, 0), .96, .13), '#e0b98d', .04, PEDRA, .7)
     for l in (-1, 1): c.mais(caps((l * .98, .9, 0), (l * .98, 2.5, 0), .1), '#8a4a2a', .04, MADEIRA, 1).mais(caixa((l * .48, 2.72, 0), (.72, .08, .78), .06, (0, 0, -l * 32)), '#d6325a', .03, TELHA, .6)

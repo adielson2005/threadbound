@@ -1,6 +1,7 @@
 // O que faz voltar a Maré Alta: mural de pedidos do dia, pesca, álbum, feitos, poço dos desejos, Torre das
 // Estações, mapa com viagem pelos cadernos e modo foto.
 import * as THREE from 'three';
+import { conta as entregues } from './recados.js';
 import { altura, LUGARES, X0, Z0, LARG, PROF, caminho, aguaDoce, LAGOA, CAP } from './mapa.js';
 import { chao } from './fisica.js';
 import { aguaEm } from './agua.js';
@@ -32,7 +33,7 @@ const FEITOS = [
   ['lugares', 'Pé na estrada', 'Conheça todos os lugares de Maré Alta', J => [J.vida.conhecidos.size, LUGARES.length], 1], ['peixes', 'História de pescador', 'Pesque todas as espécies', J => [Object.keys(J.H.album.peixes).length, PEIXES.length]], ['luas', 'Cinco luas', 'Ache as cinco luas de ouro', J => [J.H.luas, 5], 1],
   ['cad', 'Nome por toda parte', 'Escreva em todos os cadernos de Maré Alta', J => [J.H.cad.L.filter(o => o.aceso).length, J.H.cad.L.length], 1], ['cat', 'Nada me derruba', 'Aguente os seis tipos de catástrofe', J => [Object.keys(J.H.album.cat || {}).length, Object.keys(DESASTRES).length], 1], ['gente', 'Boa vizinhança', 'Converse 30 vezes com moradores', J => [J.H.album.tot.conversa || 0, 30]],
   ['borrao', 'Mão pesada', 'Vença 100 borrões', J => [J.H.album.tot.borrao || 0, 100]], ['planar', 'Folha ao vento', 'Plane por 5 minutos', J => [Math.floor(J.H.album.tot.planar || 0), 300]], ['quebra', 'Quem limpa isso?', 'Quebre 60 barris e caixotes', J => [J.H.album.tot.quebra || 0, 60]], ['roupa', 'Guarda-roupa cheio', 'Tenha 10 roupas', J => [J.H.roupas.length, 10]],
-  ['pedidos', 'Pode deixar comigo', 'Cumpra 30 pedidos do mural', J => [J.H.album.tot.pedido || 0, 30]], ['foto', 'Olho de fotógrafo', 'Tire 10 fotos', J => [J.H.album.tot.foto || 0, 10]], ['cria', 'Mão de artista', 'Crie um personagem do zero', J => [J.H.album.tot.criar || 0, 1]], ['fim', 'O céu acendeu', 'Termine o capítulo 1', J => [CAP === 2 || J.H.etapa >= 8 ? 1 : 0, 1]],
+  ['pedidos', 'Pode deixar comigo', 'Cumpra 30 pedidos do mural', J => [J.H.album.tot.pedido || 0, 30]], ['recado', 'Correio do mar', 'Entregue os seis recados de Maré Alta', J => [entregues(J.H.rec, 2), 6]], ['foto', 'Olho de fotógrafo', 'Tire 10 fotos', J => [J.H.album.tot.foto || 0, 10]], ['cria', 'Mão de artista', 'Crie um personagem do zero', J => [J.H.album.tot.criar || 0, 1]], ['fim', 'O céu acendeu', 'Termine o capítulo 1', J => [CAP === 2 || J.H.etapa >= 8 ? 1 : 0, 1]],
   ['r-lugares', 'Até onde o mapa acaba', 'Conheça todos os lugares do Recife', J => [J.vida.conhecidos.size, LUGARES.length], 2], ['r-perolas', 'Mergulho de sorte', 'Ache as cinco pérolas', J => [J.H.perolas, 5], 2], ['r-cad', 'Nome que a névoa não leva', 'Escreva em todos os cadernos do Recife', J => [J.H.cad.L.filter(o => o.aceso).length, J.H.cad.L.length], 2], ['r-melodia', 'Ouvido de concha', 'Complete a melodia do jardim', J => [J.H.melodia.feito ? 1 : 0, 1], 2], ['r-canto', 'Canta mais uma!', 'Cante 100 vezes', J => [J.H.album.tot.canto || 0, 100], 2], ['r-fim', 'Três nomes de volta', 'Termine o capítulo 2', J => [J.H.etapa >= 8 ? 1 : 0, 1], 2],
 ];
 // feitos de um lugar só podem ser contados lá; no outro capítulo aparece o que já ficou guardado
