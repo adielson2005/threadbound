@@ -10,7 +10,7 @@ import { estrelinhas } from './carregando.js';
 import { som } from './som.js';
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), a = V(), b = V(), c = V(), q = new THREE.Quaternion(), CIMA = V(0, 1, 0), ACESA = new THREE.Color('#ffd257'), $ = s => document.querySelector(s);
 // lugar, x, z e para onde a mesa olha quando não há ninguém por perto
-const LUGARES = [['Praia', -2.4, 45.6, .5], ['Praça', -7.6, 20.6, .9], ['Caminho do moinho', -26.6, 4.6, 1.2], ['Moinho', -40.4, -20.6, .9], ['Píer', -50.6, 37.4, 2.2], ['Ilhota', -107.6, 30.4, 1.9], ['Bosque dos ipês', 30.8, -6.4, -.6], ['Árvore do Céu', -2.6, -43.4, .5]];
+const LUGARES = [['Praia', -2.4, 45.6, .5], ['Praça', -7.6, 20.6, .9], ['Caminho do moinho', -26.6, 4.6, 1.2], ['Moinho', -40.4, -20.6, .9], ['Píer', -50.6, 37.4, 2.2], ['Ilhota', -107.6, 30.4, 1.9], ['Bosque dos ipês', 30.8, -6.4, -.6], ['Árvore do Céu', -2.6, -43.4, .5], ['Ilha do Noel', -86.8, -64.4, .6], ['Ilha dos Enigmas', 110.4, 5.2, -1.5]];
 const INCL = 34 * Math.PI / 180, DIST = 1.02, T = { entra: .45, escreve: 1.5, salvo: 2.15, fim: 3.5 }; // segundos
 // as páginas são desenhadas com a letra do jogo; a da direita recebe o nome enquanto a caneta anda
 const LP = 320, AP = 448; function folha(g, lado, k = 0) {

@@ -3,10 +3,14 @@ import * as THREE from 'three';
 import { altura, LUGAR } from './mapa.js';
 import { chao, cilindro, caixa, remover } from './fisica.js';
 import { boneco, instancias, geometria } from './modelos.js';
+import { solidosDe, solidoBoneco } from './casca.js';
 import { materialPano, U } from './materiais.js';
 import { criarMorador } from './moradores.js';
 import { criarBrinquedos } from './brinquedos.js';
 import { criarCadernos } from './cadernos.js';
+import { criarTravessias } from './travessias.js';
+import { criarEnigmas } from './enigmas.js';
+import { criarNatal } from './noel.js';
 import { giraPara } from './heroi.js';
 import { som, trilha } from './som.js';
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), a = V();
@@ -54,7 +58,7 @@ export function criarHistoria(J) {
   const ancora = (x, y, z) => { const g = boneco('estrelaGuia', materialPano({ brilho: .5 })); g.position.set(x, y, z); R.add(g); J.ancoras.push({ p: g.position, g, alc: 15.5 }); };
   ancora(-78, 10.2, 34); ancora(-87.5, 10.6, 31); ancora(-96.5, 11, 28); ancora(-26, 13.5, 3); ancora(22, 12, 2); ancora(-4, 14.5, -19); ancora(14, 12.5, -30); ancora(24, 13, -20); ancora(0, 12, 33);
   // --- coletáveis ---
-  const gF = geometria('concha'), mF = materialPano({ brilho: .25 }), mC = materialPano({ brilho: .4 }), nF = 200, iF = new THREE.InstancedMesh(gF, mF, nF), ob = new THREE.Object3D(); iF.castShadow = true; iF.frustumCulled = false; R.add(iF); const lote = [];
+  const gF = geometria('concha'), mF = materialPano({ brilho: .25 }), mC = materialPano({ brilho: .4 }), nF = 320, iF = new THREE.InstancedMesh(gF, mF, nF), ob = new THREE.Object3D(); iF.castShadow = true; iF.frustumCulled = false; R.add(iF); const lote = [];
   const concha = (x, z, dy = 1, y = null) => lote.push({ p: V(x, (y ?? chaoY(x, z)) + dy, z), v: V(), vivo: true, fixo: true, id: lote.length });
   const linhaF = (pts, n, dy = .95) => { const c = new THREE.CatmullRomCurve3(pts.map(p => V(p[0], 0, p[1]))); for (let i = 0; i < n; i++) { const p = c.getPointAt(i / (n - 1)); concha(p.x, p.z, dy); } };
   linhaF([[0, 66], [1.5, 54], [0, 40], [0, 30]], 9); linhaF([[-18, 9], [-26, 2], [-32, -3]], 6); linhaF([[18, 9], [27, 2], [36, -6]], 7); linhaF([[1, 2], [3, -12], [-3, -26], [2, -38]], 9); linhaF([[-22, 24], [-36, 31], [-50, 34]], 7); linhaF([[-56, 34], [-69, 34]], 5);
@@ -64,10 +68,13 @@ export function criarHistoria(J) {
   const especiais = []; const especial = (tipo, x, y, z, e = 1, dado = {}) => { const m = materialPano({ brilho: tipo === 'estrela' ? .55 : .5 }); if (dado.cor) m.userData.uTinge.value.set(dado.cor); const g = boneco(tipo, m); g.position.set(x, y, z); g.scale.setScalar(e); R.add(g); const q = { tipo, g, p: V(x, y, z), vivo: true, ...dado }; especiais.push(q); return q; };
   [[18, 25], [-26, -12], [-98, 37], [0, 16], [32, -26]].forEach(([x, z], i) => especial('luaOuro', x, chaoY(x, z) + .9, z, 1, { ouro: true, id: i }));
   const FV = especial('estrela', -45, 24, -33, 1.5, { estrela: 'vermelha', cor: '#ff3b2e' }), FA = especial('estrela', -112, altura(-112, 26) + 1.5, 26, 1.5, { estrela: 'azul', cor: '#2f9bff' }), FM = especial('estrela', 46, altura(46, -12) + 6, -12, 1.5, { estrela: 'amarela', cor: '#ffd21e', preso: true }); H.tres = { vermelha: FV, azul: FA, amarela: FM };
-  { const g = instancias('cesto', [{ x: 46, z: -12, y: altura(46, -12) - .05 }, { x: -112, z: 26, y: altura(-112, 26) - .05 }]); R.add(g); cilindro(46, -12, 1.4, 5, 7.0); cilindro(-112, 26, 1.4, 3, 4.75); }
-  const bau = (x, z, ry, dentro) => { const g = boneco('bau'); g.position.set(x, chaoY(x, z), z); g.rotation.y = ry; R.add(g); cilindro(x, z, .7, g.position.y - .5, g.position.y + .9); H.baus.push({ g, x, z, dentro, aberto: false, nome: 'bau', r: 2.1, id: H.baus.length }); };
+  { const g = instancias('cesto', [{ x: 46, z: -12, y: altura(46, -12) - .05 }, { x: -112, z: 26, y: altura(-112, 26) - .05 }]); R.add(g); solidosDe(g); cilindro(46, -12, 1.4, 5, 7.0, { fina: true }); cilindro(-112, 26, 1.4, 3, 4.75, { fina: true }); }
+  const bau = (x, z, ry, dentro) => { const g = boneco('bau'); g.position.set(x, chaoY(x, z), z); g.rotation.y = ry; R.add(g); solidoBoneco(g); cilindro(x, z, .7, g.position.y - .5, g.position.y + .9, { fina: true }); H.baus.push({ g, x, z, dentro, aberto: false, nome: 'bau', r: 2.1, id: H.baus.length }); };
   bau(-12, 60, 2, 'concha'); bau(-52, -13, 2.4, 'coracao'); bau(60, -20, -1.2, 'concha'); bau(-106, 21, .8, 'coracao');
-  H.brinq = criarBrinquedos(J, H, { concha, bau }); H.total = lote.length; H.cad = criarCadernos(J);
+  H.brinq = criarBrinquedos(J, H, { concha, bau }); H.cad = criarCadernos(J);
+  // ilhas novas: sempre depois do resto, para as conchas e os baús dos jogos salvos manterem o número
+  H.trav = criarTravessias(J, H, { concha }); H.enig = criarEnigmas(J, H, { concha }); H.natal = criarNatal(J, H, { trav: H.trav, enig: H.enig, criar: npc }); { const [x, z] = LUGAR.enigmas; bau(x, z, -1.4, 'coracao'); const b = H.baus.at(-1); b.preso = () => H.enig.feito.every(Boolean) ? null : `Trancado. Enigmas resolvidos: ${H.enig.feito.filter(Boolean).length}/3`; } for (let i = 0; i < 7; i++) { const w = i / 7 * 6.283; concha(-94 + Math.cos(w) * 5.2, -79.5 + Math.sin(w) * 4.4); } H.total = lote.length;
+  const usaveis = [...H.trav.usar, ...H.enig.usar, H.natal.usar[1]];
   J.soltarConchas = (p, n) => { for (let i = 0; i < n; i++) { let o = lote.find(f => !f.fixo && !f.vivo); if (!o) { if (lote.length >= nF) break; o = { p: V(), v: V() }; lote.push(o); } o.vivo = true; o.t = 0; o.p.copy(p); o.p.y += .8; const q = Math.random() * 6.28; o.v.set(Math.cos(q) * 3, 6 + Math.random() * 2, Math.sin(q) * 3); } };
   J.soltarCoracao = p => { const q = especial('coracao', p.x, p.y + 1, p.z, 1.3, { cura: true }); q.v = V(0, 5, 0); };
   const ganhar = n => { H.conchas += n; J.hud.conchas(H.conchas); };
@@ -94,7 +101,7 @@ export function criarHistoria(J) {
   H.avanca = avanca;
   const conversa = (id, depois) => J.hud.dialogo(F[id], () => { depois?.(); });
   H.falar = n => {
-    const e = H.etapa; som('botao'); if (n.nome === 'bau') { abrir(n); return; } if (n.nome === 'caderno') { H.dCad = 1; H.cad.usar(n); return; }
+    const e = H.etapa; som('botao'); if (n.nome === 'bau') { const p = n.preso?.(); if (p) J.hud.dica(p); else abrir(n); return; } if (n.usar) { n.usar(); return; } if (n.nome === 'caderno') { H.dCad = 1; H.cad.usar(n); return; }
     n.alvo = true; J.camFala(n);
     if (n.nome === 'Bento') conversa(e === 0 ? 'bento1' : 'bento2', () => { if (e === 0) { avanca(1); J.hud.dica('Toque duas vezes no pulo para ir mais alto.'); } });
     if (n.nome === 'Celeste') { if (e <= 1) conversa('celeste1', () => { h.temEspada = true; J.hud.poderes(); som('item'); J.hud.ganhou('Espada-Estrela', 'Três toques fazem o combo. No ar, você mergulha.'); avanca(2); J.depois(.9, H.praca); }); else if (e === 3) conversa('celeste2', () => { h.temSombrinha = true; J.hud.poderes(); som('item'); J.hud.ganhou('Sombrinha de Frevo', 'No ar, segure o pulo para planar. O vento leva você para cima.'); avanca(4); }); else if (e === 2) return; else J.hud.escolha((e > 4 ? F.celeste4 : F.celeste3)[0], [['Ver a barraca', () => J.hud.loja()], ['Até logo', () => { }]]); }
@@ -120,8 +127,8 @@ export function criarHistoria(J) {
   // Celeste e Bento atravessam a ponte para a despedida e depois voltam para casa
   H.visita = sim => { for (const [n, x, z] of [['Celeste', -2.6, -103.2], ['Bento', -1.2, -101.8]]) { const q = H.npcs[n]; q.lar ??= { ...q.casa }; const p = sim ? { x, z } : q.lar; q.x = p.x; q.z = p.z; q.casa = { ...p }; q.y = undefined; q.parado = sim; q.bp?.set(p.x + 1.4, 20, p.z + 1); } };
   // --- a cada quadro ---
-  H.perto = () => { if (J.emLuta || !h.noChao) return null; let m = null, md = 1e9; for (const n of [...Object.values(H.npcs), ...H.baus, ...H.cad.L]) { if (n.aberto || (n.nome === 'caderno' && !H.etapa)) continue; const d = Math.hypot(h.p.x - n.x, h.p.z - n.z); if (d < n.r && d < md && Math.abs(h.p.y - n.g.position.y) < 1.5 && !(n.nome === 'Celeste' && H.etapa === 2)) { md = d; m = n; } } return m; };
-  H.plataformas = (dt, t) => { H.brinq.passo(dt, t); for (const q of plats) { if (q.tambor) { const b = q.g.userData.b = (q.g.userData.b || 0) * Math.exp(-7 * dt); q.g.scale.set(1 + b * .18, 1 - b * .4 * Math.cos(b * 9), 1 + b * .18); continue; } const cima = h.formaChao === q.f; q.af += ((cima ? .1 : 0) - q.af) * Math.min(1, 8 * dt); if (q.o.vai) { const [x, y, z] = q.o.vai(t), f = q.f, nx = q.p.x + x, ny = q.p.y + y, nz = q.p.z + z; f.vx = (nx - f.x) / dt; f.vy = (ny - f.y1) / dt; f.vz = (nz - f.z) / dt; f.y0 += ny - f.y1; f.x = nx; f.y1 = ny; f.z = nz; q.g.position.set(nx, ny - q.af, nz); } else q.g.position.y = q.p.y - q.af; q.g.rotation.z = Math.sin(t * .9 + q.p.x) * .025; } };
+  H.perto = () => { if (J.emLuta || !h.noChao) return null; let m = null, md = 1e9; for (const n of [...Object.values(H.npcs), ...H.baus, ...H.cad.L, ...usaveis]) { if (n.aberto || (n.se && !n.se()) || (n.nome === 'caderno' && !H.etapa)) continue; const d = Math.hypot(h.p.x - n.x, h.p.z - n.z); if (d < n.r && d < md && Math.abs(h.p.y - n.g.position.y) < 1.5 && !(n.nome === 'Celeste' && H.etapa === 2)) { md = d; m = n; } } return m; };
+  H.plataformas = (dt, t) => { H.brinq.passo(dt, t); H.trav.passo(dt, t); H.enig.passo(dt, t); H.natal.passo(dt, t); for (const q of plats) { if (q.tambor) { const b = q.g.userData.b = (q.g.userData.b || 0) * Math.exp(-7 * dt); q.g.scale.set(1 + b * .18, 1 - b * .4 * Math.cos(b * 9), 1 + b * .18); continue; } const cima = h.formaChao === q.f; q.af += ((cima ? .1 : 0) - q.af) * Math.min(1, 8 * dt); if (q.o.vai) { const [x, y, z] = q.o.vai(t), f = q.f, nx = q.p.x + x, ny = q.p.y + y, nz = q.p.z + z; f.vx = (nx - f.x) / dt; f.vy = (ny - f.y1) / dt; f.vz = (nz - f.z) / dt; f.y0 += ny - f.y1; f.x = nx; f.y1 = ny; f.z = nz; q.g.position.set(nx, ny - q.af, nz); } else q.g.position.y = q.p.y - q.af; q.g.rotation.z = Math.sin(t * .9 + q.p.x) * .025; } };
   H.passo = (dt, t) => {
     if (J.estado === 'jogo') H.tempo += dt;
     for (const n of Object.values(H.npcs)) n.passo(dt, t);
@@ -148,8 +155,8 @@ export function criarHistoria(J) {
     if (h.p.y > 12.2 && h.p.x < -30 && H.etapa === 4 && !H.dVento) { H.dVento = 1; J.hud.dica('Entre na coluna de vento, pule e segure para subir.'); }
   };
   H.vestir = id => { H.roupa = id; J.nara.vestir(id); J.salvar(); };
-  H.guardar = () => ({ v: 1, dif: J.dif, etapa: H.etapa === 3 ? 3 : H.etapa === 2 ? 1 : H.etapa, estrelas: H.estrelas, conchas: H.conchas, itens: H.itens, ouro: [0, 1, 2, 3, 4].filter(i => H['ouro' + i]), baus: H.baus.filter(b => b.aberto).map(b => b.id), roupas: H.roupas, roupa: H.roupa, compras: H.compras, max: h.max, dano: h.dano, tempo: H.tempo, quedas: H.quedas, recorde: H.recorde, cad: H.cad.L.filter(o => o.aceso).map(o => o.id), p: h.seguro.toArray() });
+  H.guardar = () => ({ v: 1, dif: J.dif, etapa: H.etapa === 3 ? 3 : H.etapa === 2 ? 1 : H.etapa, estrelas: H.estrelas, conchas: H.conchas, itens: H.itens, ouro: [0, 1, 2, 3, 4].filter(i => H['ouro' + i]), baus: H.baus.filter(b => b.aberto).map(b => b.id), roupas: H.roupas, roupa: H.roupa, compras: H.compras, max: h.max, dano: h.dano, tempo: H.tempo, quedas: H.quedas, recorde: H.recorde, cad: H.cad.L.filter(o => o.aceso).map(o => o.id), enig: H.enig.guardar(), natal: H.natal.guardar(), p: h.seguro.toArray() });
   H.praca = () => { J.inimigos.limpar(e => e.grupo === 'praca'); for (const [x, z] of [[-3, 9], [3.5, 8], [0, 20.5]]) J.inimigos.novo('borrao', x, z, { surgir: true, alcance: 40, grupo: 'praca' }); trilha('luta'); };
-  H.carregar = s => { Object.assign(H, { etapa: s.etapa, estrelas: { ...s.estrelas }, conchas: s.conchas, itens: [...s.itens], roupas: s.roupas, roupa: s.roupa, compras: s.compras || {}, tempo: s.tempo, quedas: s.quedas, recorde: s.recorde }); for (const i of s.itens) if (lote[i]) lote[i].vivo = false; for (const i of s.ouro) { H['ouro' + i] = 1; H.luas++; especiais.filter(q => q.ouro && q.id === i).forEach(q => { q.vivo = false; q.g.visible = false; }); } for (const i of s.baus) H.baus[i].aberto = true; H.cad.voltar(s.cad); for (const k in s.estrelas) if (s.estrelas[k]) { H.tres[k].vivo = false; H.tres[k].g.visible = false; } h.max = s.max; h.vida = s.max; h.dano = s.dano; h.temEspada = s.etapa >= 2; h.temSombrinha = s.etapa >= 4; if (s.etapa >= 6) { H.arvoreAcesa = true; H.abrirPonte(true); } H.povoar(); if (s.etapa === 2) H.praca(); };
+  H.carregar = s => { Object.assign(H, { etapa: s.etapa, estrelas: { ...s.estrelas }, conchas: s.conchas, itens: [...s.itens], roupas: s.roupas, roupa: s.roupa, compras: s.compras || {}, tempo: s.tempo, quedas: s.quedas, recorde: s.recorde }); for (const i of s.itens) if (lote[i]) lote[i].vivo = false; for (const i of s.ouro) { H['ouro' + i] = 1; H.luas++; especiais.filter(q => q.ouro && q.id === i).forEach(q => { q.vivo = false; q.g.visible = false; }); } for (const i of s.baus) H.baus[i].aberto = true; H.cad.voltar(s.cad); H.enig.carregar(s.enig); H.natal.carregar(s.natal, s.enig); for (const k in s.estrelas) if (s.estrelas[k]) { H.tres[k].vivo = false; H.tres[k].g.visible = false; } h.max = s.max; h.vida = s.max; h.dano = s.dano; h.temEspada = s.etapa >= 2; h.temSombrinha = s.etapa >= 4; if (s.etapa >= 6) { H.arvoreAcesa = true; H.abrirPonte(true); } H.povoar(); if (s.etapa === 2) H.praca(); };
   return H;
 }

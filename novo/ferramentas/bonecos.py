@@ -365,13 +365,88 @@ def jatoba():
         g = pe('sola' + l, 1000, w, passo=.006); g.mais(toro((x, .295, -.026), .067, .0165), creme, .003, VINIL).mais(caixa((x, .015, .024), (.074, .017, .126), .015), creme, .003, VINIL); r.append(g)
     return r
 
-CABECA = dict(nara=(1.4, 1.225, .0), bento=(1.42, 1.235, .035), celeste=(1.34, 1.23, .035), jatoba=(1.34, 1.23, .03), ravi=(1.62, 1.44, .0))  # escala, altura do pescoço, quanto desce
-FINO = dict(nara=(.74, .66), bento=(.74, .72), celeste=(.78, .8), jatoba=(.88, .85), ravi=(.8, .72))  # grossura de braços e pernas
+def fofo(f, amp=.006, fr=70, s=0): return onda(f, amp, fr, s)  # pelo de roupa de Natal: gominhos macios
+def gorro(h, c, R, r_, alt, lado, verm, bran, incl=-12, z0=-.03):
+    """gorro de Natal: copa que tomba para o lado, faixa felpuda e pompom"""
+    X, y, _ = c; n = rot(incl, 0, 0) @ np.array([0, 1., 0]); d = elip((X, y - .05, z0), (R * 1.0, alt, R * .98))
+    def copa(p): return np.maximum(d(p), -((p - np.array([X, y, z0])) @ n))
+    copa.cx = d.cx; t = [(X + lado * .02, y + alt * .62, z0), (X + lado * .1, y + alt * 1.06, z0 - .02), (X + lado * .21, y + alt * 1.04, z0 - .05), (X + lado * .3, y + alt * .66, z0 - .06), (X + lado * .325, y + alt * .3, z0 - .05)]
+    h.mais(copa, verm, .01, LISO).mais(fita(curva(t, 12), R * .62, .034), verm, .09, LISO)
+    h.mais(fofo(toro((X, y + .004, z0), R * .985, r_, (incl, 0, 0), 1.15)), bran, .008, LISO).mais(fofo(elip((X + lado * .33, y + alt * .16, z0 - .045), .062), .008, 60, 2), bran, .006, LISO); return h
+
+@modelo
+def naranoel():  # Nara vestida de Papai Noel: mesma cabeça, mesmo cabelo, roupa nova
+    E, X = NARA, .005; VE, VS, BR, PR = '#d8283a', '#b01c30', '#fffaf2', '#2c2230'
+    r = [p for p in nara() if p.nome in ('cabeca', 'cabelo', 'tronco', 'bracoLeft', 'bracoRight', 'pernaLeft', 'pernaRight')]
+    g = pe('gorro', 3600, rigido('Head'), passo=.0074); gorro(g, (X, 1.56, 0), .283, .04, .262, 1, VE, BR, -9, -.035); r.append(g)
+    v = pe('casaco', 2600, pesos(E, TRONCO, 5), passo=.0064); v.mais(elip((X, 1.04, -.006), (.131, .114, .103)), VE, .02, LISO).mais(elip((X, .93, -.004), (.113, .13, .098)), VE, .06, LISO); r.append(v)
+    g = pe('gola', 2400, pesos(E, TRONCO, 5), passo=.0058); g.mais(fofo(toro((X, 1.128, -.006), .083, .032, (10, 0, 0), .85), .005, 80), BR, .01, LISO)
+    for y in np.linspace(.9, 1.1, 7): g.mais(elip((X, y, frente(v, X, y) - .002), (.021, .021, .014)), BR, .012, LISO)
+    for l in (-1, 1): g.mais(elip((X + l * .014, 1.085, .108), (.012, .012, .009)), OURO, .001, VINIL)
+    g.mais(elip((X, 1.074, .112), (.017, .017, .014)), OURO, .003, VINIL); r.append(g)   # guizo
+    b = pe('faixa', 1500, pesos(E, ['Hips', 'Spine', 'Spine1'], 5), passo=.0058); b.mais(toro((X, .862, -.004), .1, .0265, None, 1.25), PR, .006, LISO).mais(estrela5((X, .864, .121), .046, .011, None, .56), OURO, .002, VINIL); r.append(b)
+    s = pe('saia', 4000, saia(.76, .5), passo=.007); s.mais(cone_ondas(.55, .87, .29, .092, 9, .022, pot=1.75), VE, .01, LISO); r.append(s)
+    f = pe('barraSaia', 3400, saia(.76, .5), passo=.0076); f.mais(fofo(cone_ondas(.522, .562, .299, .289, 9, .0235, esp=.024, pot=1), .005, 64), BR, .006, LISO); r.append(f)
+    k = pe('estrela', 1100, saia(.76, .5), passo=.0044); z = frente(s, X + .1, .69); k.mais(estrela5((X + .1, .69, z + .006), .055, .011, (-26, 24, 0), .56), '#ffc62e', .001, VINIL); r.append(k)
+    a = pe('anagua', 1100, saia(.76, .5), passo=.01); a.mais(cone_ondas(.51, .84, .245, .08, 10, .016), VS, .01, LISO); r.append(a)
+    for l in ('Left', 'Right'):
+        q = 1 if l == 'Left' else -1; A, F, H = E[l + 'Arm'][0], E[l + 'ForeArm'][0], E[l + 'Hand'][0]; wb = pesos(E, ['Spine2'] + bracos(l), 6)
+        m = pe('manga' + l, 2400, wb, passo=.006); m.mais(elip(A + np.array([q * .008, -.012, 0]), (.066, .062, .064), (0, 0, q * 20)), VE, .01, LISO).mais(caps(A, F, .056, .05), VE, .03, LISO).mais(caps(F, F + (H - F) * .8, .05, .05), VE, .02, LISO).mais(fofo(toro(F + (H - F) * .8, .046, .0215, (-10, 0, q * 34), 1.2), .004, 90), BR, .005, LISO); r.append(m)
+        x = E[l + 'Foot'][0][0]; w = pesos(E, pernas(l), 6)
+        g = pe('meia' + l, 1300, w, passo=.006); g.mais(caps((x, .46, -.02), (x, .22, -.03), .066, .06), BR, .006, LISO)
+        for i in range(5): barra(g, .45 - i * .056, .013, VE)
+        r.append(g)
+        g = pe('bota' + l, 2300, pesos(E, pernas(l)[1:], 6), passo=.006); g.mais(caps((x, .25, -.032), (x, .065, -.026), .066, .062), PR, .012, LISO).mais(elip((x, .058, .034), (.068, .052, .104)), PR, .03, LISO).mais(fofo(toro((x, .265, -.032), .058, .025, None, 1.15), .004, 80), BR, .005, LISO); r.append(g)
+        g = pe('sola' + l, 1000, pesos(E, pernas(l)[1:], 6), passo=.0058); g.mais(caixa((x, .015, .024), (.07, .017, .118), .0165), '#7a4a2a', .004, LISO).mais(toro((x, .12, -.026), .064, .011), OURO, .002, VINIL); r.append(g)
+    return r
+
+@modelo
+def noel():  # Papai Noel: barrigudo, barba de nuvem, cinto de estrela
+    E, r, X = NARA, [], .005; pele, VE, VS, BR, PR, VD = '#d79a78', '#d8283a', '#b01c30', '#fffaf2', '#2c2230', '#3f8f56'
+    C, R = (X, 1.446, .012), (.196, .194, .182); h = pe('cabeca', 4600, rigido('Head'), passo=.0055); cabeca(h, C, R, pele, (.074, 1.452), .046, mand=1.18, orelha=.044); r.append(h)
+    b = pe('barba', 6000, rigido('Head'), passo=.007); eixo = (X, 1.4, -.05); b.mais(elip((X, 1.32, .065), (.19, .115, .125)), BR, .02, CABELO, 1.6).menos(elip((X, 1.425, .2), (.09, .078, .1)), .02); B_ = lambda pts, w, e=.024, **k: b.mais(mecha(pts, w, e, eixo, **k), BR, .006, CABELO, 1.6)
+    for x, y0, y1, z0, z1 in [(-.18, 1.42, 1.2, .05, .1), (-.115, 1.33, 1.135, .14, .17), (-.04, 1.31, 1.085, .17, .2), (.04, 1.31, 1.085, .17, .2), (.115, 1.33, 1.135, .14, .17), (.18, 1.42, 1.2, .05, .1)]:
+        o = -1 if x < 0 else 1; B_([(X + x, y0, z0), (X + x * 1.12, (y0 + y1) / 2 + .02, z0 + .035), (X + x * 1.0, y1 + .05, z1 + .022), (X + x * .8 + o * .012, y1, z1 + .03)], .08, .044, n=12, ponta=.45)
+    for a in np.linspace(1.6, 4.68, 8): B_([(X + np.sin(a) * .185, 1.53, -.02 + np.cos(a) * .18), (X + np.sin(a) * .22, 1.44, -.02 + np.cos(a) * .21), (X + np.sin(a) * .225, 1.34, -.02 + np.cos(a) * .21), (X + np.sin(a) * .2, 1.24, -.02 + np.cos(a) * .2)], .076, .03, n=12, ponta=.6)
+    for s in (-1, 1):
+        B_([(X + s * .187, 1.52, .0), (X + s * .207, 1.45, .02), (X + s * .205, 1.38, .035), (X + s * .18, 1.3, .07)], .042, .028, n=12, ponta=.8)
+        z = frente(h, X + s * .04, 1.372); B_([(X + s * .004, 1.386, z + .022), (X + s * .06, 1.384, z + .026), (X + s * .122, 1.356, z + .0), (X + s * .18, 1.386, z - .045)], .034, .027, n=14, ponta=.5)
+    r.append(b)
+    g = pe('gorro', 3600, rigido('Head'), passo=.0074); gorro(g, (X, 1.572, 0), .218, .037, .2, -1, VE, BR, -7, -.02); r.append(g)
+    o = pe('oculos', 1000, rigido('Head'), passo=.0052)
+    for s in (-1, 1): z = frente(h, X + s * .074, 1.455); o.mais(toro((X + s * .074, 1.456, z + .014), .062, .0062, (84, s * 20, 0)), OURO, .003, VINIL).mais(caps((X + s * .134, 1.462, z - .004), (X + s * .19, 1.47, z - .1), .005), OURO, .003, VINIL)
+    o.mais(caps((X - .016, 1.452, frente(h, X, 1.455) + .014), (X + .016, 1.452, frente(h, X, 1.455) + .014), .0056), OURO, .004, VINIL); r.append(o)
+    w0 = pesos(E, TRONCO, 5); w1 = saia(.8, .4, .85)
+    def wc(p):
+        a, b_, k = w0(p), w1(p), suave(.88, .74, p[:, 1]); d = {n: v * (1 - k) for n, v in a.items()}
+        for n, v in b_.items(): d[n] = d.get(n, 0) + v * k
+        return d
+    c = pe('capa', 5200, wc, passo=.009); c.mais(elip((X, 1.05, -.002), (.186, .115, .145)), VE, .02, LISO).mais(elip((X, .9, .038), (.222, .2, .205)), VE, .06, LISO).mais(cone_ondas(.54, .84, .292, .215, 7, .012, .95, .02, .02, 1.1), VE, .04, LISO); r.append(c)
+    d = pe('pelica', 4600, wc, passo=.0085); d.mais(fofo(cone_ondas(.52, .565, .3, .294, 7, .0125, .95, .02, .03, 1), .006, 60), BR, .006, LISO)
+    for y in np.linspace(.57, 1.1, 14): d.mais(elip((X, y, frente(c, X, y) - .002), (.034, .03, .02)), BR, .02, LISO)
+    r.append(d)
+    g = pe('gola', 1700, w0, passo=.0075); g.mais(fofo(toro((X, 1.135, -.004), .105, .043, (8, 0, 0), .85), .006, 60), BR, .02, LISO); r.append(g)
+    f = pe('faixa', 2400, wc, passo=.0072)  # cinto largo por cima da barriga
+    y0 = .815
+    def cinto(p): d = np.hypot(p[:, 0] - X, (p[:, 2] - .026) / .97); return np.maximum(np.abs(d - .248) - .014, np.abs(p[:, 1] - y0) - .032) * .9 - .004
+    cinto.cx = (np.array([X, y0, .026]), .28); f.mais(cinto, PR, .004, LISO); z = frente(f, X, y0); f.mais(estrela5((X, y0 + .004, z + .012), .078, .017, (6, 0, 0), .56), OURO, .003, VINIL); r.append(f)
+    for l in ('Left', 'Right'):
+        q = 1 if l == 'Left' else -1; A, F, H = E[l + 'Arm'][0], E[l + 'ForeArm'][0], E[l + 'Hand'][0]; wb = pesos(E, ['Spine2'] + bracos(l), 6)
+        b = pe('luva' + l, 1700, wb, passo=.006); b.mais(caps(F, H, .04, .036), VD, .01, LISO); mao(b, E, l, VD, .04, 1.1, LISO); r.append(b)
+        m = pe('manga' + l, 2400, wb, passo=.0075); m.mais(caps(A, F, .078, .066), VE, .02, LISO).mais(caps(F, F + (H - F) * .74, .066, .066), VE, .03, LISO).mais(fofo(toro(F + (H - F) * .76, .058, .029, (-10, 0, q * 34), 1.2), .005, 70), BR, .006, LISO); r.append(m)
+        K, P = E[l + 'Leg'][0], E[l + 'Foot'][0]; x = P[0]; w = pesos(E, pernas(l), 6)
+        g = pe('calca' + l, 1000, w, passo=.0085); g.mais(caps(E[l + 'UpLeg'][0], K, .09, .076), VS, .01, LISO).mais(caps(K, (x, .2, -.03), .076, .066), VS, .015, LISO); r.append(g)
+        g = pe('bota' + l, 2300, w, passo=.0068); g.mais(caps((x, .3, -.026), (x, .07, -.03), .078, .068), PR, .008, LISO).mais(elip((x, .058, .038), (.078, .057, .12)), PR, .035, LISO).mais(fofo(toro((x, .315, -.026), .068, .029, None, 1.15), .005, 66), BR, .006, LISO); r.append(g)
+        g = pe('sola' + l, 900, w, passo=.0062); g.mais(caixa((x, .015, .026), (.078, .017, .13), .015), '#7a4a2a', .003, LISO).mais(toro((x, .14, -.028), .069, .012), OURO, .002, VINIL); r.append(g)
+    return r
+
+CABECA = dict(nara=(1.4, 1.225, .0), bento=(1.42, 1.235, .035), celeste=(1.34, 1.23, .035), jatoba=(1.34, 1.23, .03), ravi=(1.62, 1.44, .0), noel=(1.36, 1.23, .03), naranoel=(1.4, 1.225, .0))  # escala, altura do pescoço, quanto desce
+FINO = dict(nara=(.74, .66), bento=(.74, .72), celeste=(.78, .8), jatoba=(.88, .85), ravi=(.8, .72), noel=(1., 1.), naranoel=(.74, .66))  # grossura de braços e pernas
 def cartum(n, p, V):
     k, y0, dy = CABECA[n]; E = RAVI if n == 'ravi' else NARA
     if getattr(p.w, 'osso', '') == 'Head' or p.nome == 'cabelo': c = np.array([.005, y0, -.02 if n != 'ravi' else -.05]); return c + (V - c) * k - np.array([0, dy, 0])
     for l in ('Left', 'Right'):
-        if not p.nome.endswith(l): continue
+        if not p.nome.endswith(l) or n == 'noel': continue
         br = p.nome.startswith(('braco', 'manga', 'punho', 'luva'))
         if not br and not p.nome.startswith(('perna', 'meia', 'bermuda')): return V
         f = FINO[n][0 if br else 1]; f = f + (1 - f) * .6 if p.nome.startswith(('manga', 'bermuda')) else f; seg = [E[l + b] for b in (('Arm', 'ForeArm', 'Hand') if br else ('UpLeg', 'Leg'))]; D, Q = [], []
@@ -400,9 +475,15 @@ if __name__ == '__main__':
     for n in nomes: tudo[n] = {}
     with Pool(4) as pool:
         for n, i, d in pool.imap_unordered(uma, lista): tudo[n][i] = d
-    pickle.dump(tudo, open(cache, 'wb')); blob, idx = bytearray(), {}
+    pickle.dump(tudo, open(cache, 'wb')); blob, idx = bytearray(), {}; pb, pj = os.path.join(aqui, '../dados/bonecos.bin'), os.path.join(aqui, '../dados/bonecos.json')
+    if sys.argv[1:] and os.path.exists(pj):  # com nomes: os outros ficam byte a byte como estão
+        ant, dados = json.load(open(pj)), open(pb, 'rb').read(); ord_ = sorted(ant, key=lambda n: ant[n]['o']); lim = {n: (ant[ord_[k + 1]]['o'] if k + 1 < len(ord_) else len(dados)) for k, n in enumerate(ord_)}
+        for n in ord_:
+            if n in nomes: continue
+            while len(blob) % 4: blob += b'\0'
+            o = len(blob); q = ant[n]; blob += dados[q['o']:lim[n]]; idx[n] = {**q, 'i': q['i'] - q['o'] + o, 'o': o}
     for n in M:
-        if n not in tudo: continue
+        if n not in tudo or n in idx: continue
         ps = [tudo[n][i] for i in sorted(tudo[n])]; J = lambda k: np.concatenate([p[k] for p in ps]); V = J('V'); W = J('peso'); O = J('osso'); nv = len(V); e = float(np.abs(V).max()); nm = sorted(set(O.ravel())); k4 = O.shape[1]
         v = np.zeros(nv, dtype=[('p', '<i2', 4), ('n', 'i1', 4), ('c', 'u1', 4), ('t', 'u1', 4), ('o', 'u1', 4), ('w', 'u1', 4)]); T = J('T').astype(int)
         v['p'][:, :3] = np.round(V / e * 32767); v['n'][:, :3] = np.round(J('N') * 127); v['c'][:, :3] = np.round(np.sqrt(J('C')) * 255); v['c'][:, 3] = np.round(J('AO') * 255); v['t'][:, 0] = T % 20; v['t'][:, 1] = np.clip(np.round(J('E') * 25), 0, 255); v['t'][:, 2] = T // 20; v['t'][:, 3] = J('L')
