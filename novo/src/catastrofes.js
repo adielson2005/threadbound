@@ -1,7 +1,7 @@
 // Catástrofes: tempestade de raios, terremoto, onda gigante, redemoinho do Saci, nevasca e chuva de estrelas.
 // Sempre avisam antes, dizem o que fazer, e a vila se conserta sozinha depois.
 import * as THREE from 'three';
-import { altura, caminho } from './mapa.js';
+import { altura, caminho, CAP } from './mapa.js';
 import { U } from './materiais.js';
 import { som } from './som.js';
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), a = V(), b = V(), rnd = (x, y) => x + Math.random() * (y - x), cl = (v, x = 0, y = 1) => Math.max(x, Math.min(y, v)), suave = (x, y, v) => { v = cl((v - x) / (y - x)); return v * v * (3 - 2 * v); };
@@ -34,7 +34,7 @@ export function criarCatastrofes(J) {
   D.comecar = (tipo, manual = false) => { if (D.ativo || J.chefe.ativo) return false; const q = DESASTRES[tipo]; D.ativo = tipo; D.t = 0; D.manual = manual; est = { n: 0 }; antes = { clima: J.T.clima, resta: J.T.resta }; D.vistos[tipo] = (D.vistos[tipo] || 0) + 1; if (q.clima) J.T.mudar(q.clima, q.T + 6); if (tipo === 'estrelas') J.T.mudar('sol', q.T + 10); J.hud.alerta(q.nome, q.diz); som('alerta'); if (tipo === 'onda' || tipo === 'terremoto') J.vida.sino(); D.vida0 = h.vida; D.pego = false; if (tipo === 'redemoinho') { const w = rnd(0, 6.28); est.p = V(cl(h.p.x + Math.cos(w) * 34, -58, 60), 0, cl(h.p.z + Math.sin(w) * 34, -56, 66)); est.w = 0; } return true; };
   D.parar = () => { if (!D.ativo) return; const tipo = D.ativo; D.ativo = null; M.w = 0; U.mare.value = 0; funil.visible = false; D.nevoa = 0; D.prox = rnd(200, 340); J.hud.alerta(null); J.T.mudar(tipo === 'raios' || tipo === 'onda' ? 'garoa' : tipo === 'nevasca' ? 'neve' : 'sol', 40); if (tipo === 'raios' || tipo === 'onda') J.T.arcoEm = 40; };
   const premio = () => { const bem = !D.pego && h.vida >= D.vida0, n = bem ? 14 : 6, tipo = D.ativo; D.parar(); J.soltarConchas(h.p, n); J.hud.ganhou(bem ? 'Nem encostou!' : 'Passou!', bem ? 'Conchas em dobro para você.' : 'A vila já está consertando tudo.'); som('salvo'); J.contar?.('desastre', tipo); };
-  D.podeVir = () => J.conf.desastres !== false && J.H.etapa >= 4 && J.H.etapa !== 7 && J.estado === 'jogo' && !J.emLuta && !J.chefe.ativo && !h.trilho && !h.montada && h.p.x > -64 && h.p.x < 68 && h.p.z > -66 && h.p.z < 78 && !J.H.arvoreAcendendo && J.H.bosque !== 1;
+  D.podeVir = () => CAP === 1 && J.conf.desastres !== false && J.H.etapa >= 4 && J.H.etapa !== 7 && J.estado === 'jogo' && !J.emLuta && !J.chefe.ativo && !h.trilho && !h.montada && h.p.x > -64 && h.p.x < 68 && h.p.z > -66 && h.p.z < 78 && !J.H.arvoreAcendendo && J.H.bosque !== 1;
   // --- cada uma ---
   const F = {
     raios(dt, t) { if (t > 4 && t < DESASTRES.raios.T - 3 && (est.n -= dt) < 0) { est.n = rnd(1.5, 3.2); const perto = Math.random() < .6, w = rnd(0, 6.28), d = perto ? rnd(0, 6) : rnd(9, 26), x = h.p.x + h.v.x * .5 + Math.cos(w) * d, z = h.p.z + h.v.z * .5 + Math.sin(w) * d; J.E.aviso({ x, y: Math.max(altura(x, z), 0), z, r: 2.5, T: 1.15 }); J.depois(1.15, () => D.ativo === 'raios' && D.cair(x, z)); } },

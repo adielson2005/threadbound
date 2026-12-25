@@ -615,6 +615,14 @@ def banco():
     return [c]
 
 @modelo
+def banquinho():  # banquinho de três pés, 46 cm, com uma estrela entalhada
+    c = P('m', 1100, passo=.022, ao=.5); c.mais(cone((0, .43, 0), .035, .27, .29, .025), '#c98a4e', .01, MADEIRA, 1.4)
+    for i in range(3): t = i * 2.0944 + .5; c.mais(caps((np.sin(t) * .15, .4, np.cos(t) * .15), (np.sin(t) * .25, .02, np.cos(t) * .25), .036), '#8f5d38', .015, MADEIRA, 1)
+    c.mais(toro((0, .2, 0), .17, .018), '#a4713f', .01)
+    for i in range(5): t = i * 1.2566; c.tinta(caps((0, .47, 0), (np.sin(t) * .16, .47, np.cos(t) * .16), .03), '#ffd257', borda=.012)
+    return [c]
+
+@modelo
 def poco():  # poço dos desejos
     c = P('m', 2600, passo=.05, ao=.7); c.mais(cone((0, .5, 0), .55, 1.12, 1.05, .1), '#cdb79a', .05, PEDRA, .7).menos(cone((0, 1.0, 0), .75, .8, .82, .02), .04, '#3a4f7c').mais(cone((0, .52, 0), .04, .78, .78, .01), '#4fc3d9', .01).mais(toro((0, 1.03, 0), .96, .13), '#e0b98d', .04, PEDRA, .7)
     for l in (-1, 1): c.mais(caps((l * .98, .9, 0), (l * .98, 2.5, 0), .1), '#8a4a2a', .04, MADEIRA, 1).mais(caixa((l * .48, 2.72, 0), (.72, .08, .78), .06, (0, 0, -l * 32)), '#d6325a', .03, TELHA, .6)
@@ -753,14 +761,14 @@ def sapo():
 
 def fazer(n): return n, [dict(p.malha(), piv=p.piv) for p in M[n]()]
 
-if __name__ == '__main__':
-    aqui = os.path.dirname(os.path.abspath(__file__)); cache = os.environ.get('CACHE', '/tmp/escultura.pkl')
+def exportar(M, fazer, base='modelos', nomes=None):
+    aqui = os.path.dirname(os.path.abspath(__file__)); cache = os.environ.get('CACHE', f'/tmp/escultura{"" if base == "modelos" else "_" + base}.pkl')
     tudo = pickle.load(open(cache, 'rb')) if os.path.exists(cache) else {}
-    nomes = sys.argv[1:] or list(M)
+    nomes = nomes or list(M)
     with Pool(4) as pool:
         for n, r in pool.imap_unordered(fazer, nomes): tudo[n] = r; print(n, sum(len(x['F']) for x in r), flush=True)
     tudo = {k: v for k, v in tudo.items() if k in M}; pickle.dump(tudo, open(cache, 'wb'))
-    bin_, json_ = os.path.join(aqui, '../dados/modelos.bin'), os.path.join(aqui, '../dados/modelos.json')
+    bin_, json_ = os.path.join(aqui, f'../dados/{base}.bin'), os.path.join(aqui, f'../dados/{base}.json')
     blob = bytearray(); idx = {}
     if set(M) - set(tudo):  # sem tudo no cache: aproveita o arquivo pronto e troca (no fim) só os pedidos
         idx = json.load(open(json_)); blob = bytearray(open(bin_, 'rb').read()); tudo = {n: tudo[n] for n in nomes}
@@ -778,3 +786,5 @@ if __name__ == '__main__':
             idx[n].append(dict(n=p['nome'], o=o, v=nv, i=oi, f=len(p['F']) * 3, e=round(e, 5), p=[round(float(x), 4) for x in p['piv']]))
     open(bin_, 'wb').write(blob); json.dump(idx, open(json_, 'w'), separators=(',', ':'))
     print('total', len(blob) // 1024, 'KB', len(idx), 'modelos')
+
+if __name__ == '__main__': exportar(M, fazer, 'modelos', sys.argv[1:])

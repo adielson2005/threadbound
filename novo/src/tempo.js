@@ -2,7 +2,7 @@
 // e o mar a cada quadro, e quem decide se o chão está molhado ou coberto de neve.
 import * as THREE from 'three';
 import { U } from './materiais.js';
-import { LUGAR } from './mapa.js';
+import { LUGAR, CAP } from './mapa.js';
 import { som } from './som.js';
 const cl = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v)), suave = (a, b, v) => { v = cl((v - a) / (b - a)); return v * v * (3 - 2 * v); };
 export const ESTACOES = ['Primavera', 'Verão', 'Outono', 'Inverno'];
@@ -39,6 +39,7 @@ export function criarTempo(J, M) {
   const sorteia = () => { const s = SORTE[T.estacao()], n = Object.keys(s); let r = Math.random() * n.reduce((a, k) => a + s[k], 0); for (const k of n) if ((r -= s[k]) < 0) return k; return 'sol'; };
   T.relampago = (f = 1) => { U.raio.value = f; J.depois(.25 + Math.random() * 1.3, () => som('trovao')); };
   T.passo = (dt, ja = false) => {
+    if (CAP === 2) T.ano = 1.25; // no recife é sempre verão
     const h = J.heroi?.p, anda = !T.parado && !J.chefe?.ativo && (J.estado === 'jogo' || J.estado === 'fala' || J.estado === 'menu');
     if (anda) { const n = T.hora < 5.4 || T.hora > 19.4; T.hora += dt * 24 / DIA * (n ? 1.7 : .8) * (J.estado === 'menu' ? .6 : 1); if (T.hora >= 24) { T.hora -= 24; T.dia++; } if (J.estado !== 'menu') T.ano = (T.ano + dt / DIA / POR_ESTACAO) % 4; if ((T.resta -= dt) < 0 && T.livre && !J.desastre?.ativo) { const antes = T.clima; T.clima = sorteia(); T.resta = 55 + Math.random() * 75; if (['chuva', 'garoa', 'tempestade'].includes(antes) && !CLIMAS[T.clima].ch && T.hora > 7 && T.hora < 17.6) T.arco = 45; } }
     // regiões com clima próprio: a Ilha da Friagem vive no inverno; a Ilha Quebra-Cuca, no verão

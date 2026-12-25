@@ -4,16 +4,33 @@ Aventura 3D de plataforma e luta para celular, com sessões curtas. O que está 
 
 ## A história
 
-Toda noite uma estrela se apaga, e quem nasceu com ela é esquecido por todos. **Nara** aparece na praia de Maré Alta e só **Bento** sabe quem ela é: ele escreveu o nome dela na mão para não esquecer. A avó olha para Nara e pergunta de quem ela é filha.
+Em Maré Alta, toda criança nasce com uma estrela só dela. Enquanto a estrela brilha, a pessoa é lembrada. Agora as estrelas estão se apagando, e **Nara** aparece na praia: só **Bento** sabe quem ela é, porque escreveu o nome dela na mão para não esquecer.
 
-- **Capítulo 1 [demo]:** Nara junta as três estrelas que caíram na ilha, acorda a Árvore do Céu e enfrenta **Ravi**, que apaga estrelas para trazer de volta a irmã, **Ilma**. Ele perde e conta: Nara não foi esquecida, ela não existia antes daquela noite. Bento confessa que nunca teve irmã. Ele pediu uma, para a última estrela do céu.
-- **O dilema:** o céu só fica aceso se a última estrela voltar para lá. Nara é a última estrela, e não quer deixar o irmão.
-- **Meio:** Ilma usava o vestido e a estrela que Nara usa, e as lembranças dela aparecem em Nara. Quem enganou Ravi foi **o Breu**, a coisa no fundo do mar que come lembranças. No capítulo 5, Ravi muda de lado e Bento começa a esquecer.
+**A regra da história** (vale para todas as falas):
+- *Estrela apagada:* quem ficou na ilha é esquecido, e esquece. Reacender a estrela devolve as lembranças.
+- *Névoa:* é a respiração do **Breu**. Quem ela leva vai parar no Recife das Vozes, e estrela nenhuma traz de volta: ficam só o lugar vazio e a saudade sem nome. Isso só muda quando o Coro cai.
+
+**Uma história só, em dois capítulos:**
+- **Capítulo 1 [demo]:** Nara junta as três estrelas, acorda a Árvore do Céu e enfrenta **Ravi**, que apaga o céu porque o Breu prometeu devolver a irmã dele, **Ilma**. As estrelas voltam, menos uma: no meio do céu fica o contorno de uma estrela vazia. Bento confessa que nunca teve irmã. Ele pediu uma ao mar, o mar cantou um nome, e ele escreveu na mão.
+- **A festa [demo]:** a vila lembra de tudo, mas em toda mesa sobra um lugar. Seis moradores mandam uma lembrança para alguém que eles não sabem quem é, e Nara parte com o Nuvem atrás da voz que canta o nome dela.
+- **Capítulo 2 [demo]:** no Recife moram os que a névoa levou. Cada um é a metade que faltava a alguém de Maré Alta. Ravi chega atrás da mesma voz. Quando o Coro cai, todos lembram, e a voz do fundo do mar é a de Ilma, chamando a estrela dela: Nara. Ravi mergulha atrás da irmã.
+- **A volta [demo]:** a Dorminhoca leva todo mundo para casa. Os pares se acham na areia, e Celeste faz um banquinho com o nome de Nara. Na mesma noite a tinta na mão de Bento começa a sumir: enquanto o lugar da última estrela estiver vazio, o céu não se segura.
+- **Meio:** Zefa, no Sertão do Vento, anotou o nome de todo mundo. No fundo do mar, Ilma e Ravi. No capítulo 5, Ravi muda de lado e Bento começa a esquecer.
 - **Fim:** uma estrela brilha porque alguém lembra o nome dela. Quando todos dizem os nomes juntos, o céu acende sem Nara subir.
+
+| Em Maré Alta | No Recife | A lembrança que Nara leva |
+|---|---|---|
+| Dona Celeste | Vô Nonato | A sombrinha com a estrela riscada |
+| Joaquim | Nina, a filha | Pãozinho de baleia |
+| Jatobá | Ana Flor, a filha | Semente de ipê |
+| Seu Raimundo | Capitão Damião, do navio que ele perdeu | Apito de latão |
+| Dandara | Dico, o irmão | Fita de carimbó |
+| Iracema | Marilu, a irmã | Vasinho das onças |
+| Téo | Tia Socorro | Colher mordida |
 
 Tema: ninguém some enquanto alguém lembra.
 
-**Perguntas que puxam o jogador:** quem é Nara? (respondida no fim do capítulo 1), onde está Ilma? (capítulo 4), ela vai ter de ir embora? (capítulo 6).
+**Perguntas que puxam o jogador:** quem é Nara? (fim do capítulo 1), de quem é a voz? (fim do capítulo 2), como tirar Ilma do fundo do mar? (capítulo 4), Nara vai ter de ir embora? (capítulo 6).
 
 ## Personagens
 
@@ -25,6 +42,10 @@ Tema: ninguém some enquanto alguém lembra.
 | **Jatobá** [demo] | Cuida da Árvore do Céu e conta quem é Ravi | Barba branca, chapéu de palha, casaco verde |
 | **Nuvem** [demo] | Pônei alado, leva para o próximo capítulo | Crina colorida |
 | **Noel** [demo] | Perdeu os presentes quando o céu apagou; empresta o trenó voador | Roupa vermelha, barba branca, óculos dourados, luvas verdes |
+| **Vô Nonato** [demo] | Capítulo 2, ensina o Canto; é de quem Dona Celeste guarda o banquinho | Barba branca, chapéu de palha, jardineira azul |
+| **Marilu**, **Dico** e **Tia Socorro** [demo] | Moradores das palafitas: o caminho, a música e a barraca | Tranças; tambor; coque com flores e panelão de caldo |
+| **Damião**, **Ana Flor** e **Nina** [demo] | As três vozes presas no Coro: grave, do meio e aguda | Capitão do navio; plantava coral; seis anos e fala com baleia |
+| **Dorminhoca** [demo] | A baleia de 29 m que leva Nara até o teatro | Azul, com cracas e coral nas costas |
 | **Zefa** | Capítulo 3, anotou o nome de todo mundo num caderno | A desenhar |
 
 Traço de desenho animado: contorno de tinta, cor chapada com sombra seca, cabeça grande, corpo fino e olhos enormes. O cenário usa o mesmo traço. Todos têm corpo inteiro animado e rosto vivo: piscam, seguem quem está perto com os olhos e mexem a boca ao falar. Nara se espreguiça, procura e dança quando fica parada, e festeja quando ganha algo.
@@ -36,7 +57,9 @@ Roupas de Nara [demo]: Vestido Lilás, Chita Vermelha, Onda do Mar, Noite de Sã
 - **Borrão** [demo]: pingo de escuridão com olhos acesos; avisa com `!!` antes de bater.
 - **Mariposa do Breu** [demo]: come luz; voa e mergulha.
 - **Ravi, o Apaga-Estrelas** [demo]: chefe do capítulo 1, em três partes, com uma foice de lua. Usa combo, investida e salto com onda no chão. Quando sobe no rochedo, chovem estrelas apagadas e só o LAÇO derruba ele.
-- **Coro da Névoa**, **Rainha Mariposa**, **Guardião do Jardim**, **O Relojoeiro**, **O Breu**: chefes dos próximos capítulos.
+- **Coro da Névoa** [demo]: chefe do capítulo 2, três máscaras feitas de gente sem voz. A grave manda ondas pelo chão, a do meio varre o palco com uma linha de som e a aguda faz cair notas. Quando uma delas puxa o ar, só o Canto a derruba.
+- **Medusa** e **Sussurro** [demo]: a medusa amarela dá choque em volta de si (a cor-de-rosa é mansa e serve de mola); o Sussurro é invisível e só leva golpe depois do Canto.
+- **Rainha Mariposa**, **Guardião do Jardim**, **O Relojoeiro**, **O Breu**: chefes dos próximos capítulos.
 
 ## Como se joga [demo]
 
@@ -79,7 +102,7 @@ Uma ideia só: a letra de caneta com que Bento escreveu o nome de Nara na mão. 
 | # | Capítulo | Ideia central | Novo poder | Chefe |
 |---|---|---|---|---|
 | 1 | **Vila de Maré Alta** [demo] | Vila aberta com três desafios em qualquer ordem | Espada, sombrinha, laço | Ravi |
-| 2 | **Recife das Vozes** | Névoa que sobe e desce; o canto dos esquecidos a segura | Canto: afasta a névoa | Coro da Névoa |
+| 2 | **Recife das Vozes** [demo] | Névoa que sobe e desce; o canto dos esquecidos a segura | Canto: afasta a névoa | Coro da Névoa |
 | 3 | **Sertão do Vento** | Dunas e redemoinhos numa cidade sem nomes | Rastro: ponte curta no ar | Rainha Mariposa |
 | 4 | **Jardim Submerso** | Descer com gravidade leve até a casa de Ilma | Estrela pesada: afunda e quebra | Guardião do Jardim |
 | 5 | **Cidade dos Relógios** | Engrenagens e esteiras contra o tempo | Ravi luta ao lado | O Relojoeiro |
@@ -97,7 +120,7 @@ Cada fase apresenta uma ideia em lugar seguro, usa a ideia com risco, mistura co
    - *Amarela, bosque dos ipês:* ondas de inimigos (luta).
 4. **Árvore do Céu:** Jatobá pendura as estrelas e a árvore abre uma ponte de folhas.
 5. **Ilha dos Cristais:** Ravi, em três partes. Depois da luta ele reconhece a estrela no vestido.
-6. **Despedida:** a confissão de Bento, e Nuvem leva Nara para o Recife.
+6. **Festa de despedida:** a confissão de Bento, a noite na praça e os seis recados (`src/recados.js`). Subir no Nuvem começa a viagem, que continua na tela de carregamento e já cai no capítulo 2, sem tela no meio.
 
 **Cadernos dos Nomes** (`src/cadernos.js`), onde se salva: dez mesas com um caderno aberto (praia, praça, caminho e alto do moinho, píer, ilhota, bosque, Árvore do Céu, Ilha do Noel e Ilha dos Enigmas). Nara escreve "Eu sou Nara", cinco estrelas se acendem na tela enquanto salva e a estrela do caderno fica acesa. A gravação acontece no começo da cena e é conferida; se falhar, o jogo avisa. Salvar enche os corações, e quem cai numa luta volta no caderno aceso mais perto (até 48 m). Só funcionam depois da conversa com Bento, que é quem diz o nome dela, e nunca no meio de uma briga.
 
@@ -107,6 +130,24 @@ Extras: 5 luas de ouro, baús, telhados e uma ilhota.
 - *Escorregador:* do platô do moinho até a praça. Dá para desviar para os lados e pular no meio.
 - *Circuito da Feira*, no campo leste: almofadas, ponte com três bolas que balançam, gira-gira com duas barras e o arco final, que guarda o melhor tempo.
 - *Bola da praça:* chutar, bater ou quicar em cima.
+
+### Capítulo 2, passo a passo [demo]
+
+1. **Chegada:** Nara chega voando no Nuvem, que a deixa num banco de areia. A névoa vem subindo e ela corre para a vila. Falar com quem tem recado entrega a lembrança (+20 conchas).
+2. **O Canto:** Vô Nonato ensina Nara a cantar o próprio nome. A bolha do Canto segura a névoa por 4 segundos, acorda conchas (área segura por 14 s), abre flores de coral (viram degrau por 9 s), estoura bolhas e mostra Sussurros.
+3. **As três vozes, em qualquer ordem:** a *grave* no alto do navio Boa Memória (telhados, medusas-mola e mastro); a *do meio* no topo do jardim (flores e a melodia das quatro conchas, com 3, 4 e 5 notas); a *aguda* no sopro da baleia.
+4. **Nonato lembra** que fez a sombrinha de Celeste e que prometeu voltar. **Ravi** (`src/ravi.js`) aparece de longe no arco de coral e conversa com Nara no caminho da baleia.
+5. **A baleia:** com as três vozes, o Canto acorda a Dorminhoca. Nara luta em cima dela enquanto atravessam a névoa.
+6. **Teatro das Vozes:** a luta com o Coro. No fim, Damião, Ana Flor e Nina voltam e lembram de quem espera por eles. A voz do fundo do mar é a de Ilma, e Ravi mergulha.
+7. **A volta para casa** (`src/chegada.js`): a Dorminhoca chega a Maré Alta de manhã, com os reencontros, o banquinho e a tinta sumindo.
+
+**A névoa** (`src/nevoa.js`) sobe e desce num ciclo de 46 s, com buzina de aviso. Dentro dela Nara aguenta 5 s; as letras do objetivo vão sumindo e depois ela perde um coração a cada 2,5 s. Deques, navio, telhados, terraços e o dorso da baleia ficam acima dela.
+
+**Segredos:** cinco pérolas em bolhas (dão o vestido Madrepérola), cinco baús, sete Cadernos dos Nomes, quatro peixes só do Recife e seis feitos novos.
+
+**Depois do fim:** os sete moram em Maré Alta de novo (Nonato no banquinho dele, Dico com o tambor, Ana Flor na Árvore do Céu, Damião na praia). Marilu e Socorro também visitam o recife. O Nuvem leva e traz, com as mesmas conchas e roupas.
+
+**Troca de capítulo** (`src/capitulo.js`): cada capítulo é um mundo separado. Trocar salva o jogo e recarrega a página já no outro mundo. Em Novo jogo dá para começar direto no capítulo 2. Para testar: `#cap2` no endereço.
 
 ### Ilhas extras [demo]
 
@@ -141,8 +182,8 @@ A cidade se chama **Maré Alta**. Lugares: Praça do Cochicho, Praia da Chegada,
 
 ## Mapa do código
 
-`src/jogo.js` laço principal e câmera · `heroi.js` física e golpes · `fisica.js` colisões e vento · `mapa.js` relevo · `cenario.js` vila, mar, plantas e estrelas · `historia.js` missões, falas e fases · `inimigos.js` e `chefe.js` · `hud.js` controles e telas · `materiais.js` e `estampas.js` cores e estampas · `personagens.js` corpos, cabelo e roupas · `rosto.js` olhos, boca e expressões · `moradores.js` rotina dos moradores · `cadernos.js` pontos de salvar · `brinquedos.js` escorregador, circuito e bolas · `casca.js` colisão pela malha dos objetos (só para Nara; inimigos e câmera usam as formas simples de `fisica.js`) · `travessias.js`, `enigmas.js` e `noel.js` ilhas extras · `som.js` música e efeitos.
+`src/jogo.js` laço principal e câmera · `heroi.js` física e golpes · `fisica.js` colisões e vento · `mapa.js` relevo · `cenario.js` vila, mar, plantas e estrelas · `historia.js` missões, falas e fases · `inimigos.js` e `chefe.js` · `hud.js` controles e telas · `materiais.js` e `estampas.js` cores e estampas · `personagens.js` corpos, cabelo e roupas · `rosto.js` olhos, boca e expressões · `moradores.js` rotina dos moradores · `cadernos.js` pontos de salvar · `brinquedos.js` escorregador, circuito e bolas · `fases.js` nomes dos capítulos · **capítulo 2:** `mapa2.js` relevo, `cenario2.js` vila, navio e corais, `recife.js` história e desafios, `nevoa.js` névoa e Canto, `baleia.js` a viagem, `coro.js` o chefe, `gente2.js` moradores, `vida2.js` bichos · dos dois capítulos: `recados.js` quem espera por quem, `voo.js` o voo no Nuvem, `ravi.js` Ravi fora da luta, `chegada.js` a volta para casa, `coisas.js` conchas, baús e itens, `arredores.js` sons e nome dos lugares · `casca.js` colisão pela malha dos objetos (só para Nara; inimigos e câmera usam as formas simples de `fisica.js`) · `travessias.js`, `enigmas.js` e `noel.js` ilhas extras · `som.js` música e efeitos.
 
 `pecas.js` monta cada personagem com peças soltas (`dados/pecas.bin`, esculpidas por `ferramentas/pecas.py`), e `ferramentas/leves.mjs` faz com o meshoptimizer a versão de cada um com um terço dos triângulos, usada nos gráficos leves e nos moradores.
 
-`ferramentas/modelos.py` esculpe o cenário, `bonecos.py` esculpe os personagens no esqueleto, `gerar-apk.sh` monta o APK e `pagina-unica.js` junta tudo numa página só.
+`ferramentas/modelos.py` esculpe o cenário do capítulo 1 e `recife.py` o do capítulo 2 (os dois usam `escultor.py`), `bonecos.py` esculpe os personagens no esqueleto, `gerar-apk.sh` monta o APK e `pagina-unica.js` junta tudo numa página só.

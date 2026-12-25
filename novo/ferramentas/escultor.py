@@ -96,7 +96,7 @@ class Peca:
         s.nome, s.alvo, s.passo, s.ops, s.ao = nome, alvo, passo, [], ao
 
     def mais(s, f, c, k=0.03, tec=LISO, esc=1.0): s.ops.append(('+', f, cor(c), k, tec, esc)); return s
-    def menos(s, f, k=0.02, c=None): s.ops.append(('-', f, None if c is None else cor(c), k, LISO, 1)); return s
+    def menos(s, f, k=0.02, c=None, tec=LISO, esc=1.0): s.ops.append(('-', f, None if c is None else cor(c), k, tec, esc)); return s
     def tinta(s, f, c, tec=LISO, esc=1.0, borda=0.004): s.ops.append(('t', f, cor(c), borda, tec, esc)); return s
 
     def campo(s, p, cores=False, rapido=False):
@@ -120,7 +120,7 @@ class Peca:
                 d = novo
             else:
                 h = np.clip(0.5 - 0.5 * (d + di) / k, 0, 1); d = d + (-di - d) * h + k * h * (1 - h)
-                if cores and c is not None: C = C + (c - C) * h[:, None]; T[h > 0.5] = tec
+                if cores and c is not None: C = C + (c - C) * h[:, None]; T[h > 0.5] = tec; E[(h > 0.5) & (tec != LISO)] = esc
         return (d, C, T, E) if cores else d
 
     def malha(s):
