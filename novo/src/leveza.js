@@ -3,14 +3,14 @@
 // 2. o que ficou menor que um ponto não é desenhado; 3. o que está parado não é recalculado.
 import * as THREE from 'three';
 const P = THREE.Object3D.prototype, M = THREE.Mesh.prototype, F = THREE.Frustum.prototype, esf = new THREE.Sphere(), olho = new THREE.Vector3();
-export const L = { foco: 400, tol: 1, ponto: .05, sombra: null, liga: true };
+export const L = { foco: 400, tol: 1, ponto: .05, sombra: null, liga: true, tudo: false };
 // chamado antes de desenhar, com a câmera no lugar: foco = altura da imagem em pontos / (2 tan(campo/2))
 export function olhar(cam, altura, nivel, luz, area) {
   olho.setFromMatrixPosition(cam.matrixWorld); L.foco = altura / 2 * cam.projectionMatrix.elements[5]; L.tol = nivel.tol; L.sombra = luz.shadow.getFrustum(); L.ponto = 2 * area / nivel.sombra;
   if (lotes.length) { for (const f of antesDosLotes) f(); campo.setFromProjectionMatrix(mt.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse)); for (const l of lotes) l.reparte(); } }
 // --- versão certa para a distância ---
 function versao(o, g, folga) {
-  const V = g.userData.lod; if (!V) return; let k = 0;
+  const V = g.userData.lod; if (!V) return; let k = 0; if (L.tudo) { while (k + 1 < V.n.length && V.erros[k + 1] * (o.userData.esc ?? 1) <= folga) k++; g.drawRange.start = V.ini[k]; g.drawRange.count = V.n[k]; return; }
   if (L.liga) {
     const e = o.matrixWorld.elements; let d, s;
     if (o.isInstancedMesh) { const u = o.userData; s = u.esc ?? 1; if (u.dist !== undefined) d = u.dist; else { const b = o.boundingSphere; if (!b) return; esf.copy(b).applyMatrix4(o.matrixWorld); d = esf.center.distanceTo(olho) - esf.radius; } }
@@ -19,10 +19,11 @@ function versao(o, g, folga) {
   }
   g.drawRange.start = V.ini[k]; g.drawRange.count = V.n[k];
 }
-M.onBeforeRender = function (r, c, cam, g) { versao(this, g, 0); };
+M.onBeforeRender = function (r, c, cam, g) { versao(this, g, L.tudo ? 1e9 : 0); };
 M.onBeforeShadow = function (r, o, cam, luz, g) { versao(this, g, L.ponto * .6); }; // a sombra não mostra detalhe menor que um ponto do mapa dela
 // --- pequeno demais para ver ---
 F.intersectsObject = function (o) {
+  if (L.tudo) { if (o.isSkinnedMesh || !o.castShadow || o.isInstancedMesh && !o.count) return false; if (!o.isInstancedMesh) { const g = o.geometry; if (g.boundingSphere === null) g.computeBoundingSphere(); if (g.boundingSphere.radius * o.matrixWorld.getMaxScaleOnAxis() < .7) return false; } if (this !== L.sombra) return false; }
   if (o.boundingSphere !== undefined) { if (o.boundingSphere === null) o.computeBoundingSphere(); esf.copy(o.boundingSphere); } else { const g = o.geometry; if (g.boundingSphere === null) g.computeBoundingSphere(); esf.copy(g.boundingSphere); }
   esf.applyMatrix4(o.matrixWorld); if (!this.intersectsSphere(esf)) return false; if (!L.liga || !o.isMesh) return true;
   return this === L.sombra ? esf.radius > L.ponto : esf.radius * L.foco > L.tol * (esf.center.distanceTo(olho) - esf.radius);
@@ -55,11 +56,15 @@ export class Lote {
   // na hora de desenhar, com a câmera já no lugar
   reparte() {
     const n = [0, 0], perto = [1e9, 1e9], ch = [7, 7], M = this.M, { x, y, z } = this.c; if (this.viva || this.fonte.instanceMatrix.version !== this.ver) { this.ch[0] = this.ch[1] = -1; this.ver = this.fonte?.instanceMatrix.version; }
+    if (L.tudo) { if (this.raio < .7 || !this.m[0].castShadow) { this.m[0].count = this.m[1].count = 0; this.ch[0] = this.ch[1] = -1; return; } }
     if (this.ve) for (let i = 0; i < this.n; i++) {
       const j = i * 16, e = Math.sqrt(Math.max(M[j] * M[j] + M[j + 1] * M[j + 1] + M[j + 2] * M[j + 2], M[j + 4] * M[j + 4] + M[j + 5] * M[j + 5] + M[j + 6] * M[j + 6])), R = this.r * e; if (R < 1e-3) continue; esf.center.set(M[j] * x + M[j + 4] * y + M[j + 8] * z + M[j + 12], M[j + 1] * x + M[j + 5] * y + M[j + 9] * z + M[j + 13], M[j + 2] * x + M[j + 6] * y + M[j + 10] * z + M[j + 14]); esf.radius = R + .3;
-      const d = esf.center.distanceTo(olho) - R; if (L.liga && R * L.foco < L.tol * d || d > this.alc) continue; const s = !L.sombra || L.sombra.intersectsSphere(esf); if (!s && !campo.intersectsSphere(esf)) continue;
+      const d = esf.center.distanceTo(olho) - R; if (!L.tudo && (L.liga && R * L.foco < L.tol * d || d > this.alc)) continue; const s = L.tudo || !L.sombra || L.sombra.intersectsSphere(esf); if (!s && !campo.intersectsSphere(esf)) continue;
       const k = s ? 0 : 1, q = n[k]++; this.m[k].instanceMatrix.array.set(M.subarray(j, j + 16), q * 16); if (this.C) this.m[k].instanceColor.array.set(this.C.subarray(i * 3, i * 3 + 3), q * 3); ch[k] = (ch[k] * 31 + i + 1) | 0; if (d < perto[k]) perto[k] = d;
     }
     for (let k = 0; k < 2; k++) { const o = this.m[k], q = n[k]; o.count = q; o.visible = q > 0; for (const f of o.children) f.count = q; o.userData.dist = perto[k]; if (!q || ch[k] === this.ch[k]) continue; this.ch[k] = ch[k]; for (const [b, t] of [[o.instanceMatrix, 16], [this.C && o.instanceColor, 3]]) if (b) { b.clearUpdateRanges(); b.addUpdateRange(0, q * t); b.needsUpdate = true; } }
   }
 }
+
+// desenha a sombra da ilha inteira: todas as cópias entram, na versão mais simples que não se nota, e quem anda (gente e bicho) fica de fora
+export function longeDaqui(luz, ponto, desenha) { const a = L.sombra, b = L.ponto; L.tudo = true; L.sombra = luz.shadow.getFrustum(); L.ponto = ponto * 1.6; for (const l of lotes) l.reparte(); try { desenha(); } finally { L.tudo = false; L.sombra = a; L.ponto = b; for (const l of lotes) l.ch[0] = l.ch[1] = -1; } }

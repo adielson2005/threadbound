@@ -71,6 +71,8 @@ function conta(x, z) {
   const A = aguaDoce(x, z); if (A.d < 3) { const fundo = A.lagoa ? 1.9 : A.n > 4 ? .75 : 1.25; if (A.lagoa) { const di = Math.hypot(x - LAGOA.x, z - LAGOA.z); h = A.d < 0 ? Math.max(A.n - fundo * suave(0, -3.2, A.d), lerp(A.n + .75, -9, suave(1.1, 3.6, di))) : lerp(A.n + .3, h, suave(0, 3, A.d)); } else h = A.d < 0 ? Math.min(h, A.n - fundo * suave(.1, -1.3, A.d)) : lerp(Math.min(h, A.n + .32), h, suave(0, A.n > 4 ? 1.2 : 2.6, A.d)); }
   return h;
 }
+// centro e meia-largura do que a sombra de longe precisa cobrir
+export const MEIO = CAP === 1 ? [-12, -14, 118] : CAP === 2 ? [0, -40, 112] : [0, -20, 112];
 export const NX = Math.round(LARG / CEL) + 1, NZ = Math.round(PROF / CEL) + 1, H = new Float32Array(NX * NZ), CAM = new Float32Array(NX * NZ);
 for (let j = 0; j < NZ; j++) for (let i = 0; i < NX; i++) { const x = X0 + i * CEL, z = Z0 + j * CEL; H[j * NX + i] = conta(x, z); const pr = CAP === 3 ? Math.min(Math.hypot(x, z - 26) - 8.6, Math.hypot(x, z + 46) - 11) + (ruido(x * .7, z * .7) - .5) * 1.4 : R2 ? 9 : Math.hypot(x, z - 16) - 12 + (ruido(x * .7, z * .7) - .5) * 1.4; CAM[j * NX + i] = Math.max(1 - suave(-.6, .5, Math.min(noCaminho(x, z)[0] + (ruido(x * .8, z * .8) - .5) * 1.1, pr)), 1 - suave(-.4, .7, aguaDoce(x, z).d)); }
 const le = (A, x, z) => { let u = (x - X0) / CEL, v = (z - Z0) / CEL; if (u < 0 || v < 0 || u >= NX - 1 || v >= NZ - 1) return A === H ? -8 : 0; const i = u | 0, j = v | 0; u -= i; v -= j; const k = j * NX + i, a = A[k], b = A[k + 1], c = A[k + NX], d = A[k + NX + 1]; return u + v < 1 ? a + (b - a) * u + (c - a) * v : d + (c - d) * (1 - u) + (b - d) * (1 - v); };
