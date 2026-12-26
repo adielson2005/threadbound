@@ -17,11 +17,17 @@ const abrir = (q, t) => { const l = linha(q, t), s = saidaVoz(); if (!l || !s ||
 export const prepara = L => { if (saidaVoz()?.on) for (const [q, t] of L.slice(0, 9)) abrir(q, t); };
 export function calar(seco) { vez++; if (tocando) { const { f, g, c } = tocando; tocando = null; try { g.gain.setTargetAtTime(0, c.currentTime, seco ? .01 : .03); f.stop(c.currentTime + .15); } catch { } } Boca.quem = null; Boca.dur = 0; abaixar(0); }
 // quem: dono da voz; como: nome que está na tela (antes de lembrar, todo mundo é "Alguém"); tom: mais fina ou mais grossa
-export function dizer(q, t, { como = q, tom = 1, forte = 1 } = {}) {
-  calar(); const s = saidaVoz(), l = linha(q, t); if (!s?.on || !l) return 0; const p = abrir(q, t); if (!p) return 0; const v = vez; Boca.quem = como; Boca.dur = l[2] / tom; Boca.t = 0; abaixar(1);
+export function dizer(q, t, { como = q, tom = 1, forte = 1, baixinho = false } = {}) {
+  calar(); const s = saidaVoz(), l = linha(q, t); if (!s?.on || !l) return 0; const p = abrir(q, t); if (!p) return 0; const v = vez; Boca.quem = como; Boca.dur = l[2] / tom; Boca.t = 0; if (!baixinho) abaixar(1);
   p.then(b => { if (v !== vez) return; if (!b) return calar(); const f = s.c.createBufferSource(), g = s.c.createGain(); f.buffer = b; f.playbackRate.value = tom; g.gain.value = forte; f.connect(g).connect(s.no); const t0 = s.c.currentTime + .02; f.start(t0); tocando = { f, g, c: s.c, t0, m: l[3], tom, dur: l[2] }; });
   return l[2] / tom; }
+// esforço da Nara (pulo, golpe, tombo…): sorteia uma das gravações, sem repetir a última e sem cortar ninguém que esteja falando
+const ultima = {}; let folga = 0;
+export function esforco(tipo, chance = 1, quantos = 3) {
+  if (tocando || Boca.quem || !ix || Math.random() > chance || (folga > 0 && tipo !== 'dor')) return; let i = 1 + Math.random() * quantos | 0; if (i === ultima[tipo]) i = i % quantos + 1; ultima[tipo] = i; folga = .9;
+  dizer('Nara', '!' + tipo + i, { tom: .97 + Math.random() * .07, forte: .8, baixinho: true }); }
 export function passoVoz(dt) {
+  folga -= dt;
   let a = 0, w = 0; const T = tocando; if (T) { const p = (T.c.currentTime - T.t0 - (T.c.outputLatency || 0) * .7) * T.tom; Boca.t = Math.max(0, p); if (p > T.dur + .08) calar(); else if (p > 0) { const x = p * RITMO, i = x | 0, k = x - i, c = j => { const n = T.m.charCodeAt(Math.min(j, T.m.length - 1)) - 48; return [(n / 5 | 0) / 7, n % 5 / 2 - 1]; }, [a0, w0] = c(i), [a1, w1] = c(i + 1); a = a0 + (a1 - a0) * k; w = w0 + (w1 - w0) * k; } }
   const r = 1 - Math.exp(-38 * dt); Boca.abre += (a - Boca.abre) * r; Boca.larga += (w - Boca.larga) * r; Boca.forca += (a - Boca.forca) * (1 - Math.exp(-9 * dt)); }
 // a cabeça marca as sílabas fortes; sem voz, balança de leve

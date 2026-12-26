@@ -80,6 +80,8 @@ Roupas de Nara [demo]: Vestido Lilás, Chita Vermelha, Onda do Mar, Noite de Sã
 
 **Física.** A queda é mais pesada que a subida (36 contra 23 m/s²), soltar o pulo cedo faz um pulo baixo, e há uma pequena tolerância ao sair da borda (0,13 s) e ao apertar o pulo antes de tocar o chão (0,15 s). O laço é um pêndulo: soltar na subida guarda a velocidade. A sombrinha desce devagar e sobe nas colunas de vento. Tambores jogam para cima, e plataformas levam quem está nelas.
 
+**Movimento.** Correr sem parar por um instante solta o embalo: ela inclina, a passada abre e a lente também. Virar de uma vez freia derrapando, cair de alto correndo vira rolamento, e perto de uma beirada ela se agarra e sobe. Cada passo tem som do chão em que pisa e deixa marca na areia e na neve (`pes.js`). Ladeira acima de uns 48° escorrega, degraus pequenos não dão tranco, e quem ficar entalado por dois segundos volta para o último lugar livre.
+
 **Luta.** Três golpes em sequência, mira automática no inimigo próximo, esquiva que atravessa o ataque. Todo ataque inimigo avisa antes, na pose ou no chão.
 
 **Ciclo.** Explorar, juntar conchas, comprar roupa ou melhoria na barraca, abrir um caminho novo, enfrentar o chefe.
@@ -89,6 +91,8 @@ Roupas de Nara [demo]: Vestido Lilás, Chita Vermelha, Onda do Mar, Noite de Sã
 Uma ideia só: a letra de caneta com que Bento escreveu o nome de Nara na mão. Papel claro, tinta escura e **uma** cor, o azul da caneta. Menus, botões e avisos em letra de mão grande (Covered By Your Grace, de 24 px para cima); só as falas e os textos corridos usam Figtree. Nada de cartão, brilho, botão colorido ou enfeite.
 
 - **Durante o jogo** só aparece o que muda: corações pequenos; conchas quando o número muda; objetivo por alguns segundos, de volta se o jogador fica parado; alvos como pontos com a distância; o direcional só com o dedo na tela. Botões são círculos vazados. Espada e laço só existem quando servem.
+- **Uma coisa de cada vez:** os avisos fazem fila, os corações só aparecem quando ela se machuca ou luta, e só o alvo mais perto mostra a distância. Cada botão tem um anel riscado à mão que se completa quando a ação volta a ficar pronta.
+- **Conversa:** a câmera fica por cima do ombro, na altura da boca de quem fala, e troca de lado quando é a vez da Nara.
 - **Pausa:** uma lista grande e, embaixo, objetivo, conchas e luas. **Configurações** em três abas que cabem sem rolar: Som (música, efeitos, vibração), Controles (câmera, tamanho dos botões, botões na esquerda) e Tela (gráficos, mapa). Os controles são riscos de caneta: linha, volta e visto. O menu inicial abre as mesmas.
 - **Ao abrir:** abertura da Pavulagem Studios (`dados/abertura.mp4`, um toque pula), tela de carregamento, menu. Sair para o menu não repete a abertura. No navegador, o som pede um toque antes.
 - **Tela de carregamento** (`src/carregando.js`): a vila à noite (`dados/carga.webp`, plano `capa` de `ferramentas/filme.js`) e nove estrelas que acendem com o que já chegou. É a mesma na entrada do jogo e antes do filme; só CSS anima, para não travar enquanto o mundo é montado.
@@ -194,7 +198,7 @@ A cidade se chama **Maré Alta**. Lugares: Praça do Cochicho, Praia da Chegada,
 
 1. **Agora:** testar a demo em celular real e ajustar controle, câmera e desempenho.
 2. **Capítulos 4 a 6** e o final.
-3. **Acabamento:** trilha gravada, vozes curtas, conquistas e tamanho de texto.
+3. **Acabamento:** trilha gravada, conquistas e tamanho de texto.
 
 ## Mapa do código
 
@@ -203,6 +207,15 @@ A cidade se chama **Maré Alta**. Lugares: Praça do Cochicho, Praia da Chegada,
 `pecas.js` monta cada personagem com peças soltas (`dados/pecas.bin`, esculpidas por `ferramentas/pecas.py`), e `ferramentas/leves.mjs` faz com o meshoptimizer a versão de cada um com um terço dos triângulos, usada nos gráficos leves e nos moradores.
 
 `ferramentas/modelos.py` esculpe o cenário do capítulo 1 e `recife.py` o do capítulo 2 e `sertao.py` o do capítulo 3 (todos usam `escultor.py`); o que sai deles fica em `esculturas/`, e `compacta.mjs` faz a versão que o jogo baixa, em `dados/`, `bonecos.py` esculpe os personagens no esqueleto, `gerar-apk.sh` monta o APK e `pagina-unica.js` junta tudo numa página só.
+
+## Vozes
+
+Toda fala, grito e legenda tem voz. As vozes são inventadas (nenhuma é de pessoa real) e gravadas antes, com o Qwen3-TTS (licença Apache 2.0), uma para cada personagem; o narrador é o mesmo do filme. O jogo não gera voz na hora.
+
+- **Pacotes:** `dados/voz1.bin` a `voz3.bin` (MP3 emendados, um por capítulo) e `dados/vozes.json`, que diz onde cada frase começa, quanto dura e o desenho da boca, 30 por segundo. `vozes.js` baixa o pacote do capítulo depois que o jogo abre; sem ele, volta o som de fala antigo.
+- **Boca:** `ferramentas/vozes/empacota.py` reconhece os sons de cada gravação (wav2vec2) e transforma em abertura e largura: "a" abre, "i" estica, "u" faz bico, "m", "b" e "p" fecham. O texto na tela anda no ritmo da voz.
+- **Mudou uma fala?** A chave da gravação é o personagem mais o texto exato. Texto novo fica sem voz até rodar de novo `grava.py` (só grava o que falta) e `empacota.py`. As vozes de referência estão em `ferramentas/vozes/`.
+- Na página única as vozes não vão dentro do arquivo: `voz*.bin` e `vozes.json` ficam ao lado dela.
 
 ## Desempenho
 
