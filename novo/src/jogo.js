@@ -93,7 +93,7 @@ J.pularCena = () => { if (!cine) return; const c = cine; while (cine === c) { c.
 const T1 = V(), T2 = V(), T3 = V(), MENU = [[1.5, 64], [2, 77], [1.6, 70]][CAP - 1];
 // retrato de corpo inteiro: a personagem fica num lado da tela (lado 1 = direita) e a interface no outro
 function enquadra(x, y, z, ang, d, lado, k, desvio = .47) { const c = J.cam, q = J.S.cam, tg = Math.tan(q.fov * Math.PI / 360), pe = q.aspect < 1, s = Math.sin(ang), co = Math.cos(ang), D = pe ? d * 1.5 : d, r = pe ? 0 : -lado * D * tg * q.aspect * desvio; T2.set(x + s * D + co * r, y + 1.2, z + co * D - s * r); T1.set(x + co * r, y + (pe ? lado > 0 ? .75 : -1.15 : .88), z - s * r); c.p.lerp(T2, k); c.o.lerp(T1, k); }
-let vezDela = false;
+let vezDela = false, falaH = null, altF = [1, 1];
 function camera(dt) {
   const c = J.cam, h = J.heroi, k = J.S.cam;
   const vit = J.estado === 'pausa' && J.vitrine; if (!vit && J.vit) { h.yaw = J.vit.yaw; J.vit = null; }
@@ -105,7 +105,7 @@ function camera(dt) {
   else if (cine?.planos[cine.i].segue) { const q = cine, p = q.planos[q.i]; q.t += dt; p.segue(c.p, c.o, q.t); if (q.t > p.t) prox(); }
   else if (cine) { const q = cine, p = q.planos[q.i]; q.t += dt; let s = Math.min(1, q.t / p.t); s = s * s * (3 - 2 * s); c.p.lerpVectors(q.de.p, p.p, q.i ? s : 1); if (!q.i) c.p.lerpVectors(T1.copy(p.p).add(T2.copy(p.p).sub(p.o).multiplyScalar(.12)), p.p, s); c.o.lerpVectors(q.de.o, p.o, s); if (q.t > p.t + .35) prox(); }
   else if (J.estado === 'salvando') { const s = 1 - Math.exp(-J.H.cad.camera(T2, T1) * dt); c.p.lerp(T2, s); c.o.lerp(T1, s); }
-  else if (fala) { const n = fala.g.position, dx = n.x - h.p.x, dz = n.z - h.p.z, d = Math.hypot(dx, dz) || 1; T1.set((h.p.x + n.x) / 2, 0, (h.p.z + n.z) / 2); const L = Math.max(2.7, d * 1.05), y = Math.max(h.p.y, n.y); if (!ladoF) ladoF = ladoLivre(n, dx / d, dz / d, L); const lugar = eu => { const q = eu ? h.p : n, k = eu ? .55 : -.55; T1.set((h.p.x + n.x) / 2, y + .86, (h.p.z + n.z) / 2); T2.set(T1.x - dz / d * L * .85 * ladoF + dx / d * L * k, y + 1.75, T1.z + dx / d * L * .85 * ladoF + dz / d * L * k); T1.lerp(T3.set(q.x, y + .86, q.z), .25); return visao(T1, T2); };
+  else if (fala) { const n = fala.g.position, dx = n.x - h.p.x, dz = n.z - h.p.z, d = Math.hypot(dx, dz) || 1; T1.set((h.p.x + n.x) / 2, 0, (h.p.z + n.z) / 2); const L = Math.max(2.5, d * 1.02), y = Math.max(h.p.y, n.y); if (!ladoF) ladoF = ladoLivre(n, dx / d, dz / d, L); const bocaDe = (P, py) => { const b = P?.rosto?.boca; return b ? b.getWorldPosition(T3).y - py : 1; }; if (corteF || fala !== falaH) { falaH = fala; altF = [bocaDe(fala.P, n.y), bocaDe(h.P, h.p.y)]; } const lugar = eu => { const q = eu ? h.p : n, k = eu ? .62 : -.62, bo = q.y + cl(altF[+eu], .5, 2.2); T1.set((h.p.x + n.x) / 2, bo - .16, (h.p.z + n.z) / 2); T2.set(T1.x - dz / d * L * .7 * ladoF + dx / d * L * k, bo + .3, T1.z + dx / d * L * .7 * ladoF + dz / d * L * k); T1.lerp(T3.set(q.x, bo - .16, q.z), .62); return visao(T1, T2); };
     // quem fala aparece de frente: quando é a vez da Nara, a câmera troca de ombro
     const dela = J.hud.quem === 'Nara' && d > .9; if (dela !== vezDela) { vezDela = dela; corteF = true; } let vi = lugar(dela); if (dela && vi < .8) vi = lugar(false); T2.sub(T1).multiplyScalar(vi).add(T1); const s = corteF && c.p.distanceTo(T2) > 2 ? 1 : 1 - Math.exp(-5 * dt); corteF = false; c.p.lerp(T2, s); c.o.lerp(T1, s); if (h.noChao) { h.alvoYaw = Math.atan2(dx, dz); h.yaw = giraPara(h.yaw, h.alvoYaw, Math.min(1, 8 * dt)); } c.yaw = giraPara(c.yaw, Math.atan2(dx, dz), .04); }
   else {
@@ -118,7 +118,7 @@ function camera(dt) {
   }
   k.position.copy(c.p); if (trem > .01) { trem *= Math.exp(-6 * dt); const t = J.tempo * 55; k.position.x += Math.sin(t) * trem * .28; k.position.y += Math.cos(t * 1.3) * trem * .28; } k.lookAt(c.o);
   // a lente abre um pouco no embalo e no impulso, e fecha num soquinho quando o golpe acerta
-  { const jogando = J.estado === 'jogo' && !cine; c.soco = Math.max(0, (c.soco || 0) - dt * 7); const alvo = jogando ? (h.embalo || 0) * 5 + (h.dash > 0 ? 7 : 0) + (h.mergulho && h.v.y < 0 ? 5 : 0) : 0; c.abre = (c.abre || 0) + (alvo - (c.abre || 0)) * Math.min(1, dt * (alvo > (c.abre || 0) ? 7 : 4)); const fv = (k.userData.fov || 52) + c.abre - c.soco * 3; if (Math.abs(k.fov - fv) > .02) { k.fov = fv; k.updateProjectionMatrix(); } }
+  { const jogando = J.estado === 'jogo' && !cine; c.soco = Math.max(0, (c.soco || 0) - dt * 7); const alvo = jogando ? (h.embalo || 0) * 5 + (h.dash > 0 ? 7 : 0) + (h.mergulho && h.v.y < 0 ? 5 : 0) : fala && J.estado === 'fala' ? -9 : 0; c.abre = (c.abre || 0) + (alvo - (c.abre || 0)) * Math.min(1, dt * (alvo > (c.abre || 0) ? 7 : 4)); const fv = (k.userData.fov || 52) + c.abre - c.soco * 3; if (Math.abs(k.fov - fv) > .02) { k.fov = fv; k.updateProjectionMatrix(); } }
   T1.subVectors(c.o, c.p); ouvir(c.p, Math.atan2(T1.x, T1.z));
 }
 const pv = V(); const proj = p => { pv.set(p.x, p.y, p.z).project(J.S.cam); const tras = pv.z > 1; return { x: (tras ? -pv.x : pv.x) * innerWidth / 2 + innerWidth / 2, y: -pv.y * innerHeight / 2 + innerHeight / 2, tras }; };
