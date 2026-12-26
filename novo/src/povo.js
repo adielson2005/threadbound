@@ -20,7 +20,7 @@ const FIXOS = [
 const CRIADA = ['Você me desenhou, não foi? Ficou ótimo.', 'Gostei daqui. Tem vento e tem festa.', 'Todo mundo aqui tem uma história. A minha está começando.', 'Quando você precisar, eu lembro do seu nome.'];
 const CLIMA = { chuva: ['Chuva boa. O rio Cochicho até ficou falante.', 'Corre que molha!'], neve: ['Neve em Maré Alta! Nem minha avó viu isso.', 'Já fez um boneco de neve hoje?'], noite: ['Olha para cima. Falta estrela, não falta?', 'De noite a Torre das Estações toca mais bonito.'], ventania: ['Segura o chapéu!', 'Com esse vento as pipas estão felizes.'], 0: ['Os ipês abriram! A vila inteira cheira a flor.'], 1: ['Que sol! A Praia da Chegada está uma delícia.'], 2: ['As folhas caem e as abóboras engordam.'], 3: ['Fica perto do fogo, que no frio ninguém é valente.'] };
 export function criarPovo(J) {
-  if (CAP === 2) return { L: [], usar: [], passo() { }, refazer() { }, reunir() { } }; // o recife tem o povo dele
+  if (CAP > 1) return { L: [], usar: [], passo() { }, refazer() { }, reunir() { } }; // o recife e o sertão têm o povo deles
  
   const h = J.heroi, H = J.H, R = J.cenaRaiz, W = { L: [], usar: [] }; let geracao = 0;
   const livre = (x, z) => { if (altura(x, z) < 1.1 || Math.abs(altura(x + .7, z) - altura(x - .7, z)) > .8 || Math.abs(altura(x, z + .7) - altura(x, z - .7)) > .8 || aguaEm(x, z).n > altura(x, z) + .05) return false; a.set(x, altura(x, z), z); return !paredes(a, .5, 1.4); };

@@ -23,6 +23,7 @@ export const ROUPAS = {
   astro: { nome: 'Astronauta', d: 'Para quem quer devolver a estrela na mão.', preco: 70, v: { roupa: 'astronauta', sapato: 'galocha', corSapato: '#f4f2fb', chapeu: 'capacete', lenco: null } },
   ouro: { nome: 'Luar de Ouro', d: 'Só para quem achou as cinco luas.', preco: -1, v: { corRoupa: '#f2b01e', est: 15, esc: 3, ...tom('#b3123b'), chapeu: 'coroa', lenco: '#b3123b' } },
   perola: { nome: 'Madrepérola', d: 'Só para quem achou as cinco pérolas do recife.', preco: -2, v: { corRoupa: '#f3e6f7', est: 3, esc: 3.4, ...tom('#7fd8d0'), chapeu: 'flores', lenco: '#ff9ac4' } },
+  gibao: { nome: 'Gibão de Couro', d: 'Couro velho, linha nova. Só para quem achou os cinco fósseis.', preco: -3, v: { roupa: 'cangaceira', corRoupa: '#a8623a', est: 0, esc: 5, ...tom('#ffd257'), sapato: 'sandalia', chapeu: 'cangaco', corChapeu: '#8a4a2a', lenco: '#2b49b8' } },
 };
 export const CABELOS = { ondas: ['Ondas', 0], curto: ['Curto', 10], chanel: ['Chanel', 10], rabo: ['Rabo de cavalo', 12], trancas: ['Tranças', 15], coque: ['Coque', 12], cachos: ['Cachos', 15], black: ['Black power', 18], moicano: ['Moicano', 18] };
 export const CHAPEUS = { laco: ['Laço', 0], bone: ['Boné', 12], palha: ['Chapéu de palha', 12], flores: ['Coroa de flores', 15], onca: ['Orelhas de onça', 18], saci: ['Gorro do Saci', 18], boto: ['Chapéu do Boto', 20], cangaco: ['Chapéu de couro', 22], fitas: ['Chapéu de fitas', 25], gorro: ['Gorro de Natal', 20], capacete: ['Capacete', 28], coroa: ['Coroa', 40] };

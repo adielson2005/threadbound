@@ -7,7 +7,7 @@ import { boneco } from './modelos.js';
 import { mirar } from './personagens.js';
 import { giraPara } from './heroi.js';
 const V = () => new THREE.Vector3(), b = V();
-const TIPO = { bento: { e: .76, abre: .1 }, celeste: { e: .97, abre: .22 }, jatoba: { e: 1.08, abre: .2 }, noel: { e: 1.12, abre: .34 }, nonato: { e: 1.04, abre: .2 }, marilu: { e: .8, abre: .14 }, socorro: { e: .98, abre: .24 }, dico: { e: .74, abre: .1 }, damiao: { e: 1.12, abre: .2 }, anaflor: { e: 1, abre: .22 }, nina: { e: .7, abre: .12 } };
+const TIPO = { bento: { e: .76, abre: .1 }, celeste: { e: .97, abre: .22 }, jatoba: { e: 1.08, abre: .2 }, noel: { e: 1.12, abre: .34 }, nonato: { e: 1.04, abre: .2 }, marilu: { e: .8, abre: .14 }, socorro: { e: .98, abre: .24 }, dico: { e: .74, abre: .1 }, damiao: { e: 1.12, abre: .2 }, anaflor: { e: 1, abre: .22 }, nina: { e: .7, abre: .12 }, zefa: { e: .95, abre: .2 }, tonho: { e: 1.08, abre: .2 }, quiteria: { e: 1.02, abre: .26 }, biu: { e: .74, abre: .1 } };
 export function criarMorador(J, id, nome, x, z, olha, r = 2.7, piso = null) { // piso: altura do convés, para quem mora em cima d'água
   const P = J.gente[id], T = TIPO[id], g = P.raiz, chaoDele = (x, z) => piso ?? altura(x, z), y0 = chaoDele(x, z); g.position.set(x, y0, z); g.rotation.y = olha; g.scale.setScalar(T.e); J.cenaRaiz.add(g); const f = cilindro(x, z, .42, y0 - 1, y0 + 1.6, { vaza: true });
   const n = { g, P, nome, x, z, yaw: olha, base: olha, r, fase: x, casa: { x, z }, rot: 0, vel: 0, pulo: 0, viu: false }; let bola = null, item = null, w = 0, tChute = 0;

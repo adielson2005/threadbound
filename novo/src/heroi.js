@@ -55,7 +55,7 @@ export function criarHeroi(J) {
   h.passo = (dt, e) => {
     for (const k of ['coiote', 'guardaPulo', 'tCombo', 'recDash', 'inv', 'preso', 'tAncora', 'filaGolpe']) h[k] = Math.max(0, (h[k] || 0) - dt);
     if (h.morta) { e = { x: 0, z: 0 }; h.trilho = null; } h.tombo = Math.max(0, (h.tombo || 0) - dt); if (h.trilho) { deslizar(dt, e); return; } const Ag = molhar(dt, e);
-    if (e.pulo) h.guardaPulo = FIS.guarda; if (e.golpe && h.temEspada) h.filaGolpe = .22; if (!e.segura) h.segura = false;
+    if (e.pulo) h.guardaPulo = FIS.guarda; if (e.golpe && h.temEspada) h.filaGolpe = .22; if (e.canto && J.rastro && h.preso <= 0) J.rastro.riscar(); if (!e.segura) h.segura = false;
     const mx = e.x || 0, mz = e.z || 0, m = Math.min(1, Math.hypot(mx, mz)), sy = Math.sin(J.cam.yaw), cy = Math.cos(J.cam.yaw), wx = mz * sy - mx * cy, wz = mz * cy + mx * sy; // direção no mundo
     const livre = h.preso <= 0 && !h.morta;
     if (h.guardaPulo > 0 && livre && h.dash <= .05) pular();
@@ -66,11 +66,11 @@ export function criarHeroi(J) {
     if (h.laco) { const L = h.laco, q = L.q.p; L.t += dt; const lim = Math.max(3.6, q.y - Math.max(chao(h.p.x, h.p.y, h.p.z).y, 0) - 2.2); if (L.L > lim) L.L = Math.max(lim, L.L - 9 * dt); h.v.y -= 21 * dt; h.v.x += wx * 11 * dt; h.v.z += wz * 11 * dt; }
     else if (h.dash > 0) { h.dash -= dt; const s = 15.5 * (h.dash > .06 ? 1 : .7); h.v.set(Math.sin(h.yaw) * s, h.noChao ? h.v.y : 0, Math.cos(h.yaw) * s); }
     else {
-      const g = h.golpe, travado = g && h.noChao || !livre, vmax = (h.nada ? FIS.nado : h.planando ? 8.2 : FIS.corre * (h.noChao ? 1 - .42 * Math.min(1, h.fundo / .9) : 1)) * (h.carrega ? .8 : 1) * (h.turbo || 1) * (h.veloz > 0 ? 1.45 : 1), gelo = h.noChao && h.formaChao?.gelo; let ac = h.nada ? 13 : gelo ? 7 : h.noChao ? FIS.acel : FIS.ar; const tx = travado ? 0 : wx * vmax, tz = travado ? 0 : wz * vmax; if (h.noChao && m < .05 && !travado) ac = gelo ? 2.2 : FIS.freia; if (g && h.noChao) ac = 26; if (!livre) ac = 9; if (!h.noChao && m < .05) ac = 6;
+      const g = h.golpe, travado = g && h.noChao || !livre, vmax = (h.nada ? FIS.nado : h.planando ? 8.2 : FIS.corre * (h.noChao ? 1 - .42 * Math.min(1, h.fundo / .9) : 1)) * (h.carrega ? .8 : 1) * (h.turbo || 1) * (h.veloz > 0 ? 1.45 : h.formaChao?.rastro ? 1.18 : 1), gelo = h.noChao && h.formaChao?.gelo; let ac = h.nada ? 13 : gelo ? 7 : h.noChao ? FIS.acel : FIS.ar; const tx = travado ? 0 : wx * vmax, tz = travado ? 0 : wz * vmax; if (h.noChao && m < .05 && !travado) ac = gelo ? 2.2 : FIS.freia; if (g && h.noChao) ac = 26; if (!livre) ac = 9; if (!h.noChao && m < .05) ac = 6;
       const dx = tx - h.v.x, dz = tz - h.v.z, d = Math.hypot(dx, dz), s = Math.min(d, ac * dt); if (d > 1e-4) { h.v.x += dx / d * s; h.v.z += dz / d * s; }
       if (m > .1 && !travado) h.alvoYaw = Math.atan2(wx, wz);
       const vento = h.temSombrinha && ventos.find(q => (h.p.x - q.x) ** 2 + (h.p.z - q.z) ** 2 < q.r * q.r && h.p.y > q.y0 - .5 && h.p.y < q.y1);
-      if (!h.noChao && h.temSombrinha && !h.mergulho && !h.golpe && e.segura && h.v.y < (h.segura ? (vento ? 2 : -2) : 3) && h.tAr > .16 && livre) { if (!h.planando) { h.planando = true; som('abre'); } } else if (h.planando && (!e.segura || h.noChao)) h.planando = false;
+      if (h.semSombrinha && !vento) { if (h.planando) { h.planando = false; som('solta'); } if (e.segura && !h.noChao && h.v.y < -5 && h.tAr > .5) h.quisAbrir = true; } else if (!h.noChao && h.temSombrinha && !h.mergulho && !h.golpe && e.segura && h.v.y < (h.segura ? (vento ? 2 : -2) : 3) && h.tAr > .16 && livre) { if (!h.planando) { h.planando = true; som('abre'); } } else if (h.planando && (!e.segura || h.noChao)) h.planando = false;
       if (U.vento.value > 1.6 && !h.noChao && !h.nada) { const k = (U.vento.value - 1.4) * (h.planando ? 5 : .8) * dt; h.v.x += k * .86; h.v.z += k * .5; }
       if (h.nada) { /* a água segura */ } else if (h.planando) { if (vento) h.v.y += (8.5 - h.v.y) * Math.min(1, 4 * dt); else h.v.y += (-FIS.plana - h.v.y) * Math.min(1, 7 * dt); }
       else if (h.mergulho) h.v.y -= 95 * dt; else h.v.y -= (h.v.y > 0 ? (h.segura || h.quique > 0 ? FIS.subida : FIS.solto) : FIS.queda) * (h.leve > 0 ? .45 : 1) * dt; if (h.v.y <= 0) h.quique = 0; h.v.y = Math.max(h.v.y, h.mergulho ? -32 : -FIS.max);
