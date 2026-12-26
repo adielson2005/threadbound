@@ -2,6 +2,7 @@
 // Teatro das Vozes. Só o que fica parado; o que canta, abre ou anda está em recife.js.
 import * as THREE from 'three';
 import { altura, caminho, LUGAR } from './mapa.js';
+import { Lote } from './leveza.js';
 import { instancias, bonecoTinta, PANO, riscar } from './modelos.js';
 import { solido, solidosDe, solidoBoneco } from './casca.js';
 import { nivelMar } from './agua.js';
@@ -60,8 +61,8 @@ export function montarRecife({ cena, M, L, por, cilindro, caixa, cai, rnd, folha
   // --- fundo do mar raso: um jardim de corais que se vê pela água ---
   const raso = {}, tipos = [['coralGalho', .75, 1.25], ['coralGalho2', .75, 1.2], ['coralCerebro', .55, 1.1], ['coralLeque', .7, 1.2], ['coralTubo', .6, 1], ['anemona', .8, 1.3], ['alga', .7, 1.05], ['estrelaMar', .8, 1.3], ['anemona', .8, 1.3], ['coralGalho', .6, 1.1]], alt = { coralGalho: 1.6, coralGalho2: 1.6, coralTubo: 1.5, coralLeque: 1.6, alga: 2.6 };
   const feitos = []; for (let i = 0; i < 2400 && feitos.length < 190; i++) { const x = rnd(-112, 98), z = rnd(-140, 92), y = altura(x, z); if (y > -.75 || y < -2.7 || caminho(x, z) > 0) continue; if (Math.abs(x) < 3.4 && z > 2 && z < 56 || feitos.some(q => Math.hypot(q[0] - x, q[1] - z) < 2.9)) continue; const T = tipos[feitos.length % tipos.length], e = rnd(T[1], T[2]); feitos.push([x, z]); (raso[T[0]] ??= []).push({ x, z, y: y - .12, ry: rnd(0, 6.28), e: Math.min(e, alt[T[0]] ? (-y + .1) / alt[T[0]] * 1.05 : 9) }); }
-  const longe = []; for (const n in raso) { const B = new Map(); for (const q of raso[n]) { const k = Math.floor(q.x / 30) + ',' + Math.floor(q.z / 30); B.has(k) ? B.get(k).push(q) : B.set(k, [q]); } for (const b of B.values()) { const o = instancias(n, b, PANO); o.castShadow = false; cena.add(o); longe.push(o); } }
-  M.animar.push(() => { const p = M.olho; if (!p) return; const R = M.longe ? 62 : 44; for (const o of longe) { const s = o.boundingSphere, v = Math.hypot(s.center.x - p.x, s.center.z - p.z) - s.radius < R; if (v !== o.visible) o.visible = v; } });
+  const longe = []; for (const n in raso) longe.push(Lote.de(instancias(n, raso[n], PANO), cena, false));
+  M.animar.push(() => { for (const l of longe) l.alc = M.longe ? 66 : 48; });
   for (const [x, z, y, e] of [[-210, -120, -5, 28], [220, -60, -4, 26], [-240, 90, -4, 27], [180, 170, -5, 24], [60, -300, 4, 34], [-110, -280, -4, 26]]) poe('ilhaLonge', { x, z, y, ry: x, e });
   return { casas: [], arv: [] };
 }

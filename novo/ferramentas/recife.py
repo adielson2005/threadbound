@@ -1,4 +1,4 @@
-"""Modelos do Capítulo 2, Recife das Vozes -> ../dados/recife.bin + recife.json
+"""Modelos do Capítulo 2, Recife das Vozes -> ../esculturas/recife.bin + recife.json
 uso: python3 recife.py [nome ...]   (mesma ferramenta de modelos.py)"""
 import sys
 from modelos import *

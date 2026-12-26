@@ -3,7 +3,7 @@
 // uso: node leves.mjs <pasta do meshoptimizer/js>   (rode depois de bonecos.py e pecas.py)
 import fs from 'fs'; import path from 'path'; import { pathToFileURL, fileURLToPath } from 'url';
 const { MeshoptSimplifier: S } = await import(pathToFileURL(path.join(path.resolve(process.argv[2]), 'meshopt_simplifier.js'))); await S.ready;
-const D = path.join(path.dirname(fileURLToPath(import.meta.url)), '../dados/'), ALVO = .34;
+const D = path.join(path.dirname(fileURLToPath(import.meta.url)), '../esculturas/'), ALVO = .34;
 for (const arq of ['pecas', 'bonecos']) {
   const ix = JSON.parse(fs.readFileSync(D + arq + '.json')), bin = fs.readFileSync(D + arq + '.bin'), partes = []; let tam = 0, a = 0, d = 0; const poe = b => { while (tam % 4) { partes.push(Buffer.alloc(1)); tam++; } const o = tam; partes.push(b); tam += b.length; return o; };
   for (const n of Object.keys(ix)) { if (n === '_') continue; if (n === 'nara' || n === 'naranoel') { delete ix[n]; continue; } // a Nara agora é montada com as peças

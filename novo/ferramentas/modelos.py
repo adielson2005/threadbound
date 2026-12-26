@@ -1,4 +1,4 @@
-"""Todos os modelos esculpidos do jogo -> ../dados/modelos.bin + modelos.json
+"""Todos os modelos esculpidos do jogo -> ../esculturas/modelos.bin + modelos.json
 uso: python3 modelos.py [nome ...]   (sem nomes: todos; com nomes, os outros ficam como estão)"""
 import sys, json, os, pickle
 from multiprocessing import Pool
@@ -768,7 +768,7 @@ def exportar(M, fazer, base='modelos', nomes=None):
     with Pool(4) as pool:
         for n, r in pool.imap_unordered(fazer, nomes): tudo[n] = r; print(n, sum(len(x['F']) for x in r), flush=True)
     tudo = {k: v for k, v in tudo.items() if k in M}; pickle.dump(tudo, open(cache, 'wb'))
-    bin_, json_ = os.path.join(aqui, f'../dados/{base}.bin'), os.path.join(aqui, f'../dados/{base}.json')
+    bin_, json_ = os.path.join(aqui, f'../esculturas/{base}.bin'), os.path.join(aqui, f'../esculturas/{base}.json')
     blob = bytearray(); idx = {}
     if set(M) - set(tudo):  # sem tudo no cache: aproveita o arquivo pronto e troca (no fim) só os pedidos
         idx = json.load(open(json_)); blob = bytearray(open(bin_, 'rb').read()); tudo = {n: tudo[n] for n in nomes}

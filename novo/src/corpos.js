@@ -3,7 +3,8 @@
 import * as THREE from 'three';
 import { altura, caminho, LUGAR, CAP } from './mapa.js';
 import { cilindro, caixa, formas, remover } from './fisica.js';
-import { instancias } from './modelos.js';
+import { geometria, instancias } from './modelos.js';
+import { antesDosLotes, Lote } from './leveza.js';
 import { aguaEm, gelada } from './agua.js';
 import { U } from './materiais.js';
 import { som } from './som.js';
@@ -23,15 +24,17 @@ const TIPOS = {
   tabua: { f: 'caixa', m: [.42, .05, .09], base: .05, kg: 2, vida: 9, cap: 70, some: 4 }, caco: { f: 'caixa', m: [.2, .05, .17], base: .05, kg: 2, vida: 9, cap: 40, some: 4 }, casquinha: { f: 'caixa', m: [.12, .04, .12], base: .04, kg: 1, vida: 9, cap: 40, some: 3 },
   estrelaCaida: { f: 'bola', m: [.4], base: .4, kg: 20, vida: 1, som: 'item', conchas: 8, cap: 10, some: 40, brilho: true, cor: '#ffc62e' },
 };
-const ob = new THREE.Object3D(), eixoY = V(0, 1, 0), nada = new THREE.Matrix4().makeScale(0, 0, 0), qt = new THREE.Quaternion();
+const ob = new THREE.Object3D(), eixoY = V(0, 1, 0), qt = new THREE.Quaternion();
 export function criarCorpos(J, ler) {
   const C = { L: [], malhas: {}, pronto: false, carga: null }; let j = null, K = null, bi = null, sis = null, heroi = null, t0 = null, r0 = null, q0 = null, resto = 0;
   // --- desenho: uma malha instanciada por tipo ---
-  for (const n in TIPOS) { const T = TIPOS[n]; T.nome = n; const m = instancias(n === 'rocha' ? 'pedra1' : n === 'estrelaCaida' ? 'estrela' : n, Array.from({ length: T.cap }, () => ({ x: 0, y: -99, z: 0, ...(T.cor && { cor: T.cor }) }))); m.frustumCulled = false; m.children.forEach(o => { o.frustumCulled = false; }); m.instanceMatrix.setUsage(THREE.DynamicDrawUsage); T.vagas = Array.from({ length: T.cap }, (_, i) => i).reverse(); for (let i = 0; i < T.cap; i++) m.setMatrixAt(i, nada); J.cenaRaiz.add(m); C.malhas[n] = m; m.castShadow = !T.some || n === 'rocha'; }
-  const pinta = (o, s = 1) => { const T = o.T; ob.position.copy(o.p); ob.quaternion.copy(o.q); a.set(0, -T.base * o.e, 0).applyQuaternion(o.q); ob.position.add(a); ob.scale.setScalar(o.e * s * (T.nome === 'rocha' ? .92 : 1)); ob.updateMatrix(); C.malhas[T.nome].setMatrixAt(o.i, ob.matrix); C.malhas[T.nome].instanceMatrix.needsUpdate = true; };
+  for (const n in TIPOS) { const T = TIPOS[n]; T.nome = n; const md = n === 'rocha' ? 'pedra1' : n === 'estrelaCaida' ? 'estrela' : n; T.vagas = Array.from({ length: T.cap }, (_, i) => i).reverse();
+    C.malhas[n] = new Lote(q => { const m = instancias(md, Array.from({ length: q }, () => ({ x: 0, y: -99, z: 0, ...(T.cor && { cor: T.cor }) }))); m.castShadow = !T.some || n === 'rocha'; J.cenaRaiz.add(m); return m; }, T.cap, geometria(md)); }
+  antesDosLotes.push(() => { for (const n in C.malhas) C.malhas[n].n = 0; for (const o of C.L) C.malhas[o.T.nome].poe(o.m); });
+  const pinta = (o, s = 1) => { const T = o.T; ob.position.copy(o.p); ob.quaternion.copy(o.q); a.set(0, -T.base * o.e, 0).applyQuaternion(o.q); ob.position.add(a); ob.scale.setScalar(o.e * s * (T.nome === 'rocha' ? .92 : 1)); ob.updateMatrix(); (o.m ??= new THREE.Matrix4()).copy(ob.matrix); };
   // --- criar e tirar ---
   C.criar = (tipo, x, y, z, { ry = 0, e = 1, v = null, casa = false, giro = 0 } = {}) => { const T = TIPOS[tipo]; if (!T.vagas.length) { const velho = C.L.find(o => o.T === T && !o.casa && o !== C.naMao); if (!velho) return null; C.tirar(velho); } const o = { T, i: T.vagas.pop(), p: V(x, y + T.base * e, z), q: new THREE.Quaternion().setFromAxisAngle(eixoY, ry), v: v ? v.clone() : V(), e, r: Math.max(...T.m) * e, t: 0, vida: T.vida, casa: casa ? { x, y, z, ry, e } : null, corpo: null, solto: !!v }; if (T.bloqueia) { o.forma = T.f === 'caixa' ? caixa(x, z, T.m[0] * e, T.m[2] * e, ry, y - .4, y + T.base * 2 * e, { vaza: true }) : cilindro(x, z, T.m[0] * e, y - .4, y + T.base * 2 * e, { vaza: true }); } if (j) ligar(o, giro); C.L.push(o); pinta(o); return o; };
-  C.tirar = o => { const k = C.L.indexOf(o); if (k < 0) return; C.L.splice(k, 1); if (o.corpo) { bi.RemoveBody(o.corpo.GetID()); bi.DestroyBody(o.corpo.GetID()); o.corpo = null; } if (o.forma) remover(o.forma); C.malhas[o.T.nome].setMatrixAt(o.i, nada); C.malhas[o.T.nome].instanceMatrix.needsUpdate = true; o.T.vagas.push(o.i); if (C.naMao === o) C.naMao = null; };
+  C.tirar = o => { const k = C.L.indexOf(o); if (k < 0) return; C.L.splice(k, 1); if (o.corpo) { bi.RemoveBody(o.corpo.GetID()); bi.DestroyBody(o.corpo.GetID()); o.corpo = null; } if (o.forma) remover(o.forma); o.T.vagas.push(o.i); if (C.naMao === o) C.naMao = null; };
   const volta = []; // o que quebrou volta para o lugar quando ninguém está olhando
   C.quebrar = (o, de = null, forca = 4) => { if (!C.L.includes(o) || o.T.vida >= 9 || o.T === TIPOS.rocha) return; const T = o.T, p = o.p.clone(), v = o.v.clone(), casa = o.casa; C.tirar(o); som(T.som); J.E.solta(p, 9, { cor: T.po ? T.po : T.cacos === 'tabua' ? ['#e9c79a', '#c98a52'] : ['#e59a78', '#f3cbb0'], v: 3, up: 2.2, e: .32, g: 5, T: .6, r: .4 });
     for (let i = 0; i < (T.n || 0); i++) { const g = Math.random() * 6.283, n = Math.random(); b.set(Math.cos(g) * (1.5 + n * 2.5) + v.x * .4, 2.5 + n * 3, Math.sin(g) * (1.5 + n * 2.5) + v.z * .4); if (de) b.add(a.copy(p).sub(de).setY(0).normalize().multiplyScalar(forca * .6)); C.criar(T.cacos, p.x + Math.cos(g) * .3, p.y - .2 + n * .4, p.z + Math.sin(g) * .3, { ry: g, v: b, giro: 9, e: .8 + n * .5 }); }
