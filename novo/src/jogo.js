@@ -78,7 +78,7 @@ J.aoMorrer = () => { trilha(null); J.lento(.35, .8); J.H.quedas++; J.depois(1.7,
 J.tentarDeNovo = () => { const h = J.heroi; h.morta = false; h.vida = h.max; J.nara.camada = null; J.hud.vida(); J.hud.tela(null); J.estado = 'jogo'; J.C.zera(); J.nevoa?.zerar(); if (J.chefe.ativo) { J.chefe.parar(); J.H.recomecarLuta(); return; } if (CAP > 1) { J.H.recomeco(); return; } const cad = J.H.etapa >= 4 && J.H.cad.perto(h.p); const [x, z, y] = cad ? [cad.x, cad.z, cad.yaw] : J.H.etapa < 4 ? [0, 30, 0] : h.p.x > 26 ? [32, -3, -2] : h.p.x < -70 ? [-58, 34, 1.5] : h.p.x < -22 ? [-26, 3, 2.5] : h.p.z < -30 ? [2, -42, 0] : [0, 26, 0]; h.ir(x, z, y || Math.PI); if (J.H.etapa === 2) J.H.praca(); else { if (J.H.bosque === 1) { J.H.bosque = 0; J.inimigos.limpar(e => e.grupo === 'bosque'); } trilha('vila'); } };
 J.lerVaga = lerVaga; J.salvar = () => guarda.por('fiapo2-save-' + J.vaga, { ...J.H.guardar(), quando: Date.now() }); J.recarregar = () => { direto(); location.reload(); };
 J.detalhes = () => { for (const k of ['nara', 'bento', 'celeste', 'jatoba', 'noel', 'ravi', ...Object.keys(GENTE2), ...Object.keys(GENTE3)]) J.gente[k]?.detalhe(J.nivel === 'leve'); };
-J.texturas = () => { if (!EMB && !navigator.connection?.saveData) carregarEstampas((n, t) => ler(n, t, true), J.S.R, /lindo|maximo/.test(J.nivel) ? 'alta/' : '', true).catch(() => { }); };
+J.texturas = () => { if (!EMB && !navigator.connection?.saveData) carregarEstampas((n, t) => ler(n, t, true), J.S.R, J.nivel === 'maximo' || APP && J.nivel === 'lindo' ? 'alta/' : '', true).catch(() => { }); };
 J.trocarGrafico = async (n, sozinho) => { if (J.trocando) return; if (!sozinho) { J.conf.nivel = n; J.pref(); if (n === 'auto') { guarda.tirar('fiapo2-nivel'); n = nivelIdeal(); } } if (n === J.nivel) return; J.trocando = true; J.nivel = n; await new Promise(r => setTimeout(r, 60)); J.S.trocar(n); J.M.trocar(J.S.nivel); J.detalhes(); J.povo.refazer(); lentos = somaT = nq = 0; try { await J.S.preparar(); } catch { } J.trocando = false; J.texturas(); };
 J.passear = () => { J.hud.tela(null); J.estado = 'jogo'; J.hud.objetivo(J.H.objetivo()[0], true); trilha('vila'); };
 // --- câmera e cenas ---
@@ -138,6 +138,9 @@ function ajusta(real) {
   } else { antes = null; if (m < bom * 1.06 && S.escala < .99 && (J.folga = (J.folga || 0) + 1) > 5) { J.folga = 0; S.escalar(Math.min(1, S.escala * 1.1)); } }
 }
 document.addEventListener('visibilitychange', () => { pausarSom(document.hidden || J.filmando); if (document.hidden && J.estado === 'jogo') { J.salvar(); J.hud.pausa(); } });
+// às vezes o aparelho derruba a placa de vídeo (memória cheia, muito tempo no fundo) e a tela ficaria preta: guarda o jogo e abre de novo no mesmo ponto
+$('#tela').addEventListener('webglcontextlost', () => { const jogando = document.body.classList.contains('jogando'); if (J.estado === 'jogo') J.salvar(); J.estado = 'caiu'; let foi = false; const q = guarda.ler('fiapo2-caiu'); guarda.por('fiapo2-caiu', Date.now()); if (Date.now() - q < 6e4 && J.conf.nivel === 'auto') guarda.por('fiapo2-nivel', 'leve'); // caiu de novo em seguida: pesado demais
+  const volta = () => { if (foi || document.hidden) return; foi = true; jogando && lerVaga(J.vaga) ? irPara(CAP, { vaga: J.vaga }) : J.recarregar(); }; $('#tela').addEventListener('webglcontextrestored', volta); document.addEventListener('visibilitychange', volta); setTimeout(volta, 2500); });
 // pedido que veio de antes de recarregar: a história segue sem parar. Se o navegador pedir um toque para
 // liberar o som e a tela cheia, o primeiro toque do jogador serve.
 function atender(q) { J.vaga = q.vaga || 1; addEventListener('pointerup', () => { iniciarSom(); telaCheia(); }, { once: true }); if (q.novo) J.jogar(null, q.dif); else comecar(lerVaga(J.vaga)); }

@@ -333,18 +333,43 @@ def trono():  # rochedo de cristal onde Ravi guarda as estrelas roubadas: topo e
         D.mais(cone((np.cos(t + .45) * 2.7, .9, np.sin(t + .45) * 2.7), .75, .3, .03, .03, (np.sin(t + .45) * 14, 0, -np.cos(t + .45) * 14)), '#7fc8ff', .03)
     return [c, D]
 
+def gomos(p, cs, giro=0):
+    """corta a malha da copa nas divisas dos gomos: cada um fica com a cor dele até a costura"""
+    feita = p.malha; n = len(cs)
+    def malha():
+        m = feita(); F = m['F'].astype(int); K = [k for k in m if isinstance(m[k], np.ndarray) and k != 'F' and len(m[k]) == len(m['V'])]; A = {k: list(m[k]) for k in K}
+        for i in range(n // 2):
+            a = giro + i / n * 2 * np.pi; V = np.array(A['V']); d = V[:, 0] * -np.sin(a) + V[:, 2] * np.cos(a); d[np.abs(d) < 1e-5] = 1e-5; novo = {}; R = []
+            def meio(u, v):
+                q = (min(u, v), max(u, v))
+                if q not in novo:
+                    t = d[q[0]] / (d[q[0]] - d[q[1]]); novo[q] = len(A['V'])
+                    for k in K: x = np.asarray(A[k][q[0]]) * (1 - t) + np.asarray(A[k][q[1]]) * t if k != 'T' else A[k][q[0]]; A[k].append(x)
+                return novo[q]
+            for f in F:
+                s = d[f] > 0
+                if s.all() or not s.any(): R.append(f); continue
+                j = next(j for j in range(3) if s[j] != s[(j + 1) % 3] and s[j] != s[(j + 2) % 3]); u, v, w = f[j], f[(j + 1) % 3], f[(j + 2) % 3]; x, y = meio(u, v), meio(u, w); R += [(u, x, y), (x, v, w), (x, w, y)]
+            F = np.array(R)
+        A = {k: np.array(v) for k, v in A.items()}; V = A['V']; c = V[F].mean(1); r = np.hypot(c[:, 0], c[:, 2]); g = np.floor((np.arctan2(c[:, 2], c[:, 0]) - giro) / (2 * np.pi) * n).astype(int) % n
+        bola = np.min([np.linalg.norm(c - [np.cos(i / 16 * 6.283) * .8, .79, np.sin(i / 16 * 6.283) * .8], axis=1) for i in range(16)], 0) < .052; g[(c[:, 1] < .5) | (r < .05) | bola] = -1
+        U = {}; O = []; F2 = np.zeros_like(F)
+        for a, f in enumerate(F):
+            for b, v in enumerate(f): F2[a, b] = U.setdefault((v, g[a]), len(U))
+        ch = list(U); O = [v for v, _ in ch]; m.update({k: A[k][O] for k in K}); m['F'] = F2
+        for i, (v, q) in enumerate(ch):
+            if q >= 0: m['C'][i] = cor(cs[q])
+        m['N'] = m['N'] / np.linalg.norm(m['N'], axis=1, keepdims=True); return m
+    p.malha = malha; return p
+
 @modelo
 def sombrinha():  # sombrinha de frevo: cabo na origem, copa em cima
-    c = P('m', 2600, passo=.022, ao=.2)
+    c = P('m', 3400, passo=.02, ao=.2)
     c.mais(elip((0, .82, 0), (.86, .4, .86)), '#e0452f', .01).menos(elip((0, .74, 0), (.83, .41, .83)), .01).menos(caixa((0, .3, 0), (1.2, .5, 1.2), .01), .01)
     cs = ['#e0452f', '#ffc62e', '#2f7fb8', '#4fae7a']
-    for i in range(8):
-        a = (i + .5) / 8 * 360; n0 = rot(0, a - 22.5, 0) @ [1, 0, 0]; n1 = rot(0, a + 22.5, 0) @ [-1, 0, 0]
-        f = lambda p, n0=n0, n1=n1: np.maximum(np.maximum(-(p @ n0), -(p @ n1)), .55 - p[:, 1])
-        f.cx = (np.zeros(3), 1.); c.tinta(f, cs[i % 4], borda=.003)
     c.mais(caps((0, -.1, 0), (0, 1.15, 0), .026), '#fff6e0', .005).mais(elip((0, -.12, 0), .055), OURO, .01).mais(elip((0, 1.24, 0), .045), OURO, .01)
     for i in range(16): t = i / 16 * 6.283; c.mais(elip((np.cos(t) * .8, .79, np.sin(t) * .8), .035), '#fff6e0', .015)
-    c.mais(caps((0, .9, 0), (0, 1.2, 0), .02), OURO, .01); return [c]
+    c.mais(caps((0, .9, 0), (0, 1.2, 0), .02), OURO, .01); return [gomos(c, cs * 2)]
 
 @modelo
 def almofada():  # plataforma: 3 x 3 m, topo em y=0

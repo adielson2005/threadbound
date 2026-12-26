@@ -3,10 +3,12 @@
 const fs = require('fs'), path = require('path'), { createRequire } = require('module');
 const [, , nm, saida] = process.argv, R = path.join(__dirname, '..'), V = path.join(R, '..', 'vendor');
 const esbuild = createRequire(path.resolve(nm, 'x.js'))('esbuild'), b64 = f => fs.readFileSync(f).toString('base64');
-const js = esbuild.buildSync({ entryPoints: [path.join(R, 'src/jogo.js')], bundle: true, minify: true, format: 'esm', target: 'es2022', write: false, external: ['node:module'],
+const js = esbuild.buildSync({ entryPoints: [path.join(R, 'src/jogo.js')], bundle: true, minify: true, format: 'esm', target: 'es2022', write: false, external: ['node:module', 'fs', 'path'], logOverride: { 'commonjs-variable-in-esm': 'silent' },
   alias: { three: path.join(V, 'three/build/three.module.js'), 'three/addons': path.join(V, 'three/examples/jsm') } }).outputFiles[0].text.replace(/<\/script/g, '<\\/script');
 const css = fs.readFileSync(path.join(R, 'fontes/fontes.css'), 'utf8').split('@font-face').filter(b => /url/.test(b)).map(b => '@font-face' + b).join('').replace(/\/\*[\s\S]*?\*\//g, '').replace(/url\(['"]?([^'")]+)['"]?\)/g, (m, u) => `url(data:font/woff2;base64,${b64(path.join(R, 'fontes', path.basename(u.split('?')[0])))})`);
-const zlib = require('zlib'), dados = {}, gz = {}; for (const n of fs.readdirSync(path.join(R, 'dados'))) { const f = path.join(R, 'dados', n); if (/\.(bin|glb|wasm)$|^(modelos|bonecos|pecas)\.json$/.test(n)) gz[n] = zlib.gzipSync(fs.readFileSync(f), { level: 9 }).toString('base64'); else dados[n] = b64(f); } // os modelos vão comprimidos
+const zlib = require('zlib'), dados = {}, gz = {}, poe = (n, f) => { if (/\.(bin|glb|wasm|ktx2)$|^(modelos|bonecos|pecas|recife|sertao)\.json$/.test(n)) gz[n] = zlib.gzipSync(fs.readFileSync(f), { level: 9 }).toString('base64'); else dados[n] = b64(f); }; // os modelos vão comprimidos
+for (const n of fs.readdirSync(path.join(R, 'dados'))) if (/\.\w+$/.test(n) && !/ktx2$/.test(n)) poe(n, path.join(R, 'dados', n)); // das texturas, só as leves
+for (const n of fs.readdirSync(path.join(R, 'dados/leve'))) poe('leve/' + n, path.join(R, 'dados/leve', n)); poe('basis_transcoder.wasm', path.join(V, 'basis/basis_transcoder.wasm'));
 const h = fs.readFileSync(path.join(R, 'index.html'), 'utf8'), estilo = h.match(/<style>[\s\S]*?<\/style>/)[0], corpo = h.match(/<body>([\s\S]*)<script type="module"/)[1];
 fs.writeFileSync(saida, `<meta charset="utf-8"><title>Quem Lembra de Nara?</title>
 <meta name="claude:search" content="Jogo de aventura 3D em português, para celular e computador. Toda noite uma estrela se apaga e alguém é esquecido por todos. Nara junta três estrelas, acorda a Árvore do Céu e enfrenta Ravi, o Apaga-Estrelas.">

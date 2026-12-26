@@ -10,7 +10,7 @@
 - (void)webView:(WKWebView *)w startURLSchemeTask:(id<WKURLSchemeTask>)t {
   NSURL *u = t.request.URL; NSString *raiz = [NSBundle.mainBundle.resourcePath stringByAppendingPathComponent:@"www"], *f = [raiz stringByAppendingPathComponent:u.path].stringByStandardizingPath;
   NSData *d = [f hasPrefix:[raiz stringByAppendingString:@"/"]] ? [NSData dataWithContentsOfFile:f options:NSDataReadingMappedIfSafe error:nil] : nil;
-  NSDictionary *tipos = @{@"html": @"text/html; charset=utf-8", @"js": @"text/javascript; charset=utf-8", @"css": @"text/css; charset=utf-8", @"json": @"application/json", @"wasm": @"application/wasm", @"webp": @"image/webp", @"png": @"image/png", @"mp4": @"video/mp4", @"woff2": @"font/woff2"};
+  NSDictionary *tipos = @{@"html": @"text/html; charset=utf-8", @"js": @"text/javascript; charset=utf-8", @"css": @"text/css; charset=utf-8", @"json": @"application/json", @"wasm": @"application/wasm", @"ktx2": @"image/ktx2", @"webp": @"image/webp", @"png": @"image/png", @"mp4": @"video/mp4", @"woff2": @"font/woff2"};
   NSMutableDictionary *c = [@{@"Content-Type": tipos[f.pathExtension.lowercaseString] ?: @"application/octet-stream", @"Cache-Control": @"no-cache", @"Accept-Ranges": @"bytes"} mutableCopy];
   NSInteger estado = d ? 200 : 404; if (!d) { d = [@"Não achei" dataUsingEncoding:NSUTF8StringEncoding]; c[@"Content-Type"] = @"text/plain; charset=utf-8"; }
   // o vídeo pede pedaços do arquivo

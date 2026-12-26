@@ -1,13 +1,14 @@
 // Vídeos em tela cheia: a abertura do estúdio e o filme do começo da história. Enquanto a abertura toca, os arquivos do jogo só são baixados: montar o mundo trava
 // a tela por instantes e faria o vídeo engasgar, então isso fica para a tela de carregamento.
-import { telaDeCarga } from './carregando.js';
+import { telaDeCarga } from './carregando.js'; import { APP } from './aparelho.js';
 const el = document.querySelector('#abertura'), v = el.querySelector('video'), aviso = el.querySelector('b'), leg = el.querySelector('p'), EMB = window.__DADOS;
 let pref = {}; try { pref = JSON.parse(localStorage.getItem('fiapo2-pref')) || {}; } catch { }
 const dado = async n => { if (EMB) { const b = atob(EMB[n]), u = new Uint8Array(b.length); for (let i = 0; i < b.length; i++) u[i] = b.charCodeAt(i); return u; } const r = await fetch(new URL('../dados/' + n, import.meta.url)); if (!r.ok) throw Error(n); return r.blob(); };
 const espera = ms => new Promise(r => setTimeout(r, ms));
 // o filme já vem baixando enquanto a pessoa escolhe a dificuldade; k conta quanto chegou, de 0 a 1 (null: o servidor não disse o tamanho)
 let cedo;
-async function baixaFilme(b) { if (EMB) return dado('historia.mp4'); const r = await fetch(new URL('../dados/historia.mp4', import.meta.url)); if (!r.ok) throw Error('historia.mp4'); const total = +r.headers.get('content-length'), l = total && r.body?.getReader(); if (!l) return r.blob(); b.k = 0; const P = []; for (let n = 0; ;) { const { done, value } = await l.read(); if (done) return new Blob(P); P.push(value); b.k = Math.min(1, (n += value.length) / total); } }
+const FILME = APP ? 'alta/historia.mp4' : 'historia.mp4'; // instalado: em 1080p
+async function baixaFilme(b) { if (EMB) return dado('historia.mp4'); const r = await fetch(new URL('../dados/' + FILME, import.meta.url)); if (!r.ok) throw Error('historia.mp4'); const total = +r.headers.get('content-length'), l = total && r.body?.getReader(); if (!l) return r.blob(); b.k = 0; const P = []; for (let n = 0; ;) { const { done, value } = await l.read(); if (done) return new Blob(P); P.push(value); b.k = Math.min(1, (n += value.length) / total); } }
 const pedeFilme = () => { if (!cedo) { const b = cedo = { k: null, pronto: false }; b.p = baixaFilme(b); b.p.then(() => { b.pronto = true; }, () => { if (cedo === b) cedo = null; }); } return cedo; };
 export const adiantaFilme = () => { if (!EMB) pedeFilme(); };
 // as estrelas acendem com o que já chegou, mas nunca tão depressa que não dê para ver
