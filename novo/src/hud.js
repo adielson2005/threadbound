@@ -31,6 +31,7 @@ export function criarHud(J) {
   // quanto falta para o poder voltar, desenhado como um relógio em volta do botão
   const falta = (b, v) => { if (!(v > 0)) { if (b.max) { b.max = 0; b.style.setProperty('--k', 0); } return; } b.max = Math.max(b.max || 0, v); b.style.setProperty('--k', (v / b.max).toFixed(3)); };
   H.vida = () => { const h = J.heroi; vida.innerHTML = Array.from({ length: h.max }, (_, i) => `<svg class="cor ${i < h.vida ? '' : 'vz'}"><use href="#i-cor"/></svg>`).join(''); vida.classList.toggle('pouca', h.vida <= 1); tVida = 3.5; };
+  H.sequencia = () => { const e = $('#con b'); e.classList.remove('mais'); void e.offsetWidth; e.classList.add('mais'); };
   H.conchas = n => { $('#con b').textContent = n; $('#con').classList.add('v'); tCon = 2.5; };
   H.objetivo = (t, novo) => { objetivo = $('#obj').textContent = t; if (novo) tObj = 6; };
   // dentro da névoa as letras do objetivo vão sumindo, uma por uma

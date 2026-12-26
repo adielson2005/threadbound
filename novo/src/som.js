@@ -81,6 +81,8 @@ const E = {
 // de onde se ouve: a câmera diz onde está e para onde olha
 const ouve = { x: 0, y: 0, z: 0, s: 0, c: 1 }; export const ouvir = (p, yaw) => { ouve.x = p.x; ouve.y = p.y; ouve.z = p.z; ouve.s = Math.sin(yaw); ouve.c = Math.cos(yaw); };
 // p: lugar de onde o som sai (longe fica baixo e abafado; ao lado, na orelha daquele lado); k: força
+// conchas em sequência sobem a escala; a décima fecha com um acorde
+export const moeda = n => { if (!c || ve <= 0 || c.state !== 'running') return; const t = c.currentTime, g = [0, 2, 4, 7, 9, 12, 14, 16, 19, 21][Math.min(9, n)], v = .15; nota('triangle', f(81 + g), t, .08, v, efeitos); nota('triangle', f(86 + g), t + .055, .2, v, efeitos); if (n >= 9) [0, 4, 7, 12].forEach((d, i) => nota('triangle', f(93 + d), t + .12 + i * .04, .4, .1, efeitos)); };
 export const som = (n, p, k = 1) => { if (!c || ve <= 0 || c.state !== 'running' || !E[n]) return; const t = c.currentTime; if (!p && k === 1) return E[n](t);
   let d = 0, lado = 0; if (p) { const x = p.x - ouve.x, y = (p.y || 0) - ouve.y, z = p.z - ouve.z; d = Math.hypot(x, y, z); lado = (z * ouve.s - x * ouve.c) / Math.max(d, 5); } const v = k / (1 + (Math.max(0, d - 7) / 13) ** 2); if (v < .025) return;
   const g = c.createGain(), b = c.createBiquadFilter(), q = c.createStereoPanner?.(); g.gain.value = v; b.type = 'lowpass'; b.frequency.value = Math.max(700, 17000 / (1 + (Math.max(0, d - 6) / 11) ** 2) * (.35 + .65 * Math.min(1, k))); g.connect(b); if (q) { q.pan.value = Math.max(-.85, Math.min(.85, lado)); b.connect(q).connect(efeitos); } else b.connect(efeitos);
