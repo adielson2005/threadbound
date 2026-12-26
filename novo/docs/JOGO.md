@@ -15,7 +15,8 @@ Em Maré Alta, toda criança nasce com uma estrela só dela. Enquanto a estrela 
 - **A festa [demo]:** a vila lembra de tudo, mas em toda mesa sobra um lugar. Seis moradores mandam uma lembrança para alguém que eles não sabem quem é, e Nara parte com o Nuvem atrás da voz que canta o nome dela.
 - **Capítulo 2 [demo]:** no Recife moram os que a névoa levou. Cada um é a metade que faltava a alguém de Maré Alta. Ravi chega atrás da mesma voz. Quando o Coro cai, todos lembram, e a voz do fundo do mar é a de Ilma, chamando a estrela dela: Nara. Ravi mergulha atrás da irmã.
 - **A volta [demo]:** a Dorminhoca leva todo mundo para casa. Os pares se acham na areia, e Celeste faz um banquinho com o nome de Nara. Na mesma noite a tinta na mão de Bento começa a sumir: enquanto o lugar da última estrela estiver vazio, o céu não se segura.
-- **Meio:** Zefa, no Sertão do Vento, anotou o nome de todo mundo. No fundo do mar, Ilma e Ravi. No capítulo 5, Ravi muda de lado e Bento começa a esquecer.
+- **Capítulo 3 [demo]:** no Sertão do Vento ninguém tem mais nome: a **Rainha Mariposa** comeu as placas, as cartas e o caderno em que **Zefa** anotava todo mundo. Nara devolve três folhas aos donos, acorda o Templo do Vento e enfrenta a Rainha, que era só uma mariposa com frio desde que o céu apagou. Chove, o sertão fica verde, e a última folha conta que foi Ilma, aos seis anos, quem deu nome à estrela Nara. Do poço vem a voz de Ravi: a casa do fundo do mar só abre por fora, e ele já entrou.
+- **Meio:** No fundo do mar, Ilma e Ravi. No capítulo 5, Ravi muda de lado e Bento começa a esquecer.
 - **Fim:** uma estrela brilha porque alguém lembra o nome dela. Quando todos dizem os nomes juntos, o céu acende sem Nara subir.
 
 | Em Maré Alta | No Recife | A lembrança que Nara leva |
@@ -30,7 +31,7 @@ Em Maré Alta, toda criança nasce com uma estrela só dela. Enquanto a estrela 
 
 Tema: ninguém some enquanto alguém lembra.
 
-**Perguntas que puxam o jogador:** quem é Nara? (fim do capítulo 1), de quem é a voz? (fim do capítulo 2), como tirar Ilma do fundo do mar? (capítulo 4), Nara vai ter de ir embora? (capítulo 6).
+**Perguntas que puxam o jogador:** quem é Nara? (fim do capítulo 1), de quem é a voz? (fim do capítulo 2), quem deu o nome de Nara? (capítulo 3), como tirar Ilma e Ravi do fundo do mar? (capítulo 4), Nara vai ter de ir embora? (capítulo 6).
 
 ## Personagens
 
@@ -46,7 +47,8 @@ Tema: ninguém some enquanto alguém lembra.
 | **Marilu**, **Dico** e **Tia Socorro** [demo] | Moradores das palafitas: o caminho, a música e a barraca | Tranças; tambor; coque com flores e panelão de caldo |
 | **Damião**, **Ana Flor** e **Nina** [demo] | As três vozes presas no Coro: grave, do meio e aguda | Capitão do navio; plantava coral; seis anos e fala com baleia |
 | **Dorminhoca** [demo] | A baleia de 29 m que leva Nara até o teatro | Azul, com cracas e coral nas costas |
-| **Zefa** | Capítulo 3, anotou o nome de todo mundo num caderno | A desenhar |
+| **Zefa** [demo] | Capítulo 3, anotou o nome de todo mundo num caderno; ensina o Rastro | Óculos azuis redondos, coque branco, vestido de renda com o próprio nome escrito no braço |
+| **Tonho**, **Quitéria** e **Biu** [demo] | Os donos das três folhas. Antes de lembrar são o Moço da Viola, a Moça do Pote e o Menino do Bode | Chapéu de palha e viola; coroa de flores e potes; chapéu de couro e o bode Estopa |
 
 Traço de desenho animado: contorno de tinta, cor chapada com sombra seca, cabeça grande, corpo fino e olhos enormes. O cenário usa o mesmo traço. Todos têm corpo inteiro animado e rosto vivo: piscam, seguem quem está perto com os olhos e mexem a boca ao falar. Nara se espreguiça, procura e dança quando fica parada, e festeja quando ganha algo.
 
@@ -59,7 +61,9 @@ Roupas de Nara [demo]: Vestido Lilás, Chita Vermelha, Onda do Mar, Noite de Sã
 - **Ravi, o Apaga-Estrelas** [demo]: chefe do capítulo 1, em três partes, com uma foice de lua. Usa combo, investida e salto com onda no chão. Quando sobe no rochedo, chovem estrelas apagadas e só o LAÇO derruba ele.
 - **Coro da Névoa** [demo]: chefe do capítulo 2, três máscaras feitas de gente sem voz. A grave manda ondas pelo chão, a do meio varre o palco com uma linha de som e a aguda faz cair notas. Quando uma delas puxa o ar, só o Canto a derruba.
 - **Medusa** e **Sussurro** [demo]: a medusa amarela dá choque em volta de si (a cor-de-rosa é mansa e serve de mola); o Sussurro é invisível e só leva golpe depois do Canto.
-- **Rainha Mariposa**, **Guardião do Jardim**, **O Relojoeiro**, **O Breu**: chefes dos próximos capítulos.
+- **Rainha Mariposa** [demo]: chefe do capítulo 3. Mergulha, abre um leque de pó, solta redemoinhos e faz uma tempestade com um olho calmo no meio. Voa alto demais para a espada: quando está com fome, só desce se Nara riscar um Rastro na frente dela.
+- **Traça** e **Pé-de-vento** [demo]: a traça vira uma bola e sai rolando; o pé-de-vento é um redemoinho de chapéu, e quem abre a sombrinha em cima dele sobe junto. Os dois ficam tontos quando encostam no Rastro.
+- **Guardião do Jardim**, **O Relojoeiro**, **O Breu**: chefes dos próximos capítulos.
 
 ## Como se joga [demo]
 
@@ -103,7 +107,7 @@ Uma ideia só: a letra de caneta com que Bento escreveu o nome de Nara na mão. 
 |---|---|---|---|---|
 | 1 | **Vila de Maré Alta** [demo] | Vila aberta com três desafios em qualquer ordem | Espada, sombrinha, laço | Ravi |
 | 2 | **Recife das Vozes** [demo] | Névoa que sobe e desce; o canto dos esquecidos a segura | Canto: afasta a névoa | Coro da Névoa |
-| 3 | **Sertão do Vento** | Dunas e redemoinhos numa cidade sem nomes | Rastro: ponte curta no ar | Rainha Mariposa |
+| 3 | **Sertão do Vento** [demo] | Dunas e redemoinhos numa cidade sem nomes | Rastro: ponte curta no ar | Rainha Mariposa |
 | 4 | **Jardim Submerso** | Descer com gravidade leve até a casa de Ilma | Estrela pesada: afunda e quebra | Guardião do Jardim |
 | 5 | **Cidade dos Relógios** | Engrenagens e esteiras contra o tempo | Ravi luta ao lado | O Relojoeiro |
 | 6 | **O Breu** | Subida em espiral no escuro | Todos juntos | O Breu |
@@ -147,7 +151,20 @@ Extras: 5 luas de ouro, baús, telhados e uma ilhota.
 
 **Depois do fim:** os sete moram em Maré Alta de novo (Nonato no banquinho dele, Dico com o tambor, Ana Flor na Árvore do Céu, Damião na praia). Marilu e Socorro também visitam o recife. O Nuvem leva e traz, com as mesmas conchas e roupas.
 
-**Troca de capítulo** (`src/capitulo.js`): cada capítulo é um mundo separado. Trocar salva o jogo e recarrega a página já no outro mundo. Em Novo jogo dá para começar direto no capítulo 2. Para testar: `#cap2` no endereço.
+### Capítulo 3, passo a passo [demo]
+
+1. **Chegada:** o Nuvem pousa na porteira. Na Vila Sem Placa as casas estão sem letreiro e cada morador atende por um apelido.
+2. **O Rastro** (`src/rastro.js`): Zefa ensina Nara a escrever no vento. O risco é uma ponte de 8,6 m que sobe um pouco, dura uns 6 segundos, deixa correr mais rápido e atordoa inimigo que encosta nele. A recarga volta no chão. Com as três folhas entregues, Nara risca duas vezes no ar.
+3. **As três folhas, em qualquer ordem:** nas *dunas*, a folha foge de crista em crista e, no fim, sobe num redemoinho que levanta a sombrinha; no *cânion*, o vento fecha a sombrinha e só o Rastro atravessa de pilar em pilar; nas *âncoras*, o bode Estopa está com a folha na boca: três toques, e ele cansa depressa. Cada folha devolvida dá nome a um morador e traz de volta um terço das placas da cidade.
+4. **Templo do Vento:** quatro cata-ventos. Girar um gira também o vizinho. Com as setas certas, o vento abre o caminho de colunas até a pedra.
+5. **Pedra da Mariposa:** a luta com a Rainha. No fim ela fica do tamanho de uma mão.
+6. **A chuva:** as placas voltam, a areia vira grama e flores nascem. A folha de Nara e a voz de Ravi no poço levam ao capítulo 4.
+
+**Segredos:** cinco fósseis (dão o Gibão de Couro), baús, nove Cadernos dos Nomes, o Oásis do Sapo com quatro peixes só dele, bichos que aceitam carinho e cinco feitos novos.
+
+**Depois do fim:** o sertão continua verde, a mariposinha vem toda noite até a lamparina de Zefa, e o Nuvem voa entre os três mundos.
+
+**Troca de capítulo** (`src/capitulo.js`): cada capítulo é um mundo separado. Trocar salva o jogo e recarrega a página já no outro mundo. Em Novo jogo dá para começar direto no capítulo 2 ou no 3. Para testar: `#cap2` ou `#cap3` no endereço.
 
 ### Ilhas extras [demo]
 
@@ -176,21 +193,28 @@ A cidade se chama **Maré Alta**. Lugares: Praça do Cochicho, Praia da Chegada,
 ## Rumo do projeto
 
 1. **Agora:** testar a demo em celular real e ajustar controle, câmera e desempenho.
-2. **Fase 2 e fase 3**, com os novos poderes.
-3. **Fases 4 a 6** e o final.
-4. **Acabamento:** trilha gravada, vozes curtas, conquistas e tamanho de texto.
+2. **Capítulos 4 a 6** e o final.
+3. **Acabamento:** trilha gravada, vozes curtas, conquistas e tamanho de texto.
 
 ## Mapa do código
 
-`src/jogo.js` laço principal e câmera · `heroi.js` física e golpes · `fisica.js` colisões e vento · `mapa.js` relevo · `cenario.js` vila, mar, plantas e estrelas · `historia.js` missões, falas e fases · `inimigos.js` e `chefe.js` · `hud.js` controles e telas · `materiais.js` e `estampas.js` cores e estampas · `personagens.js` corpos, cabelo e roupas · `rosto.js` olhos, boca e expressões · `moradores.js` rotina dos moradores · `cadernos.js` pontos de salvar · `brinquedos.js` escorregador, circuito e bolas · `fases.js` nomes dos capítulos · **capítulo 2:** `mapa2.js` relevo, `cenario2.js` vila, navio e corais, `recife.js` história e desafios, `nevoa.js` névoa e Canto, `baleia.js` a viagem, `coro.js` o chefe, `gente2.js` moradores, `vida2.js` bichos · dos dois capítulos: `recados.js` quem espera por quem, `voo.js` o voo no Nuvem, `ravi.js` Ravi fora da luta, `chegada.js` a volta para casa, `coisas.js` conchas, baús e itens, `arredores.js` sons e nome dos lugares · `casca.js` colisão pela malha dos objetos (só para Nara; inimigos e câmera usam as formas simples de `fisica.js`) · `travessias.js`, `enigmas.js` e `noel.js` ilhas extras · `som.js` música e efeitos.
+`src/jogo.js` laço principal e câmera · `heroi.js` física e golpes · `fisica.js` colisões e vento · `mapa.js` relevo · `cenario.js` vila, mar, plantas e estrelas · `historia.js` missões, falas e fases · `inimigos.js` e `chefe.js` · `hud.js` controles e telas · `materiais.js` e `estampas.js` cores e estampas · `personagens.js` corpos, cabelo e roupas · `rosto.js` olhos, boca e expressões · `moradores.js` rotina dos moradores · `cadernos.js` pontos de salvar · `brinquedos.js` escorregador, circuito e bolas · `fases.js` nomes dos capítulos · **capítulo 2:** `mapa2.js` relevo, `cenario2.js` vila, navio e corais, `recife.js` história e desafios, `nevoa.js` névoa e Canto, `baleia.js` a viagem, `coro.js` o chefe, `gente2.js` moradores, `vida2.js` bichos · **capítulo 3:** `mapa3.js` relevo, `solo3.js` areia e grama, `cenario3.js` vila, cânion e templo, `letras.js` placas que perdem as letras, `sertao.js` história e desafios, `rastro.js` a ponte de tinta, `rainha.js` a chefe, `gente3.js` moradores, `vida3.js` bichos e letras soltas · de todos: `recados.js` quem espera por quem, `voo.js` o voo no Nuvem, `ravi.js` Ravi fora da luta, `chegada.js` a volta para casa, `coisas.js` conchas, baús e itens, `arredores.js` sons e nome dos lugares · `casca.js` colisão pela malha dos objetos (só para Nara; inimigos e câmera usam as formas simples de `fisica.js`) · `travessias.js`, `enigmas.js` e `noel.js` ilhas extras · `som.js` música e efeitos.
 
 `pecas.js` monta cada personagem com peças soltas (`dados/pecas.bin`, esculpidas por `ferramentas/pecas.py`), e `ferramentas/leves.mjs` faz com o meshoptimizer a versão de cada um com um terço dos triângulos, usada nos gráficos leves e nos moradores.
 
-`ferramentas/modelos.py` esculpe o cenário do capítulo 1 e `recife.py` o do capítulo 2 (os dois usam `escultor.py`), `bonecos.py` esculpe os personagens no esqueleto, `gerar-apk.sh` monta o APK e `pagina-unica.js` junta tudo numa página só.
+`ferramentas/modelos.py` esculpe o cenário do capítulo 1 e `recife.py` o do capítulo 2 e `sertao.py` o do capítulo 3 (todos usam `escultor.py`); o que sai deles fica em `esculturas/`, e `compacta.mjs` faz a versão que o jogo baixa, em `dados/`, `bonecos.py` esculpe os personagens no esqueleto, `gerar-apk.sh` monta o APK e `pagina-unica.js` junta tudo numa página só.
+
+## Desempenho
+
+- **Gráficos** (`aparelho.js`): no Automático o jogo escolhe pela placa de vídeo e troca de nível sozinho se os quadros caírem.
+- **Desenho** (`leveza.js`): cada peça tem até quatro versões, e o jogo usa a mais simples cujo erro não passa de um ponto na tela. O que ficou menor que um ponto não é desenhado e o que está parado não é recalculado.
+- **Texturas** (`estampas.js`): três tamanhos. `dados/leve/` (256 pontos) abre rápido na internet e a de 512 chega depois, com o jogo aberto; os aplicativos levam as de 512 e as de 1024 (`dados/alta/`).
+- **Abertura:** `ferramentas/modulos.js` escreve no `index.html` a lista dos arquivos de código, para o navegador pedir todos de uma vez. Rode de novo quando criar ou apagar um arquivo de código; `juntar-www.sh` confere.
+- **Placa de vídeo que cai** (memória cheia, muito tempo no fundo): o jogo salva e reabre no mesmo ponto.
 
 ## Pacotes
 
-Todos levam os mesmos arquivos do jogo (`ferramentas/juntar-www.sh`) e funcionam sem internet.
+Todos levam os mesmos arquivos do jogo (`ferramentas/juntar-www.sh`) e funcionam sem internet. Diferente do site, levam as texturas de 1024 pontos e o filme da história em 1080p, e por isso passam de 90 MB.
 
 | Onde | Como gerar | Sai em |
 |---|---|---|
