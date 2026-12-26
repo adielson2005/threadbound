@@ -6,6 +6,13 @@ import { LUGAR, CAP } from './mapa.js';
 import { som } from './som.js';
 const cl = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v)), suave = (a, b, v) => { v = cl((v - a) / (b - a)); return v * v * (3 - 2 * v); };
 export const ESTACOES = ['Primavera', 'Verão', 'Outono', 'Inverno'];
+// no sertão a poeira do ar doura o horizonte e o céu fica mais fundo
+const SERTAO = {
+  7.3: ['#ffcf90', 2.7, '#b9c8f4', '#e0a070', 1.34, '#f6dcb8', '#ffd596', '#3f7fd0', '#a9cfe2', '#fff0dc', '#c6bbe0', '#fff2e2', '#ffffff'],
+  10: ['#ffdca4', 3.5, '#aecdfa', '#e0a26c', 1.44, '#f3dfbf', '#ffdda0', '#3b8ad9', '#a6d6ea', '#fffaf2', '#d6dcf4', '#ffffff', '#ffffff'],
+  15.4: ['#ffd89c', 3.5, '#b4cbf6', '#e0a068', 1.42, '#f7dcb2', '#ffd896', '#3f86d2', '#b2d4e0', '#fff4e2', '#d2cbe8', '#fffaf2', '#ffffff'],
+  16.9: ['#ffc07c', 3.25, '#c2c0ee', '#dc9462', 1.36, '#fbd09a', '#ffca80', '#4678c0', '#dcc8b4', '#ffe0b4', '#c39fc6', '#ffeed8', '#fff0e2'],
+};
 // hora: sol e força, luz de cima, luz do chão e força, névoa, névoa perto do sol, céu alto, céu baixo, nuvem clara, nuvem escura, tom dos personagens, tom do mar
 const CH = [
   [0, '#a9bcff', 1.15, '#5a74cc', '#443a63', 1.02, '#2c4078', '#4d63a6', '#0d1740', '#24387a', '#5f73b4', '#1f2d5c', '#98a6e2', '#5468a8'],
@@ -19,7 +26,7 @@ const CH = [
   [19.2, '#c79ae0', .7, '#8484d6', '#6a4c70', 1.12, '#7c6cb0', '#cc8a9c', '#232a6a', '#6353a4', '#aa8cc6', '#4a4388', '#bcb0ea', '#8a80c4'],
   [20.4, '#a9bcff', 1.15, '#5a74cc', '#443a63', 1.02, '#2c4078', '#4d63a6', '#0d1740', '#24387a', '#5f73b4', '#1f2d5c', '#98a6e2', '#5468a8'],
   [24, '#a9bcff', 1.15, '#5a74cc', '#443a63', 1.02, '#2c4078', '#4d63a6', '#0d1740', '#24387a', '#5f73b4', '#1f2d5c', '#98a6e2', '#5468a8'],
-].map(k => k.map(v => typeof v === 'string' ? new THREE.Color(v) : v));
+].map(k => (CAP === 3 && SERTAO[k[0]] ? [k[0], ...SERTAO[k[0]]] : k).map(v => typeof v === 'string' ? new THREE.Color(v) : v));
 const DUELO = ['#ffc3a0', 3.3, '#c9a4e4', '#d9a078', 1.15, '#f0a9a4', '#ffb98a', '#6f5794', '#ce8ea6', '#ffd0bb', '#a883af', '#fff0e8', '#ffd2c4'].map(v => typeof v === 'string' ? new THREE.Color(v) : v);
 // nuvem, chuva, neve, vento, escuro
 export const CLIMAS = {
@@ -39,7 +46,7 @@ export function criarTempo(J, M) {
   const sorteia = () => { const s = SORTE[T.estacao()], n = Object.keys(s); let r = Math.random() * n.reduce((a, k) => a + s[k], 0); for (const k of n) if ((r -= s[k]) < 0) return k; return 'sol'; };
   T.relampago = (f = 1) => { U.raio.value = f; J.depois(.25 + Math.random() * 1.3, () => som('trovao')); };
   T.passo = (dt, ja = false) => {
-    if (CAP === 2) T.ano = 1.25; // no recife é sempre verão
+    if (CAP > 1) T.ano = 1.25; // no recife e no sertão é sempre verão
     const h = J.heroi?.p, anda = !T.parado && !J.chefe?.ativo && (J.estado === 'jogo' || J.estado === 'fala' || J.estado === 'menu');
     if (anda) { const n = T.hora < 5.4 || T.hora > 19.4; T.hora += dt * 24 / DIA * (n ? 1.7 : .8) * (J.estado === 'menu' ? .6 : 1); if (T.hora >= 24) { T.hora -= 24; T.dia++; } if (J.estado !== 'menu') T.ano = (T.ano + dt / DIA / POR_ESTACAO) % 4; if ((T.resta -= dt) < 0 && T.livre && !J.desastre?.ativo) { const antes = T.clima; T.clima = sorteia(); T.resta = 55 + Math.random() * 75; if (['chuva', 'garoa', 'tempestade'].includes(antes) && !CLIMAS[T.clima].ch && T.hora > 7 && T.hora < 17.6) T.arco = 45; } }
     // regiões com clima próprio: a Ilha da Friagem vive no inverno; a Ilha Quebra-Cuca, no verão

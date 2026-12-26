@@ -30,7 +30,7 @@ const CASA = [0, REBOCO, .55], RE = [[0, CORAL, 1.1]], RO = [9, ROCHA, .55], TRO
   coralCerebro: RE, coralGalho: RE, coralGalho2: RE, coralLeque: RE, coralTubo: RE, coralMesa: [[0, CORAL, .8]], orgaoCoral: [[0, CORAL, .7], [9, CORAL, .7]], arcoCoral: [[0, CORAL, .5], [9, CORAL, .5]], rochaMar: [[9, ROCHA, .6], [0, CORAL, .8]], florCoral: RE, palafitaA: [CASA], palafitaB: [CASA], palafitaC: [CASA] };
 // malhas soltas, instanciadas e com cor por instância não dividem material: o three perderia tempo trocando de programa a cada uma
 const PANOS = [materialPano(), materialPano()], TINTAS = [], SOMBRAS = [0, 1].map(() => new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking }));
-const SEM_RISCO = new Set(['ilhaLonge', 'bandeirinha', 'concha', 'pedra2']);
+const SEM_RISCO = new Set(['ilhaLonge', 'mesaLonge', 'bandeirinha', 'concha', 'pedra2']);
 export function instancias(nome, lista, material = PANO, k = 0) { // lista: {x,y,z,ry,rx,rz,e,cor}
   const temCor = +!!lista[0].cor, m = new THREE.InstancedMesh(geometria(nome, k), material === PANO ? PANOS[temCor] : material, lista.length), o = new THREE.Object3D(), c = new THREE.Color();
   lista.forEach((q, i) => { o.position.set(q.x, q.y, q.z); o.rotation.set(q.rx || 0, q.ry || 0, q.rz || 0, 'YXZ'); o.scale.setScalar(1); if (q.e) typeof q.e === 'number' ? o.scale.setScalar(q.e) : o.scale.set(...q.e); o.updateMatrix(); m.setMatrixAt(i, o.matrix); if (lista[0].cor) m.setColorAt(i, c.set(q.cor)); });

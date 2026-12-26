@@ -780,7 +780,7 @@ def exportar(M, fazer, base='modelos', nomes=None):
             V = p['V'] - np.array(p['piv']); e = float(np.abs(V).max()); nv = len(V); v = np.zeros(nv, dtype=[('p', '<i2', 4), ('n', 'i1', 4), ('c', 'u1', 4), ('t', 'u1', 4)])
             v['p'][:, :3] = np.round(V / e * 32767); v['n'][:, :3] = np.round(p['N'] * 127)
             v['c'][:, :3] = np.round(np.sqrt(p['C']) * 255); v['c'][:, 3] = np.round(p['AO'] * 255)
-            v['t'][:, 0] = p['T'] % 20; v['t'][:, 2] = p['T'] // 20; v['t'][:, 1] = np.clip(np.round(p['E'] * 25), 0, 255)
+            T_ = p['T']; v['t'][:, 0] = np.where(T_ >= 100, T_ - 100, T_ % 20); v['t'][:, 2] = np.where(T_ >= 100, 0, T_ // 20); v['t'][:, 1] = np.clip(np.round(p['E'] * 25), 0, 255)
             while len(blob) % 4: blob += b'\0'
             o = len(blob); blob += v.tobytes(); oi = len(blob); blob += p['F'].astype('<u2').tobytes()
             idx[n].append(dict(n=p['nome'], o=o, v=nv, i=oi, f=len(p['F']) * 3, e=round(e, 5), p=[round(float(x), 4) for x in p['piv']]))

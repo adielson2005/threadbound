@@ -1,13 +1,16 @@
-// O desenho do mundo (alturas, caminhos, lugares): a Vila de Maré Alta fica aqui; o recife, em mapa2.js.
+// O desenho do mundo (alturas, caminhos, lugares): a Vila de Maré Alta fica aqui; o recife, em mapa2.js; o sertão, em mapa3.js.
 import { CAP } from './capitulo.js';
 import { recife } from './mapa2.js';
+import { sertao } from './mapa3.js';
 export { CAP };
 export const X0 = -130, Z0 = -142, LARG = 286, PROF = 236, CEL = 1.1;
 const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v)), suave = (a, b, v) => { v = clamp((v - a) / (b - a)); return v * v * (3 - 2 * v); }, lerp = (a, b, t) => a + (b - a) * t;
 const hash = (x, y) => { const s = Math.sin(x * 127.1 + y * 311.7) * 43758.5453; return s - Math.floor(s); };
 export function ruido(x, y) { const i = Math.floor(x), j = Math.floor(y), u = suave(0, 1, x - i), v = suave(0, 1, y - j); return lerp(lerp(hash(i, j), hash(i + 1, j), u), lerp(hash(i, j + 1), hash(i + 1, j + 1), u), v); }
 export const fbm = (x, y) => ruido(x, y) * .5 + ruido(x * 2.1 + 9, y * 2.1) * .3 + ruido(x * 4.3, y * 4.3 + 5) * .2;
-const R2 = CAP === 2 ? recife({ suave, lerp, ruido, fbm }) : null;
+export const borda = (x, z) => Math.min(x - X0, X0 + LARG - x, z - Z0, Z0 + PROF - z); // quanto falta para o fim do mapa
+const R2 = CAP === 1 ? null : (CAP === 2 ? recife : sertao)({ suave, lerp, ruido, fbm, borda });
+export const solo = R2?.solo;
 export const LUGAR = R2?.LUGAR || { inicio: [0, 71], praca: [0, 16], moinho: [-46, -22], bosque: [46, -12], arvore: [2, -52], arena: [0, -114], lagoa: [-22, -42.5], cachoeira: [15.5, -15], pier: [-58, 34], ilhota: [-112, 26], natal: [-98, -68], enigmas: [122, 2] };
 // nome de cada canto do mapa; o menor raio ganha quando dois se cruzam
 export const LUGARES = R2?.LUGARES || [
@@ -69,7 +72,7 @@ function conta(x, z) {
   return h;
 }
 export const NX = Math.round(LARG / CEL) + 1, NZ = Math.round(PROF / CEL) + 1, H = new Float32Array(NX * NZ), CAM = new Float32Array(NX * NZ);
-for (let j = 0; j < NZ; j++) for (let i = 0; i < NX; i++) { const x = X0 + i * CEL, z = Z0 + j * CEL; H[j * NX + i] = conta(x, z); const pr = R2 ? 9 : Math.hypot(x, z - 16) - 12 + (ruido(x * .7, z * .7) - .5) * 1.4; CAM[j * NX + i] = Math.max(1 - suave(-.6, .5, Math.min(noCaminho(x, z)[0] + (ruido(x * .8, z * .8) - .5) * 1.1, pr)), 1 - suave(-.4, .7, aguaDoce(x, z).d)); }
+for (let j = 0; j < NZ; j++) for (let i = 0; i < NX; i++) { const x = X0 + i * CEL, z = Z0 + j * CEL; H[j * NX + i] = conta(x, z); const pr = CAP === 3 ? Math.min(Math.hypot(x, z - 26) - 8.6, Math.hypot(x, z + 46) - 11) + (ruido(x * .7, z * .7) - .5) * 1.4 : R2 ? 9 : Math.hypot(x, z - 16) - 12 + (ruido(x * .7, z * .7) - .5) * 1.4; CAM[j * NX + i] = Math.max(1 - suave(-.6, .5, Math.min(noCaminho(x, z)[0] + (ruido(x * .8, z * .8) - .5) * 1.1, pr)), 1 - suave(-.4, .7, aguaDoce(x, z).d)); }
 const le = (A, x, z) => { let u = (x - X0) / CEL, v = (z - Z0) / CEL; if (u < 0 || v < 0 || u >= NX - 1 || v >= NZ - 1) return A === H ? -8 : 0; const i = u | 0, j = v | 0; u -= i; v -= j; const k = j * NX + i, a = A[k], b = A[k + 1], c = A[k + NX], d = A[k + NX + 1]; return u + v < 1 ? a + (b - a) * u + (c - a) * v : d + (c - d) * (1 - u) + (b - d) * (1 - v); };
 export const altura = (x, z) => le(H, x, z), caminho = (x, z) => le(CAM, x, z);
 export function inclinacao(x, z, o) { const e = .7; o.set(altura(x - e, z) - altura(x + e, z), 2 * e, altura(x, z - e) - altura(x, z + e)).normalize(); return o; }

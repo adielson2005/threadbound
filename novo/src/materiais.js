@@ -8,7 +8,8 @@ export const U = { tempo: { value: 0 }, sol: { value: new THREE.Vector3(.45, .62
   est: { value: new THREE.Vector4(1, 0, 0, 0) }, neve: { value: 0 }, molhado: { value: 0 }, noite: { value: 0 }, luz: { value: new THREE.Color(1, 1, 1) }, lamp: { value: Array.from({ length: 5 }, () => new THREE.Vector4()) }, solCeu: { value: new THREE.Vector3(.45, .62, .5).normalize() }, lua: { value: new THREE.Vector3(0, .6, -.6) },
   alto: { value: new THREE.Color('#4b97dd') }, meio: { value: new THREE.Color('#91d1f3') }, nuvemL: { value: new THREE.Color('#fff8fb') }, nuvemS: { value: new THREE.Color('#cddffd') }, corSol: { value: new THREE.Color('#ffe0ae') }, aguaCor: { value: new THREE.Color(1, 1, 1) }, nublado: { value: 0 }, raio: { value: 0 }, arco: { value: 0 }, aurora: { value: 0 }, estrelas: { value: 0 }, chuva: { value: 0 }, nevando: { value: 0 }, muro: { value: new THREE.Vector4(0, -1, -150, 0) }, mare: { value: 0 }, onda: { value: 1 },
   // névoa do recife: nível, quanto fecha, força e os lugares limpos (x, y, z, raio)
-  nv: { value: new THREE.Vector4(-3, .3, 0, 0) }, nvL: { value: Array.from({ length: 5 }, () => new THREE.Vector4(0, 0, 0, 0)) }, nvC: { value: new THREE.Color('#d6d3f2') } };
+  nv: { value: new THREE.Vector4(-3, .3, 0, 0) }, nvL: { value: Array.from({ length: 5 }, () => new THREE.Vector4(0, 0, 0, 0)) }, nvC: { value: new THREE.Color('#d6d3f2') },
+  verde: { value: 0 } }; // o sertão antes (0) e depois (1) da chuva
 const RECIFE = CAP === 2;
 // quanto do caminho do olhar passa por dentro da névoa, descontando as bolhas de ar limpo
 export const GLSL_NEVOA = !RECIFE ? '' : `
@@ -26,14 +27,14 @@ const p2 = l => `vec2(${l[0].toFixed(1)},${l[1].toFixed(1)})`;
 export const GLSL_TEMPO = `
 #ifndef TEMPO
 #define TEMPO
- vec3 lampW=vec3(0.); uniform vec4 uEstac; uniform float uNeve,uMolhado,uNoite; uniform vec3 uLuz; uniform vec4 uLamp[5];
+ vec3 lampW=vec3(0.); uniform vec4 uEstac; uniform float uNeve,uMolhado,uNoite,uVerde; uniform vec3 uLuz; uniform vec4 uLamp[5];
  float lgN(vec2 p){ return length(p-${p2(LUGAR.natal)}); } float lgE(vec2 p){ return length(p-${p2(LUGAR.enigmas)}); }
  vec4 estacao(vec2 p){ vec4 e=mix(uEstac,vec4(0.,0.,0.,1.),smoothstep(34.,24.,lgN(p))); return mix(e,vec4(0.,1.,0.,0.),smoothstep(34.,24.,lgE(p))); }
  float neve(vec2 p,float r){ float g=uNeve*smoothstep(24.,34.,lgE(p)); return max(smoothstep(25.,22.5,lgN(p)+(r-.5)*7.),smoothstep(r,r+.2,g*1.22)); }
  vec3 lampioes(vec3 p,vec3 n){ vec3 s=vec3(0.); for(int i=0;i<5;i++){ vec4 l=uLamp[i]; if(l.w<.01) continue; vec3 d=l.xyz-p; float q=dot(d,d); s+=l.w*exp(-q*.028)*(.35+.65*max(dot(n,d)/sqrt(q+.01),0.)); } return s*vec3(1.,.66,.3)*2.3; }
 #endif
 `;
-export const ligaTempo = u => Object.assign(u, { uEstac: U.est, uNeve: U.neve, uMolhado: U.molhado, uNoite: U.noite, uLuz: U.luz, uLamp: U.lamp });
+export const ligaTempo = u => Object.assign(u, { uEstac: U.est, uNeve: U.neve, uMolhado: U.molhado, uNoite: U.noite, uVerde: U.verde, uLuz: U.luz, uLamp: U.lamp });
 export const TOM = `vec3 tomJogo(vec3 c){ c*=.97; float lu=dot(c,vec3(.3,.6,.1)); c=max(vec3(0.),mix(vec3(lu),c,1.05)); float x=min(c.r,min(c.g,c.b)); float o=x<.08?x-6.25*x*x:.04; c-=o; float p=max(c.r,max(c.g,c.b)); if(p<.72) return c; float n=1.-.28*.28/(p+.28-.72); c*=n/p; float g=1.-1./(.18*(p-n)+1.); return mix(c,vec3(n),g); }`;
 const C = THREE.ShaderChunk;
 C.tonemapping_pars_fragment = C.tonemapping_pars_fragment.replace('vec3 CustomToneMapping( vec3 color ) { return color; }', TOM + ' vec3 CustomToneMapping( vec3 color ) { return tomJogo(color*toneMappingExposure); }');

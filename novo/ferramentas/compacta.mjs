@@ -25,4 +25,4 @@ function compacta(arq, passo, longe) {
   for (const n in ix) novo[n] = n === '_' ? ix[n] : Array.isArray(ix[n]) ? ix[n].map(peca) : peca(ix[n]);
   fs.writeFileSync(PARA + arq + '.bin', Buffer.concat(partes)); fs.writeFileSync(PARA + arq + '.json', JSON.stringify(novo)); console.log(arq.padEnd(8), (bin.length / 1e6).toFixed(2), '->', (tam / 1e6).toFixed(2) + ' MB, triângulos', T.map(t => t | 0).join(' / '));
 }
-compacta('modelos', 20, true); compacta('recife', 20, true); compacta('bonecos', 28, false); compacta('pecas', 28, false);
+compacta('modelos', 20, true); compacta('recife', 20, true); compacta('sertao', 20, true); compacta('bonecos', 28, false); compacta('pecas', 28, false);
