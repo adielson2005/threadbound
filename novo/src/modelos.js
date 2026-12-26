@@ -15,7 +15,7 @@ export function geometria(nome, k = 0) {
 }
 // boneco: grupo com uma malha por peça, cada uma no seu pivô (as peças são animadas por código)
 export function boneco(nome, material = PANO) {
-  const g = new THREE.Group(); g.name = nome; g.pecas = {}; g.material = material;
+  const g = new THREE.Group(); g.name = nome; g.pecas = {};
   indice[nome].forEach((p, k) => { const m = new THREE.Mesh(geometria(nome, k), material); m.position.fromArray(p.p); m.userData.p0 = m.position.clone(); m.castShadow = m.receiveShadow = true; g.add(m); g.pecas[p.n] = m; });
   return g;
 }
