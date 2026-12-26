@@ -291,12 +291,37 @@ def cristal():  # cacho de cristal de céu, de onde caiu uma estrela
     ponta(0, 0, 4.6, .62, 4, -5, '#7fc8ff'); ponta(.75, .2, 2.9, .42, 6, -24, '#a99bff'); ponta(-.7, .1, 3.2, .44, -4, 20, '#9fe3ff'); ponta(.1, .75, 2.0, .34, 26, 4, '#c5b6ff'); ponta(-.1, -.7, 2.3, .36, -24, -4, '#8fd6ff')
     c.mais(onda(elip((0, .3, 0), (1.35, .42, 1.25)), .05, 2.4, 3), '#b9a6b8', .06, PEDRA, .5); return [c]
 
+MUSGO, MUSGO2 = '#7fa83e', '#5f8f38'
 @modelo
-def pedra1():
-    c = P('m', 900, ao=.6); c.mais(onda(elip((0, .35, 0), (.95, .62, .75)), .06, 2.4, 1), '#b9a6b8', .1, PEDRA, .5).mais(onda(elip((.75, .16, .35), (.45, .32, .4)), .04, 3, 2), '#a996ac', .12, PEDRA, .5); return [c]
+def pedra1():  # matacão lascado com musgo por cima e duas pedras menores encostadas
+    c = P('m', 1700, ao=.6); a = rocha((0, .34, 0), (1.02, .98, .86), 4, 15, .34, .045, (4, 0, 14)); b = rocha((.86, .14, .4), (.48, .46, .44), 9, 13, .34, .045, (0, 30, -12))
+    c.mais(onda(a, .02, 5, 1), '#a79da6', .03, PEDRA, .5).mais(onda(b, .012, 7, 2), '#948b96', .03, PEDRA, .5).mais(rocha((-.82, .06, .5), (.26, .2, .24), 3, 12), '#b7adb2', .02, PEDRA, .5)
+    c.mais(coberta(a, .96, .025, .34, 2.6, 5), MUSGO, .02).mais(coberta(b, .44, .02, .14, 5, 6), MUSGO2, .015); return [c]
 @modelo
-def pedra2():
-    c = P('m', 480, ao=.8); c.mais(onda(caixa((0, .9, 0), (.75, 1.15, .65), .3, (6, 20, 8)), .08, 1.8, 5), '#b3a0b6', .1, PEDRA, .45).mais(onda(elip((-.8, .3, .35), (.55, .48, .5)), .05, 3, 6), '#c4b2c2', .15, PEDRA, .5); return [c]
+def pedra2():  # lajes empilhadas, em pé
+    c = P('m', 1500, ao=.8); a = rocha((0, .8, 0), (.78, 1.42, .68), 21, 15, .32, .05, (6, 20, 8)); b = rocha((-.78, .26, .36), (.56, .52, .5), 8, 14, .3); d = rocha((.6, .2, -.42), (.5, .44, .46), 12, 13, .3)
+    c.mais(onda(a, .03, 3.4, 5), '#a69ca4', .03, PEDRA, .45).mais(onda(b, .015, 6, 6), '#b9afb4', .03, PEDRA, .5).mais(d, '#958c96', .03, PEDRA, .5)
+    c.mais(coberta(a, 1.86, .03, .4, 2.4, 2), MUSGO, .02).mais(coberta(b, .6, .03, .06, 5, 3), MUSGO2, .015); return [c]
+@modelo
+def pedrinhas():  # punhado de pedras soltas, para a beira dos caminhos
+    c = P('m', 620, passo=.02, ao=.3)
+    for i, (x, z, r) in enumerate(((0, 0, .2), (.3, .12, .13), (-.24, .2, .11), (.12, -.3, .15), (-.34, -.14, .08), (.44, -.18, .07), (-.06, .36, .07))): c.mais(rocha((x, r * .34, z), (r * 1.15, r * .8, r), i + 30, 12), ['#a79da6', '#bdb2b2', '#8f8792'][i % 3], .008, PEDRA, .6)
+    return [c]
+@modelo
+def toco():  # tronco cortado, com anéis, musgo e orelha-de-pau
+    c = P('m', 1500, ao=.5); c.mais(cone((0, .3, 0), .36, .44, .36, .05), '#8a5636', .05, MADEIRA, .9)
+    for i in range(6): t = i / 6 * 6.283 + .3; c.mais(caps((np.cos(t) * .3, .14, np.sin(t) * .3), (np.cos(t) * .74, -.08, np.sin(t) * .74), .14, .05), '#7a4a30', .1, MADEIRA, .9)
+    c.menos(cone((0, .68, 0), .04, .3, .3, .01), .02, '#e6bd84')
+    for r in (.23, .16, .09): c.tinta(toro((0, .645, 0), r, .012), '#b98552')
+    for x, y, z, r, h in ((.36, .42, .16, .15, '#ff8a4a'), (.4, .27, .02, .12, '#ffb067'), (.32, .55, .3, .1, '#ff9a5a')): c.mais(elip((x, y, z), (r, .035, r)), h, .012)
+    c.mais(coberta(cone((0, .3, 0), .36, .44, .36, .05), .5, .03, .16, 5, 4), MUSGO2, .02).menos(cone((0, .74, 0), .08, .32, .3, .01), .01); return [c]
+@modelo
+def cogumelos():  # três cogumelos de chapéu vermelho
+    c = P('m', 900, passo=.012, ao=.25)
+    for x, z, h, r, k in ((0, 0, .34, .19, '#e8483e'), (.2, .1, .22, .13, '#ff6a4a'), (-.15, .14, .16, .1, '#e8483e')):
+        c.mais(caps((x, -.03, z), (x * 1.05, h, z), .045 * r / .15, .03 * r / .15), '#fff0d8', .02); c.mais(elip((x * 1.05, h, z), (r, r * .62, r)), k, .012); c.menos(elip((x * 1.05, h - r * .5, z), (r * .86, r * .5, r * .86)), .02, '#ffe2c0')
+        for i in range(6): t = i * 2.4; q = .25 + .6 * (i / 6); c.tinta(elip((x * 1.05 + np.cos(t) * r * q, h + r * .62 * (1 - q * q) ** .5, z + np.sin(t) * r * q), r * .16), '#fff6ea')
+    return [c]
 
 @modelo
 def tronco():  # árvore: copa em cartões (código); aqui o tronco
@@ -306,9 +331,10 @@ def tronco():  # árvore: copa em cartões (código); aqui o tronco
     return [c]
 @modelo
 def coqueiro():
-    c = P('m', 620, ao=.4)
-    pts = [(0, -.1, 0), (.15, 1.2, 0), (.45, 2.5, 0), (.95, 3.8, 0), (1.6, 4.9, 0)]
-    for i in range(4): c.mais(caps(pts[i], pts[i + 1], .25 - i * .035, .215 - i * .035), '#b98552', .06, LISTRA, 1.6)
+    c = P('m', 1700, ao=.35)
+    pts = [(0, -.1, 0), (.15, 1.2, 0), (.45, 2.5, 0), (.95, 3.8, 0), (1.6, 4.9, 0)]; cv = lambda t: np.array(pts[0]) * (1 - t) ** 3 + 3 * np.array((.1, 1.7, 0)) * t * (1 - t) ** 2 + 3 * np.array((.75, 3.5, 0)) * t * t * (1 - t) + np.array(pts[4]) * t ** 3
+    for i in range(14): a, b = cv(i / 14), cv((i + 1) / 14); r = .27 - .009 * i; c.mais(caps(a, b, r * .86, r * .98), '#b08a62' if i % 2 else '#a37c56', .02, MADEIRA, .9)  # as marcas das folhas que caíram
+    c.mais(elip((0, -.05, 0), (.46, .22, .46)), '#96704c', .14, MADEIRA, .9)
     for i in range(4): t = i * 1.57; c.mais(elip((1.6 + np.cos(t) * .2, 4.78, np.sin(t) * .2), .17), '#6b4226', .02)
     return [c]
 

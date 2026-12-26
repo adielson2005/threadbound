@@ -5,15 +5,15 @@ import * as THREE from 'three';
 import { altura, CAP } from './mapa.js';
 import { chao, paredes } from './fisica.js';
 import { boneco, bonecoTinta } from './modelos.js';
-import { materialPano, U } from './materiais.js';
+import { materialPano, U, GLSL_FIAPO } from './materiais.js';
 import { giraPara } from './heroi.js';
 import { som } from './som.js';
 import { pelica } from './nevoa.js';
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), a = V(), b = V();
 // funil de poeira: riscos de areia subindo em volta de um cone; r0 embaixo, r1 em cima, altura 1
-let gFunil = null; export function funil(cor = '#e9bd84', claro = '#fff1d2') { gFunil ??= new THREE.CylinderGeometry(1, .26, 1, 26, 12, true).translate(0, .5, 0); const m = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, side: THREE.DoubleSide, uniforms: { t: U.tempo, luz: U.luz, k: { value: 1 }, c: { value: new THREE.Color(cor) }, d: { value: new THREE.Color(claro) } },
-  vertexShader: 'varying vec2 u; uniform float t; void main(){ u=uv; vec3 p=position; float a=t*3.+p.y*5.; p.x+=sin(a)*.12*p.y; p.z+=cos(a*.9)*.12*p.y; p.xz*=1.+sin(p.y*9.-t*9.)*.05; gl_Position=projectionMatrix*modelViewMatrix*vec4(p,1.); }',
-  fragmentShader: 'varying vec2 u; uniform float t,k; uniform vec3 c,d,luz; void main(){ float x=u.x*6.2832, l=fract(u.y*3.2+u.x*2.-t*1.7), q=fract(u.y*5.1-u.x*3.-t*2.6+.3); float a=smoothstep(.42,.5,l)*smoothstep(.92,.8,l)*.85+smoothstep(.62,.68,q)*smoothstep(.95,.86,q)*.6; a*=.55+.45*sin(x*2.+t*6.); a=clamp(a+.16,0.,1.)*smoothstep(0.,.08,u.y)*smoothstep(1.,.8,u.y)*k; gl_FragColor=vec4(mix(c,d,smoothstep(.4,.9,a))*luz,a);\n#include <colorspace_fragment>\n}' }); const o = new THREE.Mesh(gFunil, m); o.renderOrder = 4; return o; }
+let gFunil = null; export function funil(cor = '#e9bd84', claro = '#fff1d2') { gFunil ??= new THREE.CylinderGeometry(1, .26, 1, 26, 12, true).translate(0, .5, 0); const m = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, side: THREE.DoubleSide, uniforms: { t: U.tempo, luz: U.luz, tRuido: U.ruido, k: { value: 1 }, c: { value: new THREE.Color(cor) }, d: { value: new THREE.Color(claro) } },
+  vertexShader: 'varying vec2 u; varying vec3 vN,vV; uniform float t; void main(){ u=uv; vec3 p=position; float a=t*3.+p.y*5.; p.x+=sin(a)*.12*p.y; p.z+=cos(a*.9)*.12*p.y; p.xz*=1.+sin(p.y*9.-t*9.)*.05+exp(-p.y*14.)*1.1; vec4 q=modelViewMatrix*vec4(p,1.); vN=normalize(normalMatrix*vec3(normal.x,0.,normal.z)); vV=normalize(-q.xyz); gl_Position=projectionMatrix*q; }',
+  fragmentShader: 'varying vec2 u; varying vec3 vN,vV; uniform float t,k; uniform vec3 c,d,luz;' + GLSL_FIAPO + 'void main(){ vec2 q=fiapo(vec2(u.x,u.y*1.7),t*2.6,abs(dot(normalize(vN),normalize(vV)))); float a=clamp(q.x*1.15+.10,0.,1.)*smoothstep(0.,.05,u.y)*smoothstep(1.,.7,u.y)*k; gl_FragColor=vec4(mix(c,d,smoothstep(.42,.66,q.y))*luz,a*.92);\n#include <colorspace_fragment>\n}' }); const o = new THREE.Mesh(gFunil, m); o.renderOrder = 4; return o; }
 export function criarInimigos(J) {
   const L = []; let atacando = 0;
   const I = { L };

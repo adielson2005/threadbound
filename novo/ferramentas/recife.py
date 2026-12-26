@@ -77,7 +77,7 @@ def estrelaMar():
     return [c]
 @modelo
 def rochaMar():  # pedra do recife, cheia de buracos e com coral por cima
-    c = P('m', 2600, ao=.7); c.mais(onda(elip((0, .35, 0), (1.25, 1.0, 1.05)), .09, 2.2, 3), '#c98fa8', .05, PEDRA, .5).mais(onda(elip((.9, .1, .5), (.7, .6, .65)), .06, 2.6, 5), '#b87f9e', .12, PEDRA, .5)
+    c = P('m', 2600, ao=.7); c.mais(onda(rocha((0, .4, 0), (1.34, 1.1, 1.14), 52, 16, .26, .06), .05, 2.6, 3), '#c98fa8', .05, PEDRA, .5).mais(onda(rocha((.9, .14, .5), (.78, .66, .72), 31, 14, .28, .05), .03, 3.4, 5), '#b87f9e', .06, PEDRA, .5)
     for x, y, z, r in ((.5, .9, .72, .22), (-.6, .7, .76, .26), (-.1, .32, 1.02, .2), (1.35, .3, .85, .18)): c.menos(elip((x, y, z), r), .06, '#7a5580')
     for x, y, z, r in ((-.35, 1.3, .1, .3), (.2, 1.32, -.2, .24), (-.75, 1.02, -.3, .26), (.95, .66, .35, .22)): c.mais(labirinto(elip((x, y, z), r), .03, 14), ['#ffb08a', '#7fd8c0', '#ffd07a'][int(r * 100) % 3], .04)
     return [c]

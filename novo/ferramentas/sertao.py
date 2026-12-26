@@ -146,8 +146,10 @@ def arcoPedra():  # arco natural: vão de 6 m, topo plano a 6,2 m
     for l in (-1, 1): c.mais(onda(elip((l * 4.6, .0, .3), (1.9, 1.1, 1.8)), .12, 1.4, 3 + l), TERRA, .5, ROCHA, .3)
     return [c]
 @modelo
-def rochaSertao():
-    c = P('m', 1500, passo=.07, ao=.7); c.mais(onda(elip((0, .4, 0), (1.3, .85, 1.0)), .1, 1.8, 5), OCRE, .05, ROCHA, .4).mais(onda(elip((.95, .15, .4), (.7, .5, .65)), .07, 2.3, 9), BARRO, .12, ROCHA, .5).mais(onda(elip((-.9, .1, .3), (.55, .4, .5)), .06, 2.3, 2), TERRA, .1, ROCHA, .5); return [c]
+def rochaSertao():  # blocos lascados de arenito, com areia juntada por cima
+    c = P('m', 2200, passo=.06, ao=.7); a = rocha((0, .42, 0), (1.36, .95, 1.08), 41, 16, .28, .05); b = rocha((.98, .18, .42), (.76, .6, .7), 17, 14, .3); d = rocha((-.94, .12, .34), (.6, .48, .54), 23, 13, .3)
+    c.mais(onda(a, .035, 3, 5), OCRE, .04, ROCHA, .4).mais(onda(b, .02, 5, 9), BARRO, .04, ROCHA, .5).mais(d, TERRA, .04, ROCHA, .5)
+    c.mais(coberta(a, .98, .03, .14, 2.6, 3), '#f0cf96', .03).mais(coberta(b, .5, .025, .08, 4, 6), '#f0cf96', .02); return [c]
 @modelo
 def mesaLonge():  # chapadas do horizonte
     c = P('m', 1100, passo=.045, ao=.6); c.mais(onda(cone((0, .24, 0), .3, .95, .62, .08), .03, 4, 2), '#c98560', .05).mais(onda(cone((.75, .13, .2), .2, .6, .36, .06), .03, 4, 5), '#d69a70', .06)

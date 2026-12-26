@@ -5,7 +5,7 @@ import { montarRecife, MOLES2 } from './cenario2.js';
 import { montarSertao, MOLES3, VAZA3 } from './cenario3.js';
 import { GLSL_GRAMA3, SOLO3, BARRANCO3, AREIA_FORA } from './solo3.js';
 import { EST } from './estampas.js';
-import { U, comum, GLSL_CONTRALUZ, GLSL_TEMPO, GLSL_NEVOA, ligaTempo, ligaNevoa, materialPano } from './materiais.js';
+import { U, comum, GLSL_CONTRALUZ, GLSL_TEMPO, GLSL_NEVOA, GLSL_FIAPO, ligaTempo, ligaNevoa, materialPano } from './materiais.js';
 import { criarAgua, nivelMar } from './agua.js';
 import { Lote } from './leveza.js';
 import { instancias, boneco, bonecoTinta, geometria, riscar, PANO } from './modelos.js';
@@ -13,7 +13,7 @@ import { cilindro as cil, caixa as cai, ventos, formas, remover } from './fisica
 import { solido, solidosDe, solidoBoneco } from './casca.js';
 // para a heroína vale a malha do objeto; a forma simples serve aos inimigos, à câmera e de reserva
 const cilindro = (x, z, r, y0, y1, o) => cil(x, z, r, y0, y1, { fina: true, ...o }), caixa = (x, z, mx, mz, ry, y0, y1, o) => cai(x, z, mx, mz, ry, y0, y1, { fina: true, ...o });
-const VAZA = new Set(['cerca', 'poste', 'placa', 'tronco', 'coqueiro', 'mural', 'banco', ...VAZA3]), MOLE = new Set(['junco', 'nenufar', 'vitoriaRegia', 'pedraRio', 'ponte', ...MOLES2, ...MOLES3]);
+const VAZA = new Set(['cerca', 'poste', 'placa', 'tronco', 'coqueiro', 'mural', 'banco', ...VAZA3]), MOLE = new Set(['pedrinhas', 'cogumelos', 'junco', 'nenufar', 'vitoriaRegia', 'pedraRio', 'ponte', ...MOLES2, ...MOLES3]);
 import { naObra } from './brinquedos.js';
 const V = (x, y, z) => new THREE.Vector3(x, y, z);
 let sem = 11; export const rnd = (a = 0, b = 1) => { sem = (sem * 16807) % 2147483647; return a + (b - a) * sem / 2147483647; };
@@ -226,6 +226,10 @@ export function criarCenario(cena, nivel) {
   // abre espaço para os brinquedos
   const limpa = (lista, r) => { for (let i = lista.length - 1; i >= 0; i--) { const q = lista[i]; if (!naObra(q.x, q.z, r)) continue; const f = formas.find(f => f.x === q.x && f.z === q.z); if (f) remover(f); lista.splice(i, 1); } }; limpa(arv, 2.2); for (const n of ['pedra1', 'bola', 'arbusto']) limpa(L[n], .8); M.soltos = M.soltos.filter(q => !naObra(q.x, q.z, .8));
   L.tronco = arv;
+  // miudezas do chão: pedrinhas na beira dos caminhos, cogumelos no pé das árvores e tocos cobertos de musgo
+  for (let i = 0; i < 700 && (L.pedrinhas?.length || 0) < 64; i++) { const x = rnd(-62, 66), z = rnd(-62, 60), k = caminho(x, z), y = altura(x, z); if (k < .02 || k > .5 || y < 1.4 || aguaDoce(x, z).d < 1 || naObra(x, z, .5) || Math.abs(altura(x + .8, z) - y) + Math.abs(altura(x, z + .8) - y) > .5 || casas.some(c => Math.hypot(c[1] - x, c[2] - z) < 4)) continue; por('pedrinhas', x, z, { ry: rnd(0, 6), e: rnd(.7, 1.25), dy: -.03 }); }
+  arv.forEach((q, i) => { if (i % 3) return; const w = i * 2.4, d = q.e * .95, x = q.x + Math.cos(w) * d, z = q.z + Math.sin(w) * d; if (Math.abs(altura(x, z) - q.y) < .7) por('cogumelos', x, z, { ry: w, e: .8 + i % 4 * .16, dy: -.03 }); });
+  for (let i = 0, k = 0; i < 400 && k < 12; i++) { const x = rnd(-62, 66), z = rnd(-60, 56); if (!livre(x, z, 3) || naObra(x, z, 1.4) || (L.pedra1 || []).some(q => Math.hypot(q.x - x, q.z - z) < 2)) continue; const e = rnd(.9, 1.35), q = por('toco', x, z, { ry: rnd(0, 6), e, dy: -.06 }); cilindro(x, z, .42 * e, q.y - .5, q.y + .66 * e, { plataforma: false }); k++; }
   for (const [x, z] of [[-9, 63], [9, 66], [-16, 66], [18, 60], [-5, 77], [25, 56], [-26, 52], [32, 53], [-44, 42], [-49, 28], [44, 40], [-107, 21], [-117, 31], [-113, 34], [15, 71], [57, 14]]) { const y = altura(x, z); if (y < .3) continue; const e = rnd(.95, 1.35); coq.push({ x, z, y: y - .1, ry: rnd(0, 6), e }); cilindro(x, z, .26, y - 1, y + 3, { vaza: true }); }
   L.coqueiro = coq; folhagem(cena, arv, coq);
   // --- arena do chefe ---
@@ -251,6 +255,8 @@ export function criarCenario(cena, nivel) {
     let on = false; M.acenderCeu = ja => { if (!on) t0 = ja ? -99 : null; on = true; }; M.vagaCeu = vaga;
     M.animar.push(t => { const nt = Math.min(1, U.noite.value * 1.6); o.visible = vaga.visible = on && nt > .02; if (!o.visible) return; t0 ??= t; const T = t - t0; vaga.material.opacity = Math.min(1, Math.max(0, (T - 3.4) * .8)) * nt * (.75 + Math.sin(t * 1.7) * .2); q.forEach((s, i) => { const k = Math.min(1, Math.max(0, (T - i * .1) * 2.4)) * nt, p = k * k * (3 - 2 * k); ob.position.set(s.x, s.y, s.z); ob.rotation.set(0, Math.sin(t * .8 + i) * .35, Math.sin(t * .5 + i * 2) * .2); ob.scale.setScalar(Math.max(.001, s.e * p * (1 + Math.sin(t * 3 + i) * .06 + Math.sin(k * 3.14) * .5))); ob.updateMatrix(); o.setMatrixAt(i, ob.matrix); }); o.instanceMatrix.needsUpdate = true; }); }
   // --- ventos (colunas de ar que levantam a sombrinha) ---
-  M.vento = (x, z, r, y0, y1, forca = 1) => { ventos.push({ x, z, r, y0, y1, forca }); const g = new THREE.CylinderGeometry(r, r * .85, y1 - y0, 20, 1, true), m = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, side: THREE.DoubleSide, uniforms: { uTempo: U.tempo }, vertexShader: 'varying vec2 vUv; void main(){ vUv=uv; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }', fragmentShader: 'varying vec2 vUv; uniform float uTempo; void main(){ float a=0.; for(int i=0;i<3;i++){ float k=float(i); float l=fract(vUv.y*1.4-uTempo*(.55+k*.13)+vUv.x*(2.+k)+k*.37); a+=smoothstep(.09,.0,abs(l-.5))*smoothstep(.25,.6,fract(vUv.x*3.+k*.31+uTempo*.05)); } a*=smoothstep(0.,.12,vUv.y)*smoothstep(1.,.65,vUv.y); gl_FragColor=vec4(vec3(1.,1.,.95),a*.5); }' }), o = new THREE.Mesh(g, m); o.position.set(x, (y0 + y1) / 2, z); o.renderOrder = 4; cena.add(o); };
+  M.vento = (x, z, r, y0, y1, forca = 1) => { ventos.push({ x, z, r, y0, y1, forca }); const seco = CAP === 3, g = new THREE.CylinderGeometry(r, r, y1 - y0, 28, 14, true), m = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, side: THREE.DoubleSide, uniforms: ligaTempo({ uTempo: U.tempo, tRuido: U.ruido, uCor: { value: new THREE.Color(seco ? '#e9c184' : '#ffffff') }, uK: { value: seco ? .62 : .5 } }),
+    vertexShader: 'varying vec2 vUv; varying vec3 vN,vV; uniform float uTempo; void main(){ vUv=uv; vec3 p=position; float y=uv.y; p.xz*=.55+.55*y+.55*exp(-y*13.); p.x+=sin(uTempo*1.1+y*4.2)*.28*y; p.z+=cos(uTempo*.9+y*3.7)*.28*y; vec4 q=modelViewMatrix*vec4(p,1.); vN=normalize(normalMatrix*normal); vV=normalize(-q.xyz); gl_Position=projectionMatrix*q; }',
+    fragmentShader: 'varying vec2 vUv; varying vec3 vN,vV; uniform float uTempo,uK; uniform vec3 uCor;' + GLSL_FIAPO + GLSL_TEMPO + 'void main(){ float y=vUv.y; vec2 q=fiapo(vUv,uTempo,abs(dot(normalize(vN),normalize(vV)))); float f=q.x*smoothstep(0.,.05,y)*smoothstep(1.,.55,y)*(.75+.6*exp(-y*9.)); gl_FragColor=vec4(uCor*(.86+.28*q.y)*(.35+.65*uLuz),clamp(f,0.,1.)*uK);\n#include <tonemapping_fragment>\n#include <colorspace_fragment>\n}' }), o = new THREE.Mesh(g, m); o.position.set(x, (y0 + y1) / 2, z); o.renderOrder = 4; cena.add(o); };
   const plantar = n => { for (const o of [M.grama, M.flores, M.ar, M.chuva]) if (o) { cena.remove(o); o.geometry.dispose(); o.material.dispose(); } M.grama = tufos(cena, n.grama, n.raioGrama, false); M.flores = tufos(cena, Math.round(n.grama * .1), n.raioGrama, true); M.ar = ar(cena, n.pos ? 520 : 230); M.chuva = chuva(cena, n.pos ? 1700 : 750); }; plantar(nivel); M.trocar = n => { riscar.trocar(n.pos); plantar(n); agua.trocar(n); }; M.agua = agua; M.arv = arv; return M;
 }

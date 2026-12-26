@@ -26,6 +26,8 @@ export const GLSL_NEVOA = !RECIFE ? '' : `
 export const ligaNevoa = u => RECIFE ? Object.assign(u, { uNv: U.nv, uNvL: U.nvL, uNvC: U.nvC }) : u;
 // estações, neve, chuva e lampiões: o mesmo trecho entra em todo material do mundo
 const p2 = l => `vec2(${l[0].toFixed(1)},${l[1].toFixed(1)})`;
+// fiapos de vento em espiral numa coluna: somem na beirada (dd = quanto a parede olha para a câmera), para ela não parecer papel
+export const GLSL_FIAPO = `uniform sampler2D tRuido; vec2 fiapo(vec2 u,float t,float dd){ vec4 a=texture2D(tRuido,vec2(u.x*2.-t*.42+u.y*1.3,u.y*.55-t*.16)), b=texture2D(tRuido,vec2(u.x*3.-t*.63+u.y*2.1,u.y*1.1-t*.27)); return vec2((smoothstep(.40,.66,a.r)*.7+smoothstep(.46,.74,b.r)*.6)*smoothstep(0.,.6,dd),b.r); }`;
 export const GLSL_TEMPO = `
 #ifndef TEMPO
 #define TEMPO
