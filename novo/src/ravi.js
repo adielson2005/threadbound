@@ -3,10 +3,11 @@ import * as THREE from 'three';
 import { mirar, Lenco } from './personagens.js';
 import { giraPara } from './heroi.js';
 import { som } from './som.js';
+import { aceno } from './vozes.js';
 const V = () => new THREE.Vector3(), a = V(), b = V();
 export function criarRavi(J) {
   const P = J.ravi, g = P.raiz, W = { g, nome: 'Ravi', x: 0, z: 0, yaw: 0, on: false, salto: null, cara: 'triste' }; J.cenaRaiz.add(g); g.visible = false; new Lenco(J.cenaRaiz, P, '#b3123b', 9, .16, .2, 2); g.scale.setScalar(1.22);
-  P.aposClipe = () => { const t = J.tempo; P.somar('Spine1', Math.sin(t * 2.1) * .03 + .06, 0, 0); P.somar('Head', J.hud.quem === 'Ravi' ? Math.sin(t * 8) * .05 : .06, Math.sin(t * .8) * .1, 0); };
+  P.aposClipe = () => { const t = J.tempo; P.somar('Spine1', Math.sin(t * 2.1) * .03 + .06, 0, 0); P.somar('Head', J.hud.quem === 'Ravi' ? .04 + aceno(t) * .8 : .06, Math.sin(t * .8) * .1, 0); };
   W.por = (x, y, z, yaw) => { g.position.set(x, y, z); W.x = x; W.z = z; W.yaw = yaw; W.salto = null; W.on = true; };
   W.sumir = () => { if (!W.on) return; W.on = false; J.E.solta(a.copy(g.position).setY(g.position.y + 1), 26, { cor: ['#b3123b', '#3f6b50', '#ffd23f'], v: 4, up: 3, e: .3, f: 3, T: 1 }); som('dash'); };
   W.pular = (x, y, z, alto = 4, T = 1.1, fim) => { W.salto = { de: g.position.clone(), para: new THREE.Vector3(x, y, z), alto, T, t: 0, fim }; W.on = true; som('pulo'); };

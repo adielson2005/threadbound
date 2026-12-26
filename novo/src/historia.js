@@ -142,7 +142,7 @@ export function criarHistoria(J) {
     J.cena([{ p: V(11, y + 5.4, 33), o: V(0, y + 1.6, 16), t: 4.4, txt: 'Naquela noite teve festa em Maré Alta. E em toda mesa sobrou um lugar.' }, { p: V(1.2, y + 1.5, 20.6), o: V(4.5, y + .8, 18.2), t: 3.4, corta: true, txt: 'Todo mundo sentia falta de alguém. Ninguém sabia de quem.' }], () => { J.hud.objetivo(H.objetivo()[0], true); J.hud.dica('Converse com o povo e leve os recados. Depois, suba no Nuvem.'); J.depois(9, () => J.estado === 'jogo' && J.hud.ganhou('Criador de personagens', 'Mude a Nara ou crie gente nova. Está no menu de pausa.')); });
   };
   // cada morador entrega uma lembrança para quem a névoa levou
-  H.pedir = (id, fala) => { const r = deQuem(id); if (H.modo !== 'festa' || !r || H.rec[id]) return false; J.hud.dialogo(r.pede.map(t => [fala || r.quem, t]), () => { H.rec[id] = 1; som('item'); J.hud.ganhou(r.n, 'Leve com você para o Recife.'); J.hud.objetivo(H.objetivo()[0], true); J.salvar(); }); return true; };
+  H.pedir = (id, fala) => { const r = deQuem(id); if (H.modo !== 'festa' || !r || H.rec[id]) return false; J.hud.dialogo(r.pede.map(t => [fala || r.quem, t, null, r.quem]), () => { H.rec[id] = 1; som('item'); J.hud.ganhou(r.n, 'Leve com você para o Recife.'); J.hud.objetivo(H.objetivo()[0], true); J.salvar(); }); return true; };
   // --- a partida: Nara monta no Nuvem e a viagem continua na tela de carregamento ---
   let parte = null; const SAIDA = () => { const y = altura(...NV); return rota([[NV[0], y, NV[1]], [-6.6, y + .6, 25.4], [-4, y + 5, 36], [5, y + 12, 56], [22, y + 17, 92], [48, y + 22, 150], [84, y + 26, 226]]); };
   H.partir = () => {

@@ -13,7 +13,7 @@ import { cilindro as cil, caixa as cai, ventos, formas, remover } from './fisica
 import { solido, solidosDe, solidoBoneco } from './casca.js';
 // para a heroína vale a malha do objeto; a forma simples serve aos inimigos, à câmera e de reserva
 const cilindro = (x, z, r, y0, y1, o) => cil(x, z, r, y0, y1, { fina: true, ...o }), caixa = (x, z, mx, mz, ry, y0, y1, o) => cai(x, z, mx, mz, ry, y0, y1, { fina: true, ...o });
-const VAZA = new Set(['cerca', 'poste', 'placa', 'tronco', 'coqueiro', 'mural', 'banco', ...VAZA3]), MOLE = new Set(['pedrinhas', 'cogumelos', 'junco', 'nenufar', 'vitoriaRegia', 'pedraRio', 'ponte', ...MOLES2, ...MOLES3]);
+const VAZA = new Set(['cerca', 'poste', 'placa', 'tronco', 'coqueiro', 'mural', 'banco', ...VAZA3]), MOLE = new Set(['pedrinhas', 'cogumelos', 'conchinhas', 'capimPraia', 'samambaia', 'junco', 'nenufar', 'vitoriaRegia', 'pedraRio', 'ponte', ...MOLES2, ...MOLES3]);
 import { naObra } from './brinquedos.js';
 const V = (x, y, z) => new THREE.Vector3(x, y, z);
 let sem = 11; export const rnd = (a = 0, b = 1) => { sem = (sem * 16807) % 2147483647; return a + (b - a) * sem / 2147483647; };
@@ -232,6 +232,14 @@ export function criarCenario(cena, nivel) {
   for (let i = 0, k = 0; i < 400 && k < 12; i++) { const x = rnd(-62, 66), z = rnd(-60, 56); if (!livre(x, z, 3) || naObra(x, z, 1.4) || (L.pedra1 || []).some(q => Math.hypot(q.x - x, q.z - z) < 2)) continue; const e = rnd(.9, 1.35), q = por('toco', x, z, { ry: rnd(0, 6), e, dy: -.06 }); cilindro(x, z, .42 * e, q.y - .5, q.y + .66 * e, { plataforma: false }); k++; }
   for (const [x, z] of [[-9, 63], [9, 66], [-16, 66], [18, 60], [-5, 77], [25, 56], [-26, 52], [32, 53], [-44, 42], [-49, 28], [44, 40], [-107, 21], [-117, 31], [-113, 34], [15, 71], [57, 14]]) { const y = altura(x, z); if (y < .3) continue; const e = rnd(.95, 1.35); coq.push({ x, z, y: y - .1, ry: rnd(0, 6), e }); cilindro(x, z, .26, y - 1, y + 3, { vaza: true }); }
   L.coqueiro = coq; folhagem(cena, arv, coq);
+  // beira do mar: conchas na linha da maré, capim nas dunas e troncos que a água trouxe; na mata, samambaias
+  { const chato = (x, z, k) => Math.abs(altura(x + .9, z) - altura(x - .9, z)) + Math.abs(altura(x, z + .9) - altura(x, z - .9)) < k, vago = (x, z, d) => !naObra(x, z, .8) && aguaDoce(x, z).d > 1.2 && caminho(x, z) < .1 && Math.hypot(x - LUGAR.arena[0], z - LUGAR.arena[1]) > 21 && !coq.some(q => Math.hypot(q.x - x, q.z - z) < d);
+    const beira = (n, qt, a, b, inc, d, f) => { for (let i = 0; i < 5000 && (L[n]?.length || 0) < qt; i++) { const x = rnd(-124, 92), z = rnd(-92, 92), y = altura(x, z); if (y < a || y > b || !chato(x, z, inc) || !vago(x, z, .8) || (L[n] || []).some(q => Math.hypot(q.x - x, q.z - z) < d)) continue; f(x, z, y); } };
+    beira('conchinhas', 46, 1.02, 1.62, .6, 3.2, (x, z) => por('conchinhas', x, z, { ry: rnd(0, 6), e: rnd(.8, 1.35), dy: -.012 }));
+    beira('capimPraia', 74, 1.45, 2.1, .7, 1.5, (x, z) => { for (let k = 0; k < 3; k++) { const X = x + rnd(-1, 1), Z = z + rnd(-1, 1), y = altura(X, Z); if (y > 1.35 && y < 2.2) por('capimPraia', X, Z, { ry: rnd(0, 6), e: rnd(.65, 1.2), dy: -.05 }); } });
+    beira('madeiraMar', 7, 1.1, 1.8, .5, 22, (x, z) => { const ry = rnd(0, 6), q = por('madeiraMar', x, z, { ry, e: rnd(.95, 1.25), dy: -.08 }); caixa(x, z, 1.2, .24, ry, q.y - .4, q.y + .4); });
+    const mata = (q, d, n) => { for (let k = 0; k < n; k++) { const w = q.x * 3.1 + k * 2.2, x = q.x + Math.cos(w) * d, z = q.z + Math.sin(w) * d; if (altura(x, z) > 2 && Math.abs(altura(x, z) - q.y) < .8 && vago(x, z, 1)) por('samambaia', x, z, { ry: w, e: rnd(.7, 1.2), dy: -.05 }); } };
+    arv.forEach((q, i) => { if (i % 3 === 1) mata(q, .9 * q.e, 1 + i % 2); }); (L.pedra1 || []).forEach((q, i) => { if (i % 2) mata(q, 1.15 * q.e, 1 + i % 3 % 2); }); }
   // --- arena do chefe ---
   { const [x, z] = LUGAR.arena; for (let i = 0; i < 9; i++) { const a = i / 9 * 6.283 + .35; if (Math.abs(Math.sin(a) - 1) < .1) continue; const X = x + Math.cos(a) * 17.6, Z = z + Math.sin(a) * 17.6; if (Z > z + 15) continue; const q = por('cristal', X, Z, { ry: a, e: i % 2 ? 1.3 : .95, dy: -.4 }); cilindro(X, Z, i % 2 ? .7 : 1.6, q.y - 1, q.y + 4); } }
   return { casas, arv }; };

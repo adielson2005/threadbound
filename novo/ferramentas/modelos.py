@@ -324,6 +324,41 @@ def cogumelos():  # três cogumelos de chapéu vermelho
     return [c]
 
 @modelo
+def conchinhas():  # o que a maré deixa na areia: estrela-do-mar, búzio, conchas e um seixo
+    c = P('m', 1000, passo=.013, ao=.25); f = estrela5((0, .035, 0), .23, .05, (-90, 0, 12), .52, .03); c.mais(f, '#ff9d74', .01)
+    for i in range(5):
+        t = i * 1.2566 + 1.5708 + .21
+        for k in (.05, .1, .15): c.tinta(elip((np.cos(t) * k, .07, -np.sin(t) * k), .017), '#ffd9b0')
+    for i in range(6): r = .088 * .74 ** i; x = .3 + i * .048 * .9 ** i; c.mais(toro((x, .075 - i * .006, .2 - i * .02), r * .62, r * .5, (0, 24, 90)), '#fff0dc' if i % 2 else '#f3b48e', .014)
+    for x, z, g, k, k2 in ((-.3, .2, 20, '#ffd1c4', '#f29a94'), (-.16, .33, 130, '#fff3e2', '#e9c79c'), (.2, -.27, 250, '#e7d3f2', '#b99ad2')):
+        co, si = np.cos(np.radians(g)), np.sin(np.radians(g))
+        for i in range(5): a = (i - 2) * .42; u, w = np.sin(a) * .1, np.cos(a) * .1; c.mais(caps((x, .015, z), (x + u * co + w * si, .03, z - u * si + w * co), .02, .031), k if i % 2 else k2, .008)
+    c.mais(rocha((.02, .02, -.36), (.07, .045, .06), 7, 12), '#a79da6', .006, PEDRA, .5); return [c]
+@modelo
+def madeiraMar():  # galho grande que o mar trouxe, lavado de sol
+    c = P('m', 1300, ao=.4); k, k2 = '#c9b49a', '#b39c82'; c.mais(caps((-1.25, .16, .1), (-.2, .24, 0), .1, .17), k, .05, MADEIRA, 1).mais(caps((-.2, .24, 0), (1.15, .2, -.16), .17, .2), k, .06, MADEIRA, 1)
+    c.mais(caps((.1, .26, 0), (.62, .72, .3), .1, .045), k2, .07, MADEIRA, 1).mais(caps((.62, .72, .3), (.74, .98, .22), .045, .02), k2, .03, MADEIRA, 1).mais(caps((-.6, .22, .02), (-.95, .5, -.34), .07, .025), k2, .06, MADEIRA, 1)
+    for i in range(5): t = i * 1.2566 + .4; c.mais(caps((1.15, .2, -.16), (1.42 + .08 * (i % 2), max(.03, .2 + np.sin(t) * .3), -.18 + np.cos(t) * .32), .1, .03), k2, .07, MADEIRA, 1)
+    c.menos(caps((1.5, .22, -.2), (1.2, .2, -.17), .07, .05), .03, '#8a745e'); return [c]
+@modelo
+def capimPraia():  # moita de capim da beira da praia: folhas chatas que se dobram na ponta
+    c = P('m', 1500, passo=.016, ao=.4); r = np.random.default_rng(6)
+    for i in range(15):
+        t = i * 2.4 + r.uniform(-.2, .2); q = .14 + .5 * (i / 15) ** .8; h = .82 - .34 * (i / 15) + r.uniform(-.07, .07); d = np.array([np.cos(t), 0, np.sin(t)]); pt = lambda k: d * (.05 + q * k ** 1.9) + np.array([0, h * np.sin(min(1, k * .94) * 1.75) - .05, 0]); cs = ('#c3cc5e', '#dfe07c', '#f0e79a') if i % 2 else ('#a9c052', '#c9d468', '#e6e08a')
+        for j in range(5): c.mais(caps(pt(j / 5), pt((j + 1) / 5), .032 - .0052 * j, .027 - .0052 * j), cs[min(2, j // 2)], .006)
+    return [c]
+@modelo
+def samambaia():  # planta de mata, de folhas largas e dobradas no meio, para o pé das árvores e das pedras
+    c = P('m', 1500, passo=.018, ao=.5)
+    def folha_(t, L, alto, larg):
+        d = np.array([np.cos(t), 0, np.sin(t)]); l = np.array([-d[2], 0, d[0]]); y0 = lambda k: alto * np.sin(k * 2.3)
+        def f(p): u = p @ d; w = np.abs(p @ l); k = np.clip(u / L, 0, 1); W = .016 + larg * np.sin(np.pi * np.clip((k - .16) / .84, 0, 1) ** .75) * (1 - .16 * np.abs(np.sin(k * 15))); return np.maximum(np.maximum(w - W, np.abs(p[:, 1] - y0(k) - w * .42) - .014), np.maximum(u - L, -u)) * .62
+        f.cx = (d * L * .5 + np.array([0, alto * .5, 0]), L * .75); return f, [d * L * k + np.array([0, y0(k) + .012, 0]) for k in np.linspace(.05, .95, 6)]
+    for i in range(9):
+        a = i % 3; f, n = folha_(i * .698 + (.12 if a else 0), (.86, .7, .5)[a], (.34, .52, .7)[a], (.15, .14, .11)[a]); c.mais(f, ('#4fa54a', '#63b84c', '#86cf5a')[a], .008)
+        for q in range(5): c.tinta(caps(n[q], n[q + 1], .02), '#b7e07a')
+    return [c]
+@modelo
 def tronco():  # árvore: copa em cartões (código); aqui o tronco
     c = P('m', 560, ao=.6)
     c.mais(caps((0, -.1, 0), (.12, 1.5, .05), .34, .22), '#96603c', .08, MADEIRA, .8).mais(caps((.12, 1.5, .05), (-.1, 2.9, 0), .22, .13), '#96603c', .1, MADEIRA, .8).mais(caps((.1, 1.7, .04), (.95, 2.6, .3), .13, .07), '#96603c', .1, MADEIRA, .8).mais(caps((0, 2.1, 0), (-.8, 2.9, -.35), .11, .06), '#96603c', .1, MADEIRA, .8)

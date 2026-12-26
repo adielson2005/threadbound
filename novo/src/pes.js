@@ -17,7 +17,7 @@ export function criarPes(J, h, P) {
   const pegada = (p, y, lado, neve) => { const i = ip++ % NP; inclinacao(p.x, p.z, n); onde.setXYZW(i, p.x, y, p.z, h.yaw); como.setXYZW(i, U.tempo.value, lado, neve ? 1 : 0, neve ? 16 : 9); nor.setXYZ(i, n.x, n.y, n.z); onde.needsUpdate = como.needsUpdate = nor.needsUpdate = true; };
   const pisou = (L, p, s) => {
     const nv = U.neve.value > .4 || J.T?.friagem > .5, F = h.formaChao, areia = !F && (CAP === 3 ? caminho(p.x, p.z) < .5 : h.p.y < 1.5), corre = s > 4.4;
-    som(h.fundo > .08 ? 'passoAgua' : F?.gelo ? 'passo' : F ? 'passoMadeira' : nv ? 'passoNeve' : areia ? 'passoAreia' : caminho(p.x, p.z) > .5 ? 'passoPedra' : 'passo', null, corre ? 1 : .55);
+    som(h.fundo > .08 ? 'passoAgua' : F?.gelo ? 'passo' : F ? 'passoMadeira' : nv ? 'passoNeve' : areia ? 'passoAreia' : caminho(p.x, p.z) > .5 ? 'passoPedra' : 'passo', null, corre ? 1.5 : .8);
     if (h.fundo > .08) { b.copy(p).setY(h.p.y + h.fundo); J.E.solta(b, corre ? 6 : 3, { cor: ['#fff', '#bfeef6'], v: 1.6, up: 2, e: .14, g: 9, T: .5 }); J.E.anel(b, { r0: .1, r1: .7, T: .5, a: .4 }); return; }
     if (corre) { b.copy(p).setY(h.p.y + .05); J.E.solta(b, nv ? 3 : areia ? 3 : 1, { cor: nv ? '#fff' : areia ? '#f3d9a4' : U.molhado.value > .4 ? '#cfe6f2' : '#fff1d6', v: nv || areia ? 1 : .5, up: nv || areia ? 1.1 : .5, e: nv ? .2 : .3 + h.embalo * .12, T: .4 }); }
     if (!F && (nv || areia)) pegada(p, h.p.y, L === 'Left' ? 1 : -1, nv); };

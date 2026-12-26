@@ -6,6 +6,8 @@ import { boneco, bonecoTinta } from './modelos.js';
 import { giraPara } from './heroi.js';
 import { mirar, Lenco } from './personagens.js';
 import { som } from './som.js';
+import { aceno, Boca } from './vozes.js';
+const falaDe = q => Boca.quem === q;
 import { solidoBoneco } from './casca.js';
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), a = V(), b = V();
 export function criarChefe(J) {
@@ -48,8 +50,8 @@ export function criarChefe(J) {
     for (const o of ondas) if (o.m.visible) { o.r += o.v * dt; o.m.scale.set(o.r, 1 + Math.sin(t * 30) * .2, o.r); const q = Math.hypot(h.p.x - o.p.x, h.p.z - o.p.z); if (!o.ok && Math.abs(q - o.r) < .45 && h.p.y < base + .62 && e.ativo) { o.ok = h.ferir(1, o.p); } if (o.r > 17 || !e.ativo) o.m.visible = false; }
     for (let i = quedas.length - 1; i >= 0; i--) { const q = quedas[i]; q.t += dt; if (q.t > 0 && !q.av) { q.av = true; J.E.aviso({ x: q.x, y: base, z: q.z, r: 1.25, T: q.T }); } const k = q.t / q.T; if (k > .72) q.g.position.y = base + 2.4 + Math.max(0, 1 - (k - .72) / .28) * 22; if (k > 1 && !q.ok) { q.ok = true; som('estocada'); J.tremer(.12); J.E.solta(a.set(q.x, base, q.z), 6, { cor: '#fff1d6', v: 3, up: 1.5, e: .35 }); if (Math.hypot(h.p.x - q.x, h.p.z - q.z) < 1.25 && h.p.y < base + 1.6 && e.ativo) h.ferir(1, q.g.position); } if (k > 1.9 || !e.ativo) { J.cenaRaiz.remove(q.g); quedas.splice(i, 1); } }
     if (pose === 'ar') alvo[e.est === 'salto' && e.t < .8 ? 'puloInicio' : 'queda'] = 1; else if (vel > 6) alvo.correr = 1; else if (vel > .4) alvo.andar = 1; else alvo[pose === 'cansado' ? 'guarda' : 'parada'] = 1;
-    P.raiz.scale.setScalar(1.22); P.raiz.position.copy(e.p); P.raiz.rotation.set(pose === 'cansado' ? .28 + Math.sin(t * 5) * .05 : vel > 6 ? .25 : 0, e.yaw, 0); P.aposClipe ??= () => { const T = J.tempo; if (!P.camada) { P.somar('Spine1', Math.sin(T * 2.1) * .03, 0, 0); P.somar('Head', 0, Math.sin(T * .8) * .12, Math.sin(T * 1.3) * .09); } if (J.hud.quem === 'Ravi') P.somar('Head', Math.sin(T * 8) * .05, 0, 0); }; P.animar(dt, alvo, vel > 6 ? 1.6 : 1); const O = P.ossos, sn = Math.sin(e.yaw), cs = Math.cos(e.yaw), dir = (x, y, z) => b.set(x * cs + z * sn, y, -x * sn + z * cs); if (pose === 'invoca') { mirar(O.RightArm, O.RightForeArm, dir(-.35, 1, .2), .9); mirar(O.RightForeArm, O.RightHand, dir(.1, 1, .1), .9); mirar(O.LeftArm, O.LeftForeArm, dir(.8, .35, .4), .7); }
-    P.rosto.animar(dt, t, e.flash > .2 ? 'dor' : e.est === 'fim' ? 'triste' : pose === 'cansado' ? 'esforco' : e.mostrar && !e.ativo ? 'neutro' : e.est === 'espera' || e.est === 'trono' ? 'mau' : 'bravo', null, J.hud.quem === 'Ravi'); P.material.userData.uDano.value = e.flash * .8; P.lenco.animar(Math.min(dt, .033), t);
+    P.raiz.scale.setScalar(1.22); P.raiz.position.copy(e.p); P.raiz.rotation.set(pose === 'cansado' ? .28 + Math.sin(t * 5) * .05 : vel > 6 ? .25 : 0, e.yaw, 0); P.aposClipe ??= () => { const T = J.tempo; if (!P.camada) { P.somar('Spine1', Math.sin(T * 2.1) * .03, 0, 0); P.somar('Head', 0, Math.sin(T * .8) * .12, Math.sin(T * 1.3) * .09); } if (J.hud.quem === 'Ravi' || falaDe('Ravi')) P.somar('Head', aceno(T), 0, 0); }; P.animar(dt, alvo, vel > 6 ? 1.6 : 1); const O = P.ossos, sn = Math.sin(e.yaw), cs = Math.cos(e.yaw), dir = (x, y, z) => b.set(x * cs + z * sn, y, -x * sn + z * cs); if (pose === 'invoca') { mirar(O.RightArm, O.RightForeArm, dir(-.35, 1, .2), .9); mirar(O.RightForeArm, O.RightHand, dir(.1, 1, .1), .9); mirar(O.LeftArm, O.LeftForeArm, dir(.8, .35, .4), .7); }
+    P.rosto.animar(dt, t, e.flash > .2 ? 'dor' : e.est === 'fim' ? 'triste' : pose === 'cansado' ? 'esforco' : e.mostrar && !e.ativo ? 'neutro' : e.est === 'espera' || e.est === 'trono' ? 'mau' : 'bravo', null, J.hud.quem === 'Ravi' || falaDe('Ravi')); P.material.userData.uDano.value = e.flash * .8; P.lenco.animar(Math.min(dt, .033), t);
   };
   return e;
 }
