@@ -1,5 +1,5 @@
 """Personagens com esqueleto: esculpe por volumes na pose de origem do esqueleto (dados/*.glb), dá
-pesos de osso a cada vértice e grava dados/bonecos.bin + .json.
+pesos de osso a cada vértice e grava esculturas/bonecos.bin + .json.
 uso: python3 bonecos.py [nomes]      (CACHE=arquivo guarda o que não mudou)"""
 import sys, os, json, pickle
 from multiprocessing import Pool
@@ -475,7 +475,7 @@ if __name__ == '__main__':
     for n in nomes: tudo[n] = {}
     with Pool(4) as pool:
         for n, i, d in pool.imap_unordered(uma, lista): tudo[n][i] = d
-    pickle.dump(tudo, open(cache, 'wb')); blob, idx = bytearray(), {}; pb, pj = os.path.join(aqui, '../dados/bonecos.bin'), os.path.join(aqui, '../dados/bonecos.json')
+    pickle.dump(tudo, open(cache, 'wb')); blob, idx = bytearray(), {}; pb, pj = os.path.join(aqui, '../esculturas/bonecos.bin'), os.path.join(aqui, '../esculturas/bonecos.json')
     if sys.argv[1:] and os.path.exists(pj):  # com nomes: os outros ficam byte a byte como estão
         ant, dados = json.load(open(pj)), open(pb, 'rb').read(); ord_ = sorted(ant, key=lambda n: ant[n]['o']); lim = {n: (ant[ord_[k + 1]]['o'] if k + 1 < len(ord_) else len(dados)) for k, n in enumerate(ord_)}
         for n in ord_:
@@ -493,4 +493,4 @@ if __name__ == '__main__':
         F = np.concatenate(F); assert nv < 65536
         while len(blob) % 4: blob += b'\0'
         o = len(blob); blob += v.tobytes(); oi = len(blob); blob += F.astype('<u2').tobytes(); idx[n] = dict(o=o, v=nv, i=oi, f=len(F) * 3, e=round(e, 5), cab=len(ps[0]['F']) * 3, ossos=nm, cabeca=CABECA[n]); print(n, len(F), 'triângulos', nv, 'vértices')
-    open(os.path.join(aqui, '../dados/bonecos.bin'), 'wb').write(blob); json.dump(idx, open(os.path.join(aqui, '../dados/bonecos.json'), 'w'), separators=(',', ':')); print(len(blob) // 1024, 'KB')
+    open(os.path.join(aqui, '../esculturas/bonecos.bin'), 'wb').write(blob); json.dump(idx, open(os.path.join(aqui, '../esculturas/bonecos.json'), 'w'), separators=(',', ':')); print(len(blob) // 1024, 'KB')

@@ -6,13 +6,14 @@ import { cilindro, paredes } from './fisica.js';
 import { boneco } from './modelos.js';
 import { mirar } from './personagens.js';
 import { giraPara } from './heroi.js';
+import { aceno } from './vozes.js';
 const V = () => new THREE.Vector3(), b = V();
-const TIPO = { bento: { e: .76, abre: .1 }, celeste: { e: .97, abre: .22 }, jatoba: { e: 1.08, abre: .2 }, noel: { e: 1.12, abre: .34 }, nonato: { e: 1.04, abre: .2 }, marilu: { e: .8, abre: .14 }, socorro: { e: .98, abre: .24 }, dico: { e: .74, abre: .1 }, damiao: { e: 1.12, abre: .2 }, anaflor: { e: 1, abre: .22 }, nina: { e: .7, abre: .12 } };
+const TIPO = { bento: { e: .76, abre: .1 }, celeste: { e: .97, abre: .22 }, jatoba: { e: 1.08, abre: .2 }, noel: { e: 1.12, abre: .34 }, nonato: { e: 1.04, abre: .2 }, marilu: { e: .8, abre: .14 }, socorro: { e: .98, abre: .24 }, dico: { e: .74, abre: .1 }, damiao: { e: 1.12, abre: .2 }, anaflor: { e: 1, abre: .22 }, nina: { e: .7, abre: .12 }, zefa: { e: .95, abre: .2 }, tonho: { e: 1.08, abre: .2 }, quiteria: { e: 1.02, abre: .26 }, biu: { e: .74, abre: .1 } };
 export function criarMorador(J, id, nome, x, z, olha, r = 2.7, piso = null) { // piso: altura do convés, para quem mora em cima d'água
   const P = J.gente[id], T = TIPO[id], g = P.raiz, chaoDele = (x, z) => piso ?? altura(x, z), y0 = chaoDele(x, z); g.position.set(x, y0, z); g.rotation.y = olha; g.scale.setScalar(T.e); J.cenaRaiz.add(g); const f = cilindro(x, z, .42, y0 - 1, y0 + 1.6, { vaza: true });
   const n = { g, P, nome, x, z, yaw: olha, base: olha, r, fase: x, casa: { x, z }, rot: 0, vel: 0, pulo: 0, viu: false }; let bola = null, item = null, w = 0, tChute = 0;
   if (id === 'bento') { bola = boneco('bola'); bola.scale.setScalar(.24); J.cenaRaiz.add(bola); n.bp = new THREE.Vector3(x + 1.4, 0, z + 1); n.bv = V(); }
-  P.corpo.position.y = -.04; P.aposClipe = () => { const t = J.tempo + n.fase, fala = J.hud.quem === n.nome; P.somar('Spine1', Math.sin(t * 2.2) * .03, Math.sin(t * .7) * .06, Math.sin(t * 1.1) * .04); P.somar('Head', fala ? Math.sin(t * 7) * .08 : Math.sin(t * 1.3) * .03, (n.gira || 0) + Math.sin(t * .8) * .08, Math.sin(t * 1.6) * (fala ? .1 : .05)); };
+  P.corpo.position.y = -.04; P.aposClipe = () => { const t = J.tempo + n.fase, fala = J.hud.quem === n.nome; P.somar('Spine1', Math.sin(t * 2.2) * .03, Math.sin(t * .7) * .06, Math.sin(t * 1.1) * .04); P.somar('Head', fala ? aceno(t) : Math.sin(t * 1.3) * .03, (n.gira || 0) + Math.sin(t * .8) * .08, Math.sin(t * 1.6) * (fala ? .1 : .05)); };
   n.mudar = (X, Z, o, p = null) => { piso = p; n.x = n.casa.x = X; n.z = n.casa.z = Z; n.base = n.yaw = o; n.y = undefined; const y = chaoDele(X, Z); f.x = X; f.z = Z; f.y0 = y - 1; f.y1 = y + 1.5; g.position.set(X, y, Z); };
   n.passo = (dt, t) => {
     const h = J.heroi, O = P.ossos, dx = h.p.x - n.x, dz = h.p.z - n.z, d = Math.hypot(dx, dz), fala = J.hud.quem === n.nome, perto = d < 8 && Math.abs(h.p.y - g.position.y) < 4, alvo = {}; g.visible = d < 75; P.malha.castShadow = J.S.nivel.pos || d < 12; if (bola) bola.visible = g.visible; if (!g.visible) return; let vai = n.base, ritmo = 1; n.vel = 0;

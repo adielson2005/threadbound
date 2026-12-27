@@ -1,5 +1,5 @@
 """Guarda-roupa: peças soltas (cabelos, chapéus, roupas, sapatos, acessórios) no esqueleto e na cabeça da
-Nara, que o jogo combina na hora. Grava dados/pecas.bin + .json.
+Nara, que o jogo combina na hora. Grava esculturas/pecas.bin + .json.
 uso: python3 pecas.py [vaga/nome ...]      (CACHE=arquivo guarda o que não mudou)"""
 import sys, os, json, pickle
 from multiprocessing import Pool
@@ -360,4 +360,4 @@ if __name__ == '__main__':
         F = np.concatenate(F)
         while len(blob) % 4: blob += b'\0'
         o = len(blob); blob += v.tobytes(); oi = len(blob); blob += F.astype('<u2').tobytes(); idx[n] = dict(o=o, v=nv, i=oi, f=len(F) * 3, cab=len(ps[0]['F']) * 3, ossos=nm, **G[n][1]); print(n, len(F), nv)
-    pj = os.path.join(aqui, '../dados/pecas.json'); idx['_'] = dict(e=e, cabeca=CABECA['nara'], icones=(json.load(open(pj))['_'].get('icones', []) if os.path.exists(pj) else [])); open(os.path.join(aqui, '../dados/pecas.bin'), 'wb').write(blob); json.dump(idx, open(os.path.join(aqui, '../dados/pecas.json'), 'w'), separators=(',', ':')); print(len(blob) // 1024, 'KB')
+    pj = os.path.join(aqui, '../esculturas/pecas.json'); idx['_'] = dict(e=e, cabeca=CABECA['nara'], icones=(json.load(open(pj))['_'].get('icones', []) if os.path.exists(pj) else [])); open(os.path.join(aqui, '../esculturas/pecas.bin'), 'wb').write(blob); json.dump(idx, open(os.path.join(aqui, '../esculturas/pecas.json'), 'w'), separators=(',', ':')); print(len(blob) // 1024, 'KB')

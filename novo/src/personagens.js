@@ -4,14 +4,16 @@ import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { comum, contorno, materialPano } from './materiais.js';
 import { Rosto, ROSTOS } from './rosto.js';
-import { carregarPecas, montar, NARA } from './pecas.js';
+import { carregarPecas, LEVE, montar, NARA } from './pecas.js';
+import { abre, versoes } from './malhas.js';
 const EU = new THREE.Euler(), V = () => new THREE.Vector3(), a1 = V(), a2 = V(), a3 = V(), q1 = new THREE.Quaternion(), q2 = new THREE.Quaternion(), q3 = new THREE.Quaternion();
 let indice, buf; // malhas esculpidas
+const SOMBRA = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking });
 function malhaDe(id, esqueleto, leve) {
-  const p = indice[id], g = new THREE.BufferGeometry(), i16 = new Int16Array(buf, p.o, p.v * 14), i8 = new Int8Array(buf, p.o, p.v * 28), u8 = new Uint8Array(buf, p.o, p.v * 28), pos = new Float32Array(p.v * 3), os = new Uint8Array(p.v * 4), pe = new Uint8Array(p.v * 4), mapa = p.ossos.map(n => esqueleto.bones.findIndex(b => b.name.replace('mixamorig', '') === n));
-  for (let i = 0; i < p.v; i++) { for (let j = 0; j < 3; j++) pos[i * 3 + j] = i16[i * 14 + j] / 32767 * p.e * 100; for (let j = 0; j < 4; j++) { os[i * 4 + j] = mapa[u8[i * 28 + 20 + j]]; pe[i * 4 + j] = u8[i * 28 + 24 + j]; } }
-  g.setAttribute('position', new THREE.BufferAttribute(pos, 3)); g.setAttribute('normal', new THREE.InterleavedBufferAttribute(new THREE.InterleavedBuffer(i8, 28), 3, 8, true)); const ib = new THREE.InterleavedBuffer(u8, 28); g.setAttribute('aCor', new THREE.InterleavedBufferAttribute(ib, 4, 12, true)); g.setAttribute('aTec', new THREE.InterleavedBufferAttribute(ib, 4, 16, true));
-  g.setAttribute('skinIndex', new THREE.BufferAttribute(os, 4)); g.setAttribute('skinWeight', new THREE.BufferAttribute(pe, 4, true)); g.setIndex(new THREE.BufferAttribute(leve && p.f2 ? new Uint16Array(buf, p.i2, p.f2) : new Uint16Array(buf, p.i, p.f), 1)); g.userData.cabeca = leve && p.cab2 || p.cab; g.userData.escala = p.cabeca; return g;
+  const p = indice[id], g = new THREE.BufferGeometry(), { v: u8, v16: i16, i8, i: F } = abre(p, buf, 28), pos = new Float32Array(p.v * 3), nor = new Int8Array(p.v * 4), cor = new Uint8Array(p.v * 4), tec = new Uint8Array(p.v * 4), os = new Uint8Array(p.v * 4), pe = new Uint8Array(p.v * 4), mapa = p.ossos.map(n => esqueleto.bones.findIndex(b => b.name.replace('mixamorig', '') === n));
+  for (let i = 0; i < p.v; i++) { for (let j = 0; j < 3; j++) pos[i * 3 + j] = i16[i * 14 + j] / 32767 * p.e * 100; for (let j = 0; j < 4; j++) { os[i * 4 + j] = mapa[u8[i * 28 + 20 + j]]; pe[i * 4 + j] = u8[i * 28 + 24 + j]; if (j < 3) nor[i * 4 + j] = i8[i * 28 + 8 + j]; cor[i * 4 + j] = u8[i * 28 + 12 + j]; tec[i * 4 + j] = u8[i * 28 + 16 + j]; } }
+  g.setAttribute('position', new THREE.BufferAttribute(pos, 3)); g.setAttribute('normal', new THREE.BufferAttribute(nor, 4, true)); g.setAttribute('aCor', new THREE.BufferAttribute(cor, 4, true)); g.setAttribute('aTec', new THREE.BufferAttribute(tec, 4, true));
+  g.setAttribute('skinIndex', new THREE.BufferAttribute(os, 4)); g.setAttribute('skinWeight', new THREE.BufferAttribute(pe, 4, true)); g.setIndex(new THREE.BufferAttribute(leve ? F.slice(p.f[0]) : F, 1)); versoes(g, leve ? [p.f[1]] : p.f, leve ? [] : [LEVE]); g.userData.cabeca = leve && p.cab2 || p.cab; g.userData.escala = p.cabeca; return g;
 }
 // vira o osso para que a ponta dele (filho) aponte para a direção (mundo), com peso p
 export function mirar(osso, filho, dir, p = 1) {
@@ -23,7 +25,7 @@ export class Personagem {
     this.raiz = new THREE.Group(); this.corpo = gltf.scene; this.raiz.add(this.corpo); this.raiz.rotation.order = 'YXZ'; this.ossos = {}; this.trans = 0;
     this.corpo.traverse(o => { if (o.isBone) this.ossos[o.name.replace('mixamorig', '')] = o; if (o.isSkinnedMesh) this.malha = o; });
     this.id = id; const esq = this.malha.skeleton; this.repouso = {}; esq.bones.forEach((b, i) => { const e = esq.boneInverses[i].clone().invert().elements; this.repouso[b.name.replace('mixamorig', '')] = { x: e[12] / 100, y: e[13] / 100, z: e[14] / 100 }; }); this.malha.geometry = id === 'nara' ? montar(this.visual = { ...NARA }, esq) : malhaDe(id, esq); this.material = materialPano({ corpo: true }); this.malha.material = this.material; this.malha.boundingSphere = new THREE.Sphere(new THREE.Vector3(0, 90, 0), 135); this.malha.frustumCulled = true; this.malha.castShadow = this.malha.receiveShadow = true;
-    const c = this.contorno = new THREE.SkinnedMesh(this.malha.geometry, contorno(true)); c.position.copy(this.malha.position); c.quaternion.copy(this.malha.quaternion); c.scale.copy(this.malha.scale); c.bind(esq, this.malha.bindMatrix); c.boundingSphere = this.malha.boundingSphere; this.malha.parent.add(c);
+    this.malha.customDepthMaterial = SOMBRA; const c = this.contorno = new THREE.SkinnedMesh(this.malha.geometry, contorno(true)); c.position.copy(this.malha.position); c.quaternion.copy(this.malha.quaternion); c.scale.copy(this.malha.scale); c.bind(esq, this.malha.bindMatrix); c.boundingSphere = this.malha.boundingSphere; this.malha.parent.add(c);
     this.mixer = new THREE.AnimationMixer(this.corpo); this.acoes = {}; for (const c of gltf.animations) { const a = this.acoes[c.name] = this.mixer.clipAction(c); a.play(); a.weight = 0; a.enabled = true; }
     this.pesos = {}; this.atual = null; this.camada = null;
     this.mexidos = new Map(); this.alt = 1; this.raiz.updateMatrixWorld(true); this.rosto = new Rosto(this, id, this.malha.geometry); this.mola = [V(), V(), V()]; this.cabecaAnt = null;

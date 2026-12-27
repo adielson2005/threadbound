@@ -1,7 +1,8 @@
 // Toda a água: o mar com ondas (a mesma conta aqui e na placa de vídeo, para os barcos e a Nara
 // boiarem de verdade), as correntezas, o rio com a cachoeira e a lagoa que congela no inverno.
 import * as THREE from 'three';
-import { X0, Z0, LARG, PROF, CEL, NX, NZ, altura, ruido, aguaDoce, corrente, RIO, LAGOA, QUEDA } from './mapa.js';
+import { X0, Z0, LARG, PROF, CEL, NX, NZ, altura, ruido, aguaDoce, corrente, RIO, LAGOA, QUEDA, CAP } from './mapa.js';
+import { criarAreal } from './solo3.js';
 import { U, ligaTempo, ligaNevoa, GLSL_NEVOA } from './materiais.js';
 const V = (x, y, z) => new THREE.Vector3(x, y, z), cl = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v)), suave = (a, b, v) => { v = cl((v - a) / (b - a)); return v * v * (3 - 2 * v); };
 // ondas do mar: direção, número de onda, velocidade, altura
@@ -9,7 +10,7 @@ const OND = [[.8, .6, .285, 1.05, .2], [-.32, .947, .46, 1.35, .12], [.96, -.28,
 const forca = p => U.onda.value * (.1 + .9 * suave(.5, 5, p));
 // parede d'água da onda gigante: crista na frente e o mar alto atrás dela
 export const muroEm = (x, z) => { const m = U.muro.value; if (m.w <= 0) return 0; const s = x * m.x + z * m.y - m.z; return m.w * (Math.exp(-s * s / 60) * .85 + suave(4, -10, s)); };
-export function nivelMar(x, z, t = U.tempo.value) { let a = 0; for (const [i, j, k, w, h] of OND) a += h * (Math.exp(Math.sin((x * i + z * j) * k + t * w) * .9 - .9) * 2 - .95); const n = U.mare.value + muroEm(x, z); return n + a * forca(n - altura(x, z)); }
+export function nivelMar(x, z, t = U.tempo.value) { if (CAP === 3) return -50; /* no sertão o mar já foi embora */ let a = 0; for (const [i, j, k, w, h] of OND) a += h * (Math.exp(Math.sin((x * i + z * j) * k + t * w) * .9 - .9) * 2 - .95); const n = U.mare.value + muroEm(x, z); return n + a * forca(n - altura(x, z)); }
 // nível da água num ponto (mar ou água doce) e a força que ela faz em quem está nela
 const o1 = {}, saida = { n: -99, vx: 0, vz: 0, doce: false, gelo: false, fundo: 0, corrente: 0 };
 export const gelada = () => U.neve.value > .5;
@@ -57,7 +58,7 @@ export function criarAgua(cena, { texAlt, texRuido, uvAlt, chao, nivel }) {
       { float o=prof+(a.r-.5)*.55; float t=uTempo*.24; for(int i=0;i<3;i++){ float f=fract(t+float(i)/3.); float l=(1.-f)*1.7*(.8+.5*uOnda); float w=.05+.05*f; float x=(vP.x+vP.z*.8)*1.3; float bico=abs(sin(x*1.6+float(i)))*.16; float dd=o-l+bico; e+=smoothstep(w,.0,abs(dd))*sin(f*3.14159)*step(h,uMare+2.); e+=smoothstep(.02,.0,abs(dd-.17))*.5*step(.35,fract(x))*sin(f*3.14159); } e+=smoothstep(.16,.02,o); e=clamp(e,0.,.92); c=mix(c,vec3(1.,.98,.94)*uLuz,e); al=smoothstep(.0,.55,prof)*.88+.1; al=max(al,e); al=mix(al,1.,smoothstep(2.,6.,prof)); }
       ${NEVOA.replace('NEV', '.62')} ${FIM}` });
   const G = n => { const g = new THREE.PlaneGeometry(1500, 1500, n, n).rotateX(-Math.PI / 2), p = g.attributes.position; for (let i = 0; i < p.count; i++) for (const e of ['X', 'Z']) { const x = p['get' + e](i) / 750; p['set' + e](i, (Math.abs(x) ** 2.35 * .93 + Math.abs(x) * .07) * Math.sign(x) * 750); } return g; };
-  const mar = new THREE.Mesh(G(nivel.pos ? 170 : 104), mMar); mar.frustumCulled = false; mar.renderOrder = 2; cena.add(mar);
+  const areal = CAP === 3 && criarAreal(cena, texRuido, nivel.pos), mar = areal ? areal.o : new THREE.Mesh(G(nivel.pos ? 170 : 104), mMar); if (!areal) { mar.frustumCulled = false; mar.renderOrder = 2; cena.add(mar); }
 
   // --- água doce ---
   const mDoce = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, side: THREE.DoubleSide, uniforms: base(),
@@ -72,14 +73,14 @@ export function criarAgua(cena, { texAlt, texRuido, uvAlt, chao, nivel }) {
       c=mix(c,vec3(1.,.99,.97)*uLuz,clamp(e,0.,.93)); float al=mix(smoothstep(.0,.35,prof)*.82+.12,.9,qd); al=max(al,clamp(e,0.,.95));
       float gelo=smoothstep(.42,.62,uNeve)*lg; { vec2 p=vP.xz*.5; float r1=texture2D(tRuido,p*.23).r, tr=smoothstep(.022,.0,abs(texture2D(tRuido,p*.11).r-.5))+smoothstep(.014,.0,abs(texture2D(tRuido,p*.19+.3).r-.47)); vec3 ge=mix(vec3(.60,.82,.95),vec3(.86,.95,1.),smoothstep(.35,.65,r1)); ge=mix(ge,vec3(1.),clamp(tr,0.,1.)*.7); ge=ge*uLuz+uCorSol*pow(max(dot(normalize(vec3(g.x*.2,3.,g.y*.2)),hv),0.),90.)*.8; ge=mix(ge,ceuAgua(reflect(-v,vec3(0.,1.,0.))),pow(1.-max(v.y,0.),3.)*.5); c=mix(c,ge,gelo); al=mix(al,.97,gelo); }
       ${NEVOA.replace('NEV', '1.')} ${FIM}` });
-  if (RIO.length) {
+  if (RIO.length || LAGOA.r) {
   const P = [], K = [], I = [], qdo = i => i >= 0 && RIO[i][2] - RIO[i + 1]?.[2] > 1.2;
   RIO.forEach((q, i) => { const a = RIO[Math.max(0, i - 1)], b = RIO[Math.min(RIO.length - 1, i + 1)], l = Math.hypot(b[0] - a[0], b[1] - a[1]), nx = -(b[1] - a[1]) / l, nz = (b[0] - a[0]) / l, w = q[3] + .9; for (let k = 0; k <= 6; k++) { const u = k / 3 - 1; P.push(q[0] + nx * w * u, q[2], q[1] + nz * w * u); K.push(q[4], u * w, 0, 0); } if (i && !qdo(i - 1)) for (let k = 0; k < 6; k++) { const o = (i - 1) * 7 + k; I.push(o, o + 7, o + 1, o + 1, o + 7, o + 8); } });
   // cachoeira: a lâmina sai do planalto, faz a curva e cai na poça
-  { const o = P.length / 3, Q = QUEDA, n = 12, s0 = RIO.find(q => Math.abs(q[0] - Q.x) < .1)?.[4] || 0; for (let i = 0; i <= n; i++) { const t = i / n, y = Q.y0 - (Q.y0 - Q.y1) * t ** 1.7, x = Q.x + .5 - 2.3 * Math.sqrt(t) - .25; for (let k = 0; k <= 6; k++) { const u = k / 3 - 1; P.push(x - (1 - u * u) * .25 * t, y - (i === n ? .1 : 0), Q.z + u * (Q.larg + .15 + t * .25)); K.push(s0 + t * 6, u * 2, suave(0, .22, t), 0); } if (i) for (let k = 0; k < 6; k++) { const e = o + (i - 1) * 7 + k; I.push(e, e + 7, e + 1, e + 1, e + 7, e + 8); } } }
+  if (RIO.length) { const o = P.length / 3, Q = QUEDA, n = 12, s0 = RIO.find(q => Math.abs(q[0] - Q.x) < .1)?.[4] || 0; for (let i = 0; i <= n; i++) { const t = i / n, y = Q.y0 - (Q.y0 - Q.y1) * t ** 1.7, x = Q.x + .5 - 2.3 * Math.sqrt(t) - .25; for (let k = 0; k <= 6; k++) { const u = k / 3 - 1; P.push(x - (1 - u * u) * .25 * t, y - (i === n ? .1 : 0), Q.z + u * (Q.larg + .15 + t * .25)); K.push(s0 + t * 6, u * 2, suave(0, .22, t), 0); } if (i) for (let k = 0; k < 6; k++) { const e = o + (i - 1) * 7 + k; I.push(e, e + 7, e + 1, e + 1, e + 7, e + 8); } } }
   { const o = P.length / 3, L = LAGOA, n = 44, an = 7; P.push(L.x, L.n, L.z); K.push(0, 0, 0, 1); for (let r = 1; r <= an; r++) for (let i = 0; i < n; i++) { const a = i / n * 6.2832, R = (L.r + 1.8) * r / an; P.push(L.x + Math.cos(a) * R, L.n, L.z + Math.sin(a) * R); K.push(0, 0, 0, 1); const j = (i + 1) % n, e = o + 1 + (r - 1) * n; if (r === 1) I.push(o, e + j, e + i); else I.push(e - n + i, e - n + j, e + i, e + i, e - n + j, e + j); } }
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('aF', new THREE.Float32BufferAttribute(K, 4)); g.setIndex(I); g.computeBoundingSphere(); const doce = new THREE.Mesh(g, mDoce); doce.renderOrder = 2; cena.add(doce); A.doce = doce; }
   A.passo = c => { const p = 2; mar.position.set(Math.round(c.x / p) * p, 0, Math.round(c.z / p) * p); };
-  A.trocar = n => { mMar.defines = n.pos ? { REFLEXO: 1 } : {}; mMar.needsUpdate = true; mar.geometry.dispose(); mar.geometry = G(n.pos ? 170 : 104); };
+  A.trocar = n => { if (areal) return areal.trocar(n.pos); mMar.defines = n.pos ? { REFLEXO: 1 } : {}; mMar.needsUpdate = true; mar.geometry.dispose(); mar.geometry = G(n.pos ? 170 : 104); };
   A.mar = mar; return A;
 }

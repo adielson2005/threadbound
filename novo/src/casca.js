@@ -5,7 +5,7 @@ const V = () => new THREE.Vector3(), a = V(), b = V(), c = V(), ab = V(), ac = V
 const L = [], prontos = new Map(); let perto = [], px = 1e9, pz = 1e9;
 class Malha { // triângulos de uma geometria numa grade vista de cima
   constructor(g) {
-    const P = this.P = g.attributes.position.array, I = this.I = g.index.array, n = I.length / 3; g.computeBoundingBox(); const B = this.B = g.boundingBox; this.c = Math.max(.3, Math.min(1.2, Math.max(B.max.x - B.min.x, B.max.z - B.min.z) / 22)); this.nx = Math.ceil((B.max.x - B.min.x) / this.c) + 1; this.nz = Math.ceil((B.max.z - B.min.z) / this.c) + 1;
+    const P = this.P = g.attributes.position.array, I = this.I = g.index.array.subarray(0, g.userData.cheio), n = I.length / 3; g.computeBoundingBox(); const B = this.B = g.boundingBox; this.c = Math.max(.3, Math.min(1.2, Math.max(B.max.x - B.min.x, B.max.z - B.min.z) / 22)); this.nx = Math.ceil((B.max.x - B.min.x) / this.c) + 1; this.nz = Math.ceil((B.max.z - B.min.z) / this.c) + 1;
     const Y = this.Y = new Float32Array(n * 2), N = this.nx * this.nz, conta = new Uint32Array(N + 1), faixa = new Uint16Array(n * 4);
     for (let i = 0; i < n; i++) { const A = I[i * 3] * 3, C = I[i * 3 + 1] * 3, D = I[i * 3 + 2] * 3; Y[i * 2] = Math.min(P[A + 1], P[C + 1], P[D + 1]); Y[i * 2 + 1] = Math.max(P[A + 1], P[C + 1], P[D + 1]);
       const x0 = this.cx(Math.min(P[A], P[C], P[D])), x1 = this.cx(Math.max(P[A], P[C], P[D])), z0 = this.cz(Math.min(P[A + 2], P[C + 2], P[D + 2])), z1 = this.cz(Math.max(P[A + 2], P[C + 2], P[D + 2])); faixa.set([x0, x1, z0, z1], i * 4); for (let z = z0; z <= z1; z++) for (let x = x0; x <= x1; x++) conta[z * this.nx + x + 1]++; }

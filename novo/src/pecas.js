@@ -1,7 +1,8 @@
 // Guarda-roupa: junta corpo, cabelo, chapéu, roupa, sapato e acessórios (dados/pecas.bin) numa malha só,
 // com as cores e estampas escolhidas. É a base das skins da loja e do criador de personagens.
 import * as THREE from 'three';
-let ix, buf; const cor = new THREE.Color(), PELE = 12, CABELO = 13;
+import { abre, versoes } from './malhas.js';
+let ix, buf; const cor = new THREE.Color(), PELE = 12, CABELO = 13; export const LEVE = .8; // erro da versão leve de um personagem, em centímetros
 export async function carregarPecas(ler) { [ix, buf] = await Promise.all([ler('pecas.json', 'json'), ler('pecas.bin', 'bin')]); }
 export const ESTAMPAS = [[0, 'Lisa', 5], [1, 'Chita', 2.6], [2, 'Xadrez', 4.5], [3, 'Bolinha', 5], [7, 'Escama', 2.4], [10, 'Listra', 5], [15, 'Estrela', 3.4], [16, 'Marajoara', 2.8], [17, 'Onça', 3.2], [18, 'Coração', 3.6]];
 export const PELES = ['#fbdcc4', '#f0c19c', '#dca07a', '#c08a70', '#a87459', '#8a5a3e', '#6b4330', '#4a2e24', '#8fc46a', '#7fb4e8', '#b79be8', '#f0a0b8'];
@@ -16,11 +17,11 @@ export const existe = (vaga, n) => !!ix[vaga + '/' + n];
 const tinta = c => { cor.set(c); return [cor.r, cor.g, cor.b].map(v => Math.min(255, Math.round(Math.sqrt(v) * 255))); };
 export function montar(L, esqueleto, leve = false) {
   const { e, cabeca } = ix._, [K, y0, dy] = cabeca, L0 = [.005, y0, -.02], partes = L._so ? [] : [['corpo', 'corpo']]; for (const v of ['cabelo', 'chapeu', 'roupa', 'sapato', 'rosto', 'costas']) if (L[v] && ix[v + '/' + L[v]]) partes.push([v, L[v]]);
-  const P = partes.map(([v, n]) => ({ v, n, p: ix[v + '/' + n] })), fi = p => leve && p.f2 ? [p.i2, p.f2] : [p.i, p.f], nv = P.reduce((s, q) => s + q.p.v, 0), ni = P.reduce((s, q) => s + fi(q.p)[1], 0), pos = new Float32Array(nv * 3), nor = new Int8Array(nv * 4), co = new Uint8Array(nv * 4), te = new Uint8Array(nv * 4), os = new Uint8Array(nv * 4), pe = new Uint8Array(nv * 4), I = new Uint32Array(ni);
-  const pele = tinta(L.pele || '#c08a70'), cab = tinta(L.corCabelo || '#74401f'), chap = L.chapeu && ix['chapeu/' + L.chapeu], cobre = chap?.cobre, vol = cobre ? 1 : ix['cabelo/' + L.cabelo]?.vol || 1, gordo = L.corpo || 0, kc = L.cab || 1; let o = 0, oi = 0;
+  const P = partes.map(([v, n]) => ({ v, n, p: ix[v + '/' + n] })), faixas = leve ? [1] : [0, 1], conta = k => P.reduce((s, q) => s + q.p.f[k], 0), nv = P.reduce((s, q) => s + q.p.v, 0), ni = faixas.map(conta), pos = new Float32Array(nv * 3), nor = new Int8Array(nv * 4), co = new Uint8Array(nv * 4), te = new Uint8Array(nv * 4), os = new Uint8Array(nv * 4), pe = new Uint8Array(nv * 4), I = new Uint32Array(ni.reduce((s, q) => s + q, 0));
+  const pele = tinta(L.pele || '#c08a70'), cab = tinta(L.corCabelo || '#74401f'), chap = L.chapeu && ix['chapeu/' + L.chapeu], cobre = chap?.cobre, vol = cobre ? 1 : ix['cabelo/' + L.cabelo]?.vol || 1, gordo = L.corpo || 0, kc = L.cab || 1; let o = 0; const oi = [0, 0];
   const c1 = { roupa: L.corRoupa, chapeu: L.corChapeu, sapato: null, rosto: L.corRosto, costas: L.corCostas, cabelo: null, corpo: null }, c2 = { roupa: L.corDetalhe, chapeu: L.corFita, sapato: L.corSapato, rosto: null, costas: L.corDetalhe, cabelo: L.corFita || L.corDetalhe, corpo: null };
   for (const { v, n, p } of P) {
-    const i16 = new Int16Array(buf, p.o, p.v * 14), i8 = new Int8Array(buf, p.o, p.v * 28), u8 = new Uint8Array(buf, p.o, p.v * 28), mapa = p.ossos.map(b => esqueleto.bones.findIndex(q => q.name.replace('mixamorig', '') === b)), iC = p.ossos.indexOf('Head'), t1 = c1[v] && tinta(c1[v]), t2 = c2[v] && tinta(c2[v]), mao = p.ossos.map(b => /Hand|Head|Foot|Toe/.test(b)), naCab = v === 'cabelo' || v === 'chapeu' || v === 'rosto';
+    const { v: u8, v16: i16, i8, i: F } = abre(p, buf, 28), mapa = p.ossos.map(b => esqueleto.bones.findIndex(q => q.name.replace('mixamorig', '') === b)), iC = p.ossos.indexOf('Head'), t1 = c1[v] && tinta(c1[v]), t2 = c2[v] && tinta(c2[v]), mao = p.ossos.map(b => /Hand|Head|Foot|Toe/.test(b)), naCab = v === 'cabelo' || v === 'chapeu' || v === 'rosto';
     for (let i = 0; i < p.v; i++) { const j = o + i, a = i * 14, b = i * 28; let x = i16[a] / 32767 * e, y = i16[a + 1] / 32767 * e, z = i16[a + 2] / 32767 * e; let maoP = 0, wC = 0;
       for (let q = 0; q < 4; q++) { const w = u8[b + 24 + q], k = u8[b + 20 + q]; os[j * 4 + q] = mapa[k]; pe[j * 4 + q] = w; if (mao[k]) maoP += w; if (k === iC) wC += w; }
       if (cobre && v === 'cabelo') { // cabelo acima da aba encolhe até caber dentro do chapéu
@@ -31,7 +32,7 @@ export function montar(L, esqueleto, leve = false) {
       pos[j * 3] = x * 100; pos[j * 3 + 1] = y * 100; pos[j * 3 + 2] = z * 100;
       for (let q = 0; q < 3; q++) nor[j * 4 + q] = i8[b + 8 + q]; for (let q = 0; q < 4; q++) { co[j * 4 + q] = u8[b + 12 + q]; te[j * 4 + q] = u8[b + 16 + q]; }
       const tec = u8[b + 16], tag = u8[b + 18]; te[j * 4 + 2] = 0; let c = null; if (tec === PELE) c = pele; else if (tec === CABELO) c = cab; else if (tag === 1) { c = t1; if (v === 'roupa' && L.est != null) { te[j * 4] = L.est; te[j * 4 + 1] = (L.esc || 5) * 25; } } else if (tag === 2) c = t2; if (c) { co[j * 4] = c[0]; co[j * 4 + 1] = c[1]; co[j * 4 + 2] = c[2]; } }
-    const [pi, pf] = fi(p), f = new Uint16Array(buf, pi, pf); for (let i = 0; i < pf; i++) I[oi + i] = f[i] + o; o += p.v; oi += pf;
+    faixas.forEach((k, j) => { const de = k ? p.f[0] : 0, onde = (j ? ni[0] : 0) + oi[j]; for (let i = 0; i < p.f[k]; i++) I[onde + i] = F[de + i] + o; oi[j] += p.f[k]; }); o += p.v;
   }
-  const g = new THREE.BufferGeometry(), A = (n, a, k, norm) => g.setAttribute(n, new THREE.BufferAttribute(a, k, norm)); A('position', pos, 3); A('normal', nor, 4, true); A('aCor', co, 4, true); A('aTec', te, 4, true); A('skinIndex', os, 4); A('skinWeight', pe, 4, true); g.setIndex(new THREE.BufferAttribute(nv < 65536 ? new Uint16Array(I) : I, 1)); g.userData = { cabeca: leve && P[0].p.cab2 || P[0].p.cab, escala: [K * kc, y0, dy], modular: true }; return g;
+  const g = new THREE.BufferGeometry(), A = (n, a, k, norm) => g.setAttribute(n, new THREE.BufferAttribute(a, k, norm)); A('position', pos, 3); A('normal', nor, 4, true); A('aCor', co, 4, true); A('aTec', te, 4, true); A('skinIndex', os, 4); A('skinWeight', pe, 4, true); g.setIndex(new THREE.BufferAttribute(nv < 65536 ? new Uint16Array(I) : I, 1)); g.userData = { cabeca: leve && P[0].p.cab2 || P[0].p.cab, escala: [K * kc, y0, dy], modular: true }; return versoes(g, ni, leve ? [] : [LEVE]);
 }

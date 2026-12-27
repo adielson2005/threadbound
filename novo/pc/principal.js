@@ -3,10 +3,10 @@
 const { app, BrowserWindow, Menu, powerSaveBlocker, protocol, screen, shell } = require('electron');
 const fs = require('fs'), path = require('path');
 const RAIZ = path.join(__dirname, 'www'), CASA = 'jogo://nara/novo/index.html', arg = n => process.argv.find(a => a.startsWith(`--${n}=`))?.slice(n.length + 3);
-const TIPO = { html: 'text/html; charset=utf-8', js: 'text/javascript; charset=utf-8', css: 'text/css; charset=utf-8', json: 'application/json', wasm: 'application/wasm', webp: 'image/webp', png: 'image/png', mp4: 'video/mp4', woff2: 'font/woff2' };
+const TIPO = { html: 'text/html; charset=utf-8', js: 'text/javascript; charset=utf-8', css: 'text/css; charset=utf-8', json: 'application/json', wasm: 'application/wasm', ktx2: 'image/ktx2', webp: 'image/webp', png: 'image/png', mp4: 'video/mp4', woff2: 'font/woff2' };
 app.setName('Quem Lembra de Nara'); app.setPath('userData', arg('pasta') || path.join(app.getPath('appData'), 'Quem Lembra de Nara')); // onde ficam os jogos salvos
 app.commandLine.appendSwitch('force_high_performance_gpu'); app.commandLine.appendSwitch('ignore-gpu-blocklist'); app.commandLine.appendSwitch('disable-component-update'); // nada de baixar coisas: funciona sem internet
-protocol.registerSchemesAsPrivileged([{ scheme: 'jogo', privileges: { standard: true, secure: true, supportFetchAPI: true, stream: true } }]);
+protocol.registerSchemesAsPrivileged([{ scheme: 'jogo', privileges: { standard: true, secure: true, supportFetchAPI: true, stream: true, codeCache: true } }]);
 
 // entrega um arquivo, inteiro ou um pedaço (o vídeo pede pedaços)
 async function arquivo(req) {

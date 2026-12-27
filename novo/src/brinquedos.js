@@ -19,7 +19,7 @@ export class Pilha {
   por(g, cor, { tec = VINIL, esc = 1, pos = [0, 0, 0], rot = [0, 0, 0], e = 1, ao = null } = {}) {
     const m = new THREE.Matrix4().compose(V(...pos), new THREE.Quaternion().setFromEuler(new THREE.Euler(...rot)), typeof e === 'number' ? V(e, e, e) : V(...e)), P = g.attributes.position, N = g.attributes.normal, nm = new THREE.Matrix3().getNormalMatrix(m), b = this.p.length / 3, a = V(), k = new THREE.Color(), fixa = typeof cor === 'string';
     for (let i = 0; i < P.count; i++) { a.fromBufferAttribute(P, i); k.set(fixa ? cor : cor(a, i)); const s = ao ? ao(a, i) : 1; a.applyMatrix4(m); this.p.push(a.x, a.y, a.z); a.fromBufferAttribute(N, i).applyMatrix3(nm).normalize(); this.n.push(a.x, a.y, a.z); this.c.push(Math.sqrt(k.r) * 255, Math.sqrt(k.g) * 255, Math.sqrt(k.b) * 255, s * 255); this.t.push(tec, esc * 25, 0, 0); }
-    const I = g.index; for (let i = 0; i < (I ? I.count : P.count); i++) this.i.push(b + (I ? I.getX(i) : i)); return this;
+    const I = g.index; for (let i = 0; i < (I ? g.userData.cheio ?? I.count : P.count); i++) this.i.push(b + (I ? I.getX(i) : i)); return this;
   }
   // cor por face, de borda limpa: a cor vem do quadrado q (dois triângulos) e do centro dele
   faces(g, cor, o) { g = g.toNonIndexed(); const P = g.attributes.position, C = []; for (let i = 0; i < P.count; i += 3) { const a = V((P.getX(i) + P.getX(i + 1) + P.getX(i + 2)) / 3, (P.getY(i) + P.getY(i + 1) + P.getY(i + 2)) / 3, (P.getZ(i) + P.getZ(i + 1) + P.getZ(i + 2)) / 3), k = cor(a, i / 6 | 0); C.push(k, k, k); } return this.por(g, (_, i) => C[i], o); }

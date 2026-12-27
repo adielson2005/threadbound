@@ -91,6 +91,21 @@ def onda(f, amp, fr, seed=0):
     g.cx = (f.cx[0], f.cx[1] + amp * 2.5); return g
 
 
+def rocha(c, r, seed=0, n=15, lasca=.3, quina=.05, g=None):
+    """pedra lascada: um bloco cortado por planos, com quina gasta"""
+    r = np.broadcast_to(np.asarray(r, float), (3,)); c = np.asarray(c, float); a = np.random.default_rng(seed); k = np.arange(n) + .5
+    y = 1 - 2 * k / n; w = np.pi * (1 + 5 ** .5) * k; h = np.sqrt(1 - y * y); D = np.stack([np.cos(w) * h, y, np.sin(w) * h], 1) + a.normal(size=(n, 3)) * .22; D /= np.linalg.norm(D, axis=1)[:, None]; O = 1 - a.random(n) * lasca; m = r.min()
+    def f(p): q = _loc(p, c, g) / r; d = q @ D.T - O; x = d.max(1); return (x + quina * np.log(np.exp((d - x[:, None]) / quina).sum(1))) * m * .9
+    f.cx = (c, float(r.max()) * 1.25); return f
+
+
+def coberta(f, y, gr=.03, amp=.12, fr=3, seed=0):
+    """casca fina por cima de uma forma, só acima da altura y (musgo, neve, areia)"""
+    a = np.random.default_rng(seed); D = a.normal(size=(4, 2)) * fr; F = a.random(4) * 6.28
+    def g(p): b = y + amp * np.sin(p[:, [0, 2]] @ D.T + F).sum(1) / 1.6; return np.maximum(f(p) - gr, (b - p[:, 1]) * .8)
+    g.cx = f.cx; return g
+
+
 class Peca:
     def __init__(s, nome, alvo=2500, passo=None, ao=0.35):
         s.nome, s.alvo, s.passo, s.ops, s.ao = nome, alvo, passo, [], ao

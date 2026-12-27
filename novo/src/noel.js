@@ -2,6 +2,7 @@
 // Quem entrega os seis presentes ganha a Roupa de Papai Noel; ela também se compra na barraca da Celeste.
 import * as THREE from 'three';
 import { altura } from './mapa.js';
+import { Lote } from './leveza.js';
 import { boneco, bonecoTinta, instancias } from './modelos.js';
 import { materialPano } from './materiais.js';
 import { cilindro } from './fisica.js';
@@ -20,7 +21,7 @@ export function criarNatal(J, H, { trav, enig, criar }) {
   // --- a vila do Noel ---
   const poe = (nome, x, z, ry, raio, alto, o = {}) => { const g = boneco(nome); g.position.set(x, altura(x, z) - .04, z); g.rotation.y = ry; g.scale.setScalar(o.e || 1); R.add(g); solidoBoneco(g, o); if (raio) cilindro(x, z, raio, g.position.y - 1, g.position.y + alto, { fina: true }); return g; };
   poe('casaNoel', -105.4, -75, .82, 3.1, 3.2); poe('arvoreNatal', -94, -79.5, 0, .9, 8); poe('bonecoNeve', -89.6, -57.4, .5, .75, 2.6); poe('bonecoNeve', -109.5, -64.5, 1.4, .6, 2.1, { e: .78 });
-  { const L = []; for (let i = 0; i < 26; i++) { const w = i / 26 * 6.283 + Math.sin(i * 7.1) * .1, r = 14.6 + Math.sin(i * 3.7) * 1.7, x = -98 + Math.cos(w) * r, z = -68 + Math.sin(w) * r, longe = (X, Z, d) => Math.hypot(x - X, z - Z) > d; if (altura(x, z) > 4.6 && longe(-86, -60, 5.5) && longe(-106.5, -55.5, 5) && longe(-105.4, -75, 6) && longe(-94, -79.5, 5) && longe(-90.4, -71.5, 4.5) && longe(-96, -57.5, 5) && longe(-89.6, -57.4, 2.5)) L.push({ x, y: altura(x, z) - .1, z, ry: i * 2.1, e: .72 + (Math.sin(i * 5.3) * .5 + .5) * .5 }); } const g = instancias('pinheiro', L); R.add(g); solidosDe(g); for (const q of L) cilindro(q.x, q.z, .45 * q.e, q.y - 1, q.y + 4 * q.e, { fina: true }); }
+  { const L = []; for (let i = 0; i < 26; i++) { const w = i / 26 * 6.283 + Math.sin(i * 7.1) * .1, r = 14.6 + Math.sin(i * 3.7) * 1.7, x = -98 + Math.cos(w) * r, z = -68 + Math.sin(w) * r, longe = (X, Z, d) => Math.hypot(x - X, z - Z) > d; if (altura(x, z) > 4.6 && longe(-86, -60, 5.5) && longe(-106.5, -55.5, 5) && longe(-105.4, -75, 6) && longe(-94, -79.5, 5) && longe(-90.4, -71.5, 4.5) && longe(-96, -57.5, 5) && longe(-89.6, -57.4, 2.5)) L.push({ x, y: altura(x, z) - .1, z, ry: i * 2.1, e: .72 + (Math.sin(i * 5.3) * .5 + .5) * .5 }); } const g = instancias('pinheiro', L); Lote.de(g, R); solidosDe(g); for (const q of L) cilindro(q.x, q.z, .45 * q.e, q.y - 1, q.y + 4 * q.e, { fina: true }); }
   for (const [n, x, z, ry, e] of [['presenteA', -96.6, -76.2, .3, .9], ['presenteB', -92.2, -76.4, 1.1, 1], ['presenteC', -94.6, -75.6, 2, .8], ['presenteA', -101.4, -76.9, .6, .7]]) poe(n, x, z, ry, .55 * e, .9 * e, { e });
   const noel = criar('noel', 'Noel', -98.6, -68.6, .95, 3);
   // --- presentes perdidos ---

@@ -1,4 +1,4 @@
-"""Todos os modelos esculpidos do jogo -> ../dados/modelos.bin + modelos.json
+"""Todos os modelos esculpidos do jogo -> ../esculturas/modelos.bin + modelos.json
 uso: python3 modelos.py [nome ...]   (sem nomes: todos; com nomes, os outros ficam como estão)"""
 import sys, json, os, pickle
 from multiprocessing import Pool
@@ -291,13 +291,73 @@ def cristal():  # cacho de cristal de céu, de onde caiu uma estrela
     ponta(0, 0, 4.6, .62, 4, -5, '#7fc8ff'); ponta(.75, .2, 2.9, .42, 6, -24, '#a99bff'); ponta(-.7, .1, 3.2, .44, -4, 20, '#9fe3ff'); ponta(.1, .75, 2.0, .34, 26, 4, '#c5b6ff'); ponta(-.1, -.7, 2.3, .36, -24, -4, '#8fd6ff')
     c.mais(onda(elip((0, .3, 0), (1.35, .42, 1.25)), .05, 2.4, 3), '#b9a6b8', .06, PEDRA, .5); return [c]
 
+MUSGO, MUSGO2 = '#7fa83e', '#5f8f38'
 @modelo
-def pedra1():
-    c = P('m', 900, ao=.6); c.mais(onda(elip((0, .35, 0), (.95, .62, .75)), .06, 2.4, 1), '#b9a6b8', .1, PEDRA, .5).mais(onda(elip((.75, .16, .35), (.45, .32, .4)), .04, 3, 2), '#a996ac', .12, PEDRA, .5); return [c]
+def pedra1():  # matacão lascado com musgo por cima e duas pedras menores encostadas
+    c = P('m', 1700, ao=.6); a = rocha((0, .34, 0), (1.02, .98, .86), 4, 15, .34, .045, (4, 0, 14)); b = rocha((.86, .14, .4), (.48, .46, .44), 9, 13, .34, .045, (0, 30, -12))
+    c.mais(onda(a, .02, 5, 1), '#a79da6', .03, PEDRA, .5).mais(onda(b, .012, 7, 2), '#948b96', .03, PEDRA, .5).mais(rocha((-.82, .06, .5), (.26, .2, .24), 3, 12), '#b7adb2', .02, PEDRA, .5)
+    c.mais(coberta(a, .96, .025, .34, 2.6, 5), MUSGO, .02).mais(coberta(b, .44, .02, .14, 5, 6), MUSGO2, .015); return [c]
 @modelo
-def pedra2():
-    c = P('m', 480, ao=.8); c.mais(onda(caixa((0, .9, 0), (.75, 1.15, .65), .3, (6, 20, 8)), .08, 1.8, 5), '#b3a0b6', .1, PEDRA, .45).mais(onda(elip((-.8, .3, .35), (.55, .48, .5)), .05, 3, 6), '#c4b2c2', .15, PEDRA, .5); return [c]
+def pedra2():  # lajes empilhadas, em pé
+    c = P('m', 1500, ao=.8); a = rocha((0, .8, 0), (.78, 1.42, .68), 21, 15, .32, .05, (6, 20, 8)); b = rocha((-.78, .26, .36), (.56, .52, .5), 8, 14, .3); d = rocha((.6, .2, -.42), (.5, .44, .46), 12, 13, .3)
+    c.mais(onda(a, .03, 3.4, 5), '#a69ca4', .03, PEDRA, .45).mais(onda(b, .015, 6, 6), '#b9afb4', .03, PEDRA, .5).mais(d, '#958c96', .03, PEDRA, .5)
+    c.mais(coberta(a, 1.86, .03, .4, 2.4, 2), MUSGO, .02).mais(coberta(b, .6, .03, .06, 5, 3), MUSGO2, .015); return [c]
+@modelo
+def pedrinhas():  # punhado de pedras soltas, para a beira dos caminhos
+    c = P('m', 620, passo=.02, ao=.3)
+    for i, (x, z, r) in enumerate(((0, 0, .2), (.3, .12, .13), (-.24, .2, .11), (.12, -.3, .15), (-.34, -.14, .08), (.44, -.18, .07), (-.06, .36, .07))): c.mais(rocha((x, r * .34, z), (r * 1.15, r * .8, r), i + 30, 12), ['#a79da6', '#bdb2b2', '#8f8792'][i % 3], .008, PEDRA, .6)
+    return [c]
+@modelo
+def toco():  # tronco cortado, com anéis, musgo e orelha-de-pau
+    c = P('m', 1500, ao=.5); c.mais(cone((0, .3, 0), .36, .44, .36, .05), '#8a5636', .05, MADEIRA, .9)
+    for i in range(6): t = i / 6 * 6.283 + .3; c.mais(caps((np.cos(t) * .3, .14, np.sin(t) * .3), (np.cos(t) * .74, -.08, np.sin(t) * .74), .14, .05), '#7a4a30', .1, MADEIRA, .9)
+    c.menos(cone((0, .68, 0), .04, .3, .3, .01), .02, '#e6bd84')
+    for r in (.23, .16, .09): c.tinta(toro((0, .645, 0), r, .012), '#b98552')
+    for x, y, z, r, h in ((.36, .42, .16, .15, '#ff8a4a'), (.4, .27, .02, .12, '#ffb067'), (.32, .55, .3, .1, '#ff9a5a')): c.mais(elip((x, y, z), (r, .035, r)), h, .012)
+    c.mais(coberta(cone((0, .3, 0), .36, .44, .36, .05), .5, .03, .16, 5, 4), MUSGO2, .02).menos(cone((0, .74, 0), .08, .32, .3, .01), .01); return [c]
+@modelo
+def cogumelos():  # três cogumelos de chapéu vermelho
+    c = P('m', 900, passo=.012, ao=.25)
+    for x, z, h, r, k in ((0, 0, .34, .19, '#e8483e'), (.2, .1, .22, .13, '#ff6a4a'), (-.15, .14, .16, .1, '#e8483e')):
+        c.mais(caps((x, -.03, z), (x * 1.05, h, z), .045 * r / .15, .03 * r / .15), '#fff0d8', .02); c.mais(elip((x * 1.05, h, z), (r, r * .62, r)), k, .012); c.menos(elip((x * 1.05, h - r * .5, z), (r * .86, r * .5, r * .86)), .02, '#ffe2c0')
+        for i in range(6): t = i * 2.4; q = .25 + .6 * (i / 6); c.tinta(elip((x * 1.05 + np.cos(t) * r * q, h + r * .62 * (1 - q * q) ** .5, z + np.sin(t) * r * q), r * .16), '#fff6ea')
+    return [c]
 
+@modelo
+def conchinhas():  # o que a maré deixa na areia: estrela-do-mar, búzio, conchas e um seixo
+    c = P('m', 1000, passo=.013, ao=.25); f = estrela5((0, .035, 0), .23, .05, (-90, 0, 12), .52, .03); c.mais(f, '#ff9d74', .01)
+    for i in range(5):
+        t = i * 1.2566 + 1.5708 + .21
+        for k in (.05, .1, .15): c.tinta(elip((np.cos(t) * k, .07, -np.sin(t) * k), .017), '#ffd9b0')
+    for i in range(6): r = .088 * .74 ** i; x = .3 + i * .048 * .9 ** i; c.mais(toro((x, .075 - i * .006, .2 - i * .02), r * .62, r * .5, (0, 24, 90)), '#fff0dc' if i % 2 else '#f3b48e', .014)
+    for x, z, g, k, k2 in ((-.3, .2, 20, '#ffd1c4', '#f29a94'), (-.16, .33, 130, '#fff3e2', '#e9c79c'), (.2, -.27, 250, '#e7d3f2', '#b99ad2')):
+        co, si = np.cos(np.radians(g)), np.sin(np.radians(g))
+        for i in range(5): a = (i - 2) * .42; u, w = np.sin(a) * .1, np.cos(a) * .1; c.mais(caps((x, .015, z), (x + u * co + w * si, .03, z - u * si + w * co), .02, .031), k if i % 2 else k2, .008)
+    c.mais(rocha((.02, .02, -.36), (.07, .045, .06), 7, 12), '#a79da6', .006, PEDRA, .5); return [c]
+@modelo
+def madeiraMar():  # galho grande que o mar trouxe, lavado de sol
+    c = P('m', 1300, ao=.4); k, k2 = '#c9b49a', '#b39c82'; c.mais(caps((-1.25, .16, .1), (-.2, .24, 0), .1, .17), k, .05, MADEIRA, 1).mais(caps((-.2, .24, 0), (1.15, .2, -.16), .17, .2), k, .06, MADEIRA, 1)
+    c.mais(caps((.1, .26, 0), (.62, .72, .3), .1, .045), k2, .07, MADEIRA, 1).mais(caps((.62, .72, .3), (.74, .98, .22), .045, .02), k2, .03, MADEIRA, 1).mais(caps((-.6, .22, .02), (-.95, .5, -.34), .07, .025), k2, .06, MADEIRA, 1)
+    for i in range(5): t = i * 1.2566 + .4; c.mais(caps((1.15, .2, -.16), (1.42 + .08 * (i % 2), max(.03, .2 + np.sin(t) * .3), -.18 + np.cos(t) * .32), .1, .03), k2, .07, MADEIRA, 1)
+    c.menos(caps((1.5, .22, -.2), (1.2, .2, -.17), .07, .05), .03, '#8a745e'); return [c]
+@modelo
+def capimPraia():  # moita de capim da beira da praia: folhas chatas que se dobram na ponta
+    c = P('m', 1500, passo=.016, ao=.4); r = np.random.default_rng(6)
+    for i in range(15):
+        t = i * 2.4 + r.uniform(-.2, .2); q = .14 + .5 * (i / 15) ** .8; h = .82 - .34 * (i / 15) + r.uniform(-.07, .07); d = np.array([np.cos(t), 0, np.sin(t)]); pt = lambda k: d * (.05 + q * k ** 1.9) + np.array([0, h * np.sin(min(1, k * .94) * 1.75) - .05, 0]); cs = ('#c3cc5e', '#dfe07c', '#f0e79a') if i % 2 else ('#a9c052', '#c9d468', '#e6e08a')
+        for j in range(5): c.mais(caps(pt(j / 5), pt((j + 1) / 5), .032 - .0052 * j, .027 - .0052 * j), cs[min(2, j // 2)], .006)
+    return [c]
+@modelo
+def samambaia():  # planta de mata, de folhas largas e dobradas no meio, para o pé das árvores e das pedras
+    c = P('m', 1500, passo=.018, ao=.5)
+    def folha_(t, L, alto, larg):
+        d = np.array([np.cos(t), 0, np.sin(t)]); l = np.array([-d[2], 0, d[0]]); y0 = lambda k: alto * np.sin(k * 2.3)
+        def f(p): u = p @ d; w = np.abs(p @ l); k = np.clip(u / L, 0, 1); W = .016 + larg * np.sin(np.pi * np.clip((k - .16) / .84, 0, 1) ** .75) * (1 - .16 * np.abs(np.sin(k * 15))); return np.maximum(np.maximum(w - W, np.abs(p[:, 1] - y0(k) - w * .42) - .014), np.maximum(u - L, -u)) * .62
+        f.cx = (d * L * .5 + np.array([0, alto * .5, 0]), L * .75); return f, [d * L * k + np.array([0, y0(k) + .012, 0]) for k in np.linspace(.05, .95, 6)]
+    for i in range(9):
+        a = i % 3; f, n = folha_(i * .698 + (.12 if a else 0), (.86, .7, .5)[a], (.34, .52, .7)[a], (.15, .14, .11)[a]); c.mais(f, ('#4fa54a', '#63b84c', '#86cf5a')[a], .008)
+        for q in range(5): c.tinta(caps(n[q], n[q + 1], .02), '#b7e07a')
+    return [c]
 @modelo
 def tronco():  # árvore: copa em cartões (código); aqui o tronco
     c = P('m', 560, ao=.6)
@@ -306,9 +366,10 @@ def tronco():  # árvore: copa em cartões (código); aqui o tronco
     return [c]
 @modelo
 def coqueiro():
-    c = P('m', 620, ao=.4)
-    pts = [(0, -.1, 0), (.15, 1.2, 0), (.45, 2.5, 0), (.95, 3.8, 0), (1.6, 4.9, 0)]
-    for i in range(4): c.mais(caps(pts[i], pts[i + 1], .25 - i * .035, .215 - i * .035), '#b98552', .06, LISTRA, 1.6)
+    c = P('m', 1700, ao=.35)
+    pts = [(0, -.1, 0), (.15, 1.2, 0), (.45, 2.5, 0), (.95, 3.8, 0), (1.6, 4.9, 0)]; cv = lambda t: np.array(pts[0]) * (1 - t) ** 3 + 3 * np.array((.1, 1.7, 0)) * t * (1 - t) ** 2 + 3 * np.array((.75, 3.5, 0)) * t * t * (1 - t) + np.array(pts[4]) * t ** 3
+    for i in range(14): a, b = cv(i / 14), cv((i + 1) / 14); r = .27 - .009 * i; c.mais(caps(a, b, r * .86, r * .98), '#b08a62' if i % 2 else '#a37c56', .02, MADEIRA, .9)  # as marcas das folhas que caíram
+    c.mais(elip((0, -.05, 0), (.46, .22, .46)), '#96704c', .14, MADEIRA, .9)
     for i in range(4): t = i * 1.57; c.mais(elip((1.6 + np.cos(t) * .2, 4.78, np.sin(t) * .2), .17), '#6b4226', .02)
     return [c]
 
@@ -333,18 +394,43 @@ def trono():  # rochedo de cristal onde Ravi guarda as estrelas roubadas: topo e
         D.mais(cone((np.cos(t + .45) * 2.7, .9, np.sin(t + .45) * 2.7), .75, .3, .03, .03, (np.sin(t + .45) * 14, 0, -np.cos(t + .45) * 14)), '#7fc8ff', .03)
     return [c, D]
 
+def gomos(p, cs, giro=0):
+    """corta a malha da copa nas divisas dos gomos: cada um fica com a cor dele até a costura"""
+    feita = p.malha; n = len(cs)
+    def malha():
+        m = feita(); F = m['F'].astype(int); K = [k for k in m if isinstance(m[k], np.ndarray) and k != 'F' and len(m[k]) == len(m['V'])]; A = {k: list(m[k]) for k in K}
+        for i in range(n // 2):
+            a = giro + i / n * 2 * np.pi; V = np.array(A['V']); d = V[:, 0] * -np.sin(a) + V[:, 2] * np.cos(a); d[np.abs(d) < 1e-5] = 1e-5; novo = {}; R = []
+            def meio(u, v):
+                q = (min(u, v), max(u, v))
+                if q not in novo:
+                    t = d[q[0]] / (d[q[0]] - d[q[1]]); novo[q] = len(A['V'])
+                    for k in K: x = np.asarray(A[k][q[0]]) * (1 - t) + np.asarray(A[k][q[1]]) * t if k != 'T' else A[k][q[0]]; A[k].append(x)
+                return novo[q]
+            for f in F:
+                s = d[f] > 0
+                if s.all() or not s.any(): R.append(f); continue
+                j = next(j for j in range(3) if s[j] != s[(j + 1) % 3] and s[j] != s[(j + 2) % 3]); u, v, w = f[j], f[(j + 1) % 3], f[(j + 2) % 3]; x, y = meio(u, v), meio(u, w); R += [(u, x, y), (x, v, w), (x, w, y)]
+            F = np.array(R)
+        A = {k: np.array(v) for k, v in A.items()}; V = A['V']; c = V[F].mean(1); r = np.hypot(c[:, 0], c[:, 2]); g = np.floor((np.arctan2(c[:, 2], c[:, 0]) - giro) / (2 * np.pi) * n).astype(int) % n
+        bola = np.min([np.linalg.norm(c - [np.cos(i / 16 * 6.283) * .8, .79, np.sin(i / 16 * 6.283) * .8], axis=1) for i in range(16)], 0) < .052; g[(c[:, 1] < .5) | (r < .05) | bola] = -1
+        U = {}; O = []; F2 = np.zeros_like(F)
+        for a, f in enumerate(F):
+            for b, v in enumerate(f): F2[a, b] = U.setdefault((v, g[a]), len(U))
+        ch = list(U); O = [v for v, _ in ch]; m.update({k: A[k][O] for k in K}); m['F'] = F2
+        for i, (v, q) in enumerate(ch):
+            if q >= 0: m['C'][i] = cor(cs[q])
+        m['N'] = m['N'] / np.linalg.norm(m['N'], axis=1, keepdims=True); return m
+    p.malha = malha; return p
+
 @modelo
 def sombrinha():  # sombrinha de frevo: cabo na origem, copa em cima
-    c = P('m', 2600, passo=.022, ao=.2)
+    c = P('m', 3400, passo=.02, ao=.2)
     c.mais(elip((0, .82, 0), (.86, .4, .86)), '#e0452f', .01).menos(elip((0, .74, 0), (.83, .41, .83)), .01).menos(caixa((0, .3, 0), (1.2, .5, 1.2), .01), .01)
     cs = ['#e0452f', '#ffc62e', '#2f7fb8', '#4fae7a']
-    for i in range(8):
-        a = (i + .5) / 8 * 360; n0 = rot(0, a - 22.5, 0) @ [1, 0, 0]; n1 = rot(0, a + 22.5, 0) @ [-1, 0, 0]
-        f = lambda p, n0=n0, n1=n1: np.maximum(np.maximum(-(p @ n0), -(p @ n1)), .55 - p[:, 1])
-        f.cx = (np.zeros(3), 1.); c.tinta(f, cs[i % 4], borda=.003)
     c.mais(caps((0, -.1, 0), (0, 1.15, 0), .026), '#fff6e0', .005).mais(elip((0, -.12, 0), .055), OURO, .01).mais(elip((0, 1.24, 0), .045), OURO, .01)
     for i in range(16): t = i / 16 * 6.283; c.mais(elip((np.cos(t) * .8, .79, np.sin(t) * .8), .035), '#fff6e0', .015)
-    c.mais(caps((0, .9, 0), (0, 1.2, 0), .02), OURO, .01); return [c]
+    c.mais(caps((0, .9, 0), (0, 1.2, 0), .02), OURO, .01); return [gomos(c, cs * 2)]
 
 @modelo
 def almofada():  # plataforma: 3 x 3 m, topo em y=0
@@ -768,7 +854,7 @@ def exportar(M, fazer, base='modelos', nomes=None):
     with Pool(4) as pool:
         for n, r in pool.imap_unordered(fazer, nomes): tudo[n] = r; print(n, sum(len(x['F']) for x in r), flush=True)
     tudo = {k: v for k, v in tudo.items() if k in M}; pickle.dump(tudo, open(cache, 'wb'))
-    bin_, json_ = os.path.join(aqui, f'../dados/{base}.bin'), os.path.join(aqui, f'../dados/{base}.json')
+    bin_, json_ = os.path.join(aqui, f'../esculturas/{base}.bin'), os.path.join(aqui, f'../esculturas/{base}.json')
     blob = bytearray(); idx = {}
     if set(M) - set(tudo):  # sem tudo no cache: aproveita o arquivo pronto e troca (no fim) só os pedidos
         idx = json.load(open(json_)); blob = bytearray(open(bin_, 'rb').read()); tudo = {n: tudo[n] for n in nomes}
@@ -780,7 +866,7 @@ def exportar(M, fazer, base='modelos', nomes=None):
             V = p['V'] - np.array(p['piv']); e = float(np.abs(V).max()); nv = len(V); v = np.zeros(nv, dtype=[('p', '<i2', 4), ('n', 'i1', 4), ('c', 'u1', 4), ('t', 'u1', 4)])
             v['p'][:, :3] = np.round(V / e * 32767); v['n'][:, :3] = np.round(p['N'] * 127)
             v['c'][:, :3] = np.round(np.sqrt(p['C']) * 255); v['c'][:, 3] = np.round(p['AO'] * 255)
-            v['t'][:, 0] = p['T'] % 20; v['t'][:, 2] = p['T'] // 20; v['t'][:, 1] = np.clip(np.round(p['E'] * 25), 0, 255)
+            T_ = p['T']; v['t'][:, 0] = np.where(T_ >= 100, T_ - 100, T_ % 20); v['t'][:, 2] = np.where(T_ >= 100, 0, T_ // 20); v['t'][:, 1] = np.clip(np.round(p['E'] * 25), 0, 255)
             while len(blob) % 4: blob += b'\0'
             o = len(blob); blob += v.tobytes(); oi = len(blob); blob += p['F'].astype('<u2').tobytes()
             idx[n].append(dict(n=p['nome'], o=o, v=nv, i=oi, f=len(p['F']) * 3, e=round(e, 5), p=[round(float(x), 4) for x in p['piv']]))

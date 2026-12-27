@@ -2,6 +2,7 @@
 // shader (nítido de perto) sobre a superfície esculpida da cabeça.
 import * as THREE from 'three';
 import { comum, GLSL_CEL } from './materiais.js';
+import { Boca } from './vozes.js';
 // alturas na pose de origem do esqueleto (m)
 export const ROSTOS = { // medidas da cabeça antes da escala de cartum (a escala vem com a malha)
   nara: { olho: [.074, 1.44, .066, .078], iris: '#e08a1e', pele: '#c08a70', cilio: 1, boca: [1.318, .062, .05], sob: ['#1c1024', 1.55, .042, .0095] },
@@ -31,11 +32,11 @@ const matOlho = u => comum(lisa(), s => { Object.assign(s.uniforms, u);
     .replace('void main() {', GLSL_CEL + '\nvoid main() {').replace('#include <opaque_fragment>', 'outgoingLight=mix(diffuseColor.rgb*1.02,chapado(diffuseColor.rgb,reflectedLight.directDiffuse,normal),gPele);\n#include <opaque_fragment>'); }, 'olho');
 const matBoca = u => { const m = comum(new THREE.MeshLambertMaterial({ transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }), s => { Object.assign(s.uniforms, u);
   s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\n varying vec2 vQ;').replace('#include <begin_vertex>', '#include <begin_vertex>\n vQ=uv;');
-  s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\n varying vec2 vQ; uniform float uAbre,uRiso,uTorta;')
-    .replace('#include <color_fragment>', `{ vec2 q=vQ; float px=fwidth(q.y)*1.3+.006; float w=.6+.2*uRiso-.2*uAbre*(1.-max(uRiso,0.)); float x=q.x/w, k=1.-x*x; float yc=uRiso*.42*x*x-uRiso*.14+uTorta*.2*x; float s=sqrt(max(k,0.));
-      float topo=yc+.03+uAbre*.24*s, fundo=yc-.03-uAbre*mix(.78,.62,max(uRiso,0.))*s; float d=min(topo-q.y,q.y-fundo); float cap=step(0.,k);
-      float dentro=smoothstep(-px,px,d-.02)*cap, labio=smoothstep(-px,px,d+.075)*smoothstep(-.14,-.06,k); float cov=smoothstep(.07+px,.07-px,abs(abs(q.x)-w)+max(abs(q.y-uRiso*.28-uTorta*.2*sign(x))-.09,0.)); labio=max(labio,cov*step(-.1,uRiso));
-      vec3 c=mix(vec3(.34,.03,.06),vec3(.13,.0,.03),smoothstep(-.4,.2,q.y)); c=mix(c,vec3(.95,.36,.40),smoothstep(px,-px,length((q-vec2(0.,fundo+.05))*vec2(.9,1.15))-.34)); c=mix(c,vec3(1.,.98,.95),smoothstep(-px,px,q.y-(topo-.07-.17*uAbre))*smoothstep(.18,.32,uAbre));
+  s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\n varying vec2 vQ; uniform float uAbre,uRiso,uTorta,uLarga;')
+    .replace('#include <color_fragment>', `{ vec2 q=vQ; float px=fwidth(q.y)*1.3+.006; float bico=max(-uLarga,0.), estica=max(uLarga,0.), uR=uRiso*(1.-.75*bico); float w=(.6+.2*uR-.2*uAbre*(1.-max(uR,0.)))*(1.-.44*bico+.16*estica); float x=q.x/w, k=1.-x*x; float yc=uR*.42*x*x-uR*.14+uTorta*.2*x; float s=sqrt(max(k,0.));
+      float topo=yc+.03+uAbre*(.24+.12*bico)*s, fundo=yc-.03-uAbre*mix(.78,.62,max(uR,0.))*(1.-.22*estica-.15*bico)*s; float d=min(topo-q.y,q.y-fundo); float cap=step(0.,k);
+      float dentro=smoothstep(-px,px,d-.02)*cap, labio=smoothstep(-px,px,d+.075)*smoothstep(-.14,-.06,k); float cov=smoothstep(.07+px,.07-px,abs(abs(q.x)-w)+max(abs(q.y-uR*.28-uTorta*.2*sign(x))-.09,0.)); labio=max(labio,cov*step(-.1,uR));
+      vec3 c=mix(vec3(.34,.03,.06),vec3(.13,.0,.03),smoothstep(-.4,.2,q.y)); c=mix(c,vec3(.95,.36,.40),smoothstep(px,-px,length((q-vec2(0.,fundo+.05))*vec2(.9,1.15))-.34)); c=mix(c,vec3(1.,.98,.95),smoothstep(-px,px,q.y-(topo-.07-(.17+.14*estica)*uAbre))*smoothstep(.18,.32,uAbre)*(1.-.85*bico));
       diffuseColor.rgb=mix(vec3(.012,.005,.018),c,dentro*smoothstep(.04,.14,uAbre)); diffuseColor.a=labio; }`)
     .replace('#include <opaque_fragment>', 'outgoingLight=diffuseColor.rgb;\n#include <opaque_fragment>'); }, 'boca'); return m; };
 const EMO = { // bravo, riso, susto, sobrancelha (altura), boca aberta
@@ -45,7 +46,7 @@ export class Rosto {
     const c = this.c = { ...ROSTOS[id], ...muda }, [ke, y0, dy] = geo.userData.escala, Y = y => y0 + (y - y0) * ke - dy, h = P.repouso.Head, V3 = THREE.Vector3; this.P = P; const pos = geo.attributes.position.array, ix = geo.index.array.subarray(0, geo.userData.cabeca);
     const sup = (x, y) => { let m = -9; x *= 100; y *= 100; for (let i = 0; i < ix.length; i += 3) { const a = ix[i] * 3, b = ix[i + 1] * 3, d = ix[i + 2] * 3; if (pos[a + 2] < 2) continue; const x0 = pos[a] - x, y0 = pos[a + 1] - y, x1 = pos[b] - x, y1 = pos[b + 1] - y, x2 = pos[d] - x, y2 = pos[d + 1] - y; if (Math.abs(x0) > 12 || Math.abs(y0) > 12) continue; const u = x1 * y2 - x2 * y1, v = x2 * y0 - x0 * y2, w = x0 * y1 - x1 * y0, s = u + v + w; if ((u >= 0 && v >= 0 && w >= 0 || u <= 0 && v <= 0 && w <= 0) && s) m = Math.max(m, (u * pos[a + 2] + v * pos[b + 2] + w * pos[d + 2]) / s); } return m / 100; };
     const X = .005, [dx, ey, rx, ry] = c.olho.map((v, i) => i === 1 ? Y(v) : v * ke), oy = ey; const lados = c.um ? [c.um] : [-1, 1];
-    this.u = { uOlhar: { value: new THREE.Vector2() }, uPisca: { value: 0 }, uBravo: { value: 0 }, uRiso: { value: .5 }, uSusto: { value: 0 }, uCilio: { value: c.cilio }, uIris: { value: new THREE.Color(c.iris) }, uPele: { value: new THREE.Color(c.pele) }, uAbre: { value: 0 }, uTorta: { value: 0 } };
+    this.u = { uOlhar: { value: new THREE.Vector2() }, uPisca: { value: 0 }, uBravo: { value: 0 }, uRiso: { value: .5 }, uSusto: { value: 0 }, uCilio: { value: c.cilio }, uIris: { value: new THREE.Color(c.iris) }, uPele: { value: new THREE.Color(c.pele) }, uAbre: { value: 0 }, uTorta: { value: 0 }, uLarga: { value: 0 } };
     const Po = [], T = [], La = [], I = [], n = 18; for (const l of lados) { const n0 = La.length; for (let j = 0; j <= n; j++) for (let i = 0; i <= n; i++) { const x = (i / n * 2 - 1) * 1.38, y = -1.15 + j / n * 2.7, r = x * x + y * y, px = X + l * dx + x * rx, py = oy + y * ry; let z = sup(px, py); if (z < 0) z = sup(X + l * dx + x * rx * .8, py); Po.push(px - h.x, py - h.y, z + .0016 + .004 * Math.max(0, 1 - r) - h.z); T.push(x, y); La.push(l); if (i < n && j < n) { const p = n0 + j * (n + 1) + i; I.push(p, p + 1, p + n + 2, p, p + n + 2, p + n + 1); } } }
     const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(Po, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(T, 2)); g.setAttribute('aLado', new THREE.Float32BufferAttribute(La, 1)); g.setIndex(I); g.computeVertexNormals();
     const olhos = new THREE.Mesh(g, matOlho(this.u)); olhos.receiveShadow = true; olhos.renderOrder = 1;
@@ -60,8 +61,9 @@ export class Rosto {
     const u = this.u; if (this.tEmo > 0 && (this.tEmo -= dt) <= 0) this.emo = null; const a = EMO[this.tEmo > 0 ? this.emo : base] || EMO.neutro, k = 1 - Math.exp(-14 * dt); for (let i = 0; i < 5; i++) this.v[i] += (a[i] - this.v[i]) * k;
     if ((this.tp -= dt) < 0) { this.pisca = 1; this.tp = Math.random() < .2 ? .22 : 1.6 + Math.random() * 3.4; } this.pisca = Math.max(0, this.pisca - dt * 6.5); u.uPisca.value = Math.sin(Math.min(1, this.pisca) * 3.1416) ** .7 * .999 || 0;
     if (olhar) this.alvoOlho.set(Math.max(-1, Math.min(1, olhar[0])), Math.max(-1, Math.min(1, olhar[1]))); else if ((this.tOlho -= dt) < 0) { this.tOlho = .7 + Math.random() * 2; this.alvoOlho.set((Math.random() - .5) * 1.1, (Math.random() - .4) * .5); } u.uOlhar.value.lerp(this.alvoOlho, 1 - Math.exp(-18 * dt));
-    this.fala += ((falando ? .35 + .5 * Math.abs(Math.sin(t * 13) * Math.sin(t * 7.3 + 1)) : 0) - this.fala) * (1 - Math.exp(-26 * dt));
-    u.uBravo.value = this.v[0]; u.uRiso.value = this.v[1]; u.uSusto.value = this.v[2]; u.uAbre.value = Math.max(this.v[4], this.fala);
-    for (const s of this.sob) { s.position.y = s.userData.y + this.v[3] * .026 + (falando ? Math.sin(t * 5) * .003 : 0); s.rotation.z = s.userData.l * (this.v[0] * .5 - .17); }
+    // com voz gravada, a boca segue o desenho de cada som; sem voz, abre e fecha no ritmo
+    const voz = falando && Boca.dur > 0; this.voz = (this.voz || 0) + ((voz ? 1 : 0) - (this.voz || 0)) * (1 - Math.exp(-22 * dt)); this.fala += ((falando && !voz ? .35 + .5 * Math.abs(Math.sin(t * 13) * Math.sin(t * 7.3 + 1)) : 0) - this.fala) * (1 - Math.exp(-26 * dt));
+    u.uBravo.value = this.v[0]; u.uRiso.value = this.v[1] * (1 - .35 * this.voz); u.uSusto.value = this.v[2]; const solto = Math.max(this.v[4], this.fala); u.uAbre.value = voz ? solto * (1 - this.voz) + Boca.abre * this.voz : solto * (1 - this.voz); u.uLarga.value = voz ? Boca.larga : u.uLarga.value * Math.exp(-12 * dt); const forca = voz ? Boca.forca : 0;
+    for (const s of this.sob) { s.position.y = s.userData.y + this.v[3] * .026 + (voz ? forca * .011 : falando ? Math.sin(t * 5) * .003 : 0); s.rotation.z = s.userData.l * (this.v[0] * .5 - .17); }
   }
 }
