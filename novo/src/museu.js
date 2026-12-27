@@ -49,7 +49,7 @@ const FALTA = [['Amanhecer. A mesa está posta, e o prato está vazio.', 'pao'],
 export function criarMuseu(J) {
   const R = J.cenaRaiz, h = J.heroi, M = J.M, H = { atores: {}, rec: {}, etapa: 0, salas: { estrelas: 0, vozes: 0, letras: 0 }, voz: [0, 0, 0], letra: [0, 0, 0], posto: [0, 0, 0, 0], segundos: 0, conchas: 0, luas: 0, itens: [], npcs: {}, baus: [], tempo: 0, quedas: 0, roupas: ['lilas'], roupa: 'lilas', visual: {}, tem: {}, compras: {}, estrelas: {}, base: {} };
   const N = criarNevoa(J), S = criarRastro(J), C = criarCoisas(J, H), { concha, linhaF, bau, abrir } = C, usaveis = []; H.maisUsos = L => usaveis.push(...L); H.usaveis = usaveis; N.canto.tem = S.tem = true; N.canto.espera = 3.2;
-  const Q = H.horas = criarHoras(J, H); H.maisUsos(Q.usar); H.podeVirar = () => H.etapa >= 1 && H.etapa !== 7;
+  const Q = H.horas = criarHoras(J, H); H.podeVirar = () => H.etapa >= 1 && H.etapa !== 7;
   const longe = (x, z) => Math.hypot(h.p.x - x, h.p.z - z), na = (k, folga = 0) => longe(SALAS[k][0], SALAS[k][1]) < SALAS[k][2] + folga && h.p.y > SALAS[k][3] - 4, conta = o => Object.values(o).filter(Boolean).length, conversa = H.conversa = (id, depois) => J.hud.dialogo(F[id], () => depois?.());
   const [EX, EZ] = SALAS.estrelas, [VX, VZ] = SALAS.vozes, [LX, LZ] = SALAS.letras, [CX, CZ] = SALAS.cidade, [AX, AZ, , AY] = SALAS.arena, [DX, DZ] = SALAS.dia;
   // --- quem veio junto ---

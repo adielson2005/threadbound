@@ -3,7 +3,7 @@
   "nara": "Oi, gente. Eu sou a Nara, detetive de verdade. De repente o céu apagou, e eu disse: de noite ou de dia, eu vou atrás de cada estrela.",
   "bento": "Te achei! Corri de verdade, a tarde inteira! Olha, escrevi teu nome de caneta. Tá vendo? Que dia, gente!",
   "celeste": "Senta pertinho de mim, meu bem. De tarde a gente esquece de tudo, mas do cheiro de café eu nunca me despedi.",
-  "nonato": "Eu já vi muito mar nesta vida, menina. Mar bravo, mar manso, mar que canta.",
+  "nonato": "Gente, eu já vi tempestade de todo tipo! Um dia o mar me disse: volta de tarde, velho, que hoje é dia de peixe.",
   "jatoba": "Bom dia, bom dia! Trato desta árvore de verdade, desde antigamente. A gente rega de tarde.",
   "ravi": "Você não entende. De noite eu gritei o nome dela, e ninguém respondeu. Todo mundo esquece. A gente sempre esquece.",
   "marilu": "Bom dia, gente! De manhã eu canto bem forte, de tarde eu canto diferente, e de noite eu canto pra lua!",
@@ -27,7 +27,8 @@
   "ilma": "Eu estou aqui embaixo, onde a luz não chega. Canta mais uma vez o meu nome, bem baixinho, que eu ainda consigo ouvir.",
   "criada": "Oi, gente! Cheguei hoje de tarde e já tô com saudade de ir embora. Que vista linda, de verdade!",
   "criado": "Eu cheguei hoje aqui na vila e já gostei de todo mundo. Tem vento, tem festa, e a vista é a coisa mais linda.",
-  "narrador": "Em Maré Alta, toda criança nasce com uma estrela só sua, lá no céu. Enquanto ela brilha, a gente é lembrado."
+  "narrador": "Em Maré Alta, toda criança nasce com uma estrela só sua, lá no céu. Enquanto ela brilha, a gente é lembrado.",
+  "aurora": "Bem-vinda ao museu. Aqui dentro, nada envelhece de verdade. De tarde a gente perde tanta coisa, e de noite ninguém devolve."
  },
  "quem": {
   "Nara": "nara",
@@ -65,6 +66,7 @@
   "Voz Grave": "damiao",
   "Voz do Meio": "anaflor",
   "Voz Aguda": "nina",
-  "Aurora": "ilma"
+  "Aurora": "aurora",
+  "Etiqueta": "aurora"
  }
 }
