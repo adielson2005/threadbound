@@ -212,10 +212,10 @@ A cidade se chama **Maré Alta**. Lugares: Praça do Cochicho, Praia da Chegada,
 
 Toda fala, grito e legenda tem voz. As vozes são inventadas (nenhuma é de pessoa real) e gravadas antes, com o Qwen3-TTS (licença Apache 2.0), uma para cada personagem; o narrador é o mesmo do filme. O jogo não gera voz na hora.
 
-- **Pacotes:** `dados/voz1.bin` a `voz3.bin` (MP3 emendados, um por capítulo) e `dados/vozes.json`, que diz onde cada frase começa, quanto dura e o desenho da boca, 30 por segundo. `vozes.js` baixa o pacote do capítulo depois que o jogo abre; sem ele, volta o som de fala antigo.
+- **Pacotes:** `dados/voz1.mp3` a `voz3.mp3` (as frases emendadas, um por capítulo) e `dados/vozes.json`, que diz onde cada frase começa, quanto dura e o desenho da boca, 30 por segundo. `vozes.js` baixa o pacote do capítulo depois que o jogo abre; sem ele, volta o som de fala antigo.
 - **Boca:** `ferramentas/vozes/empacota.py` reconhece os sons de cada gravação (wav2vec2) e transforma em abertura e largura: "a" abre, "i" estica, "u" faz bico, "m", "b" e "p" fecham. O texto na tela anda no ritmo da voz.
 - **Mudou uma fala?** A chave da gravação é o personagem mais o texto exato. Texto novo fica sem voz até rodar de novo `grava.py` (só grava o que falta) e `empacota.py`. As vozes de referência estão em `ferramentas/vozes/`.
-- Na página única as vozes não vão dentro do arquivo: `voz*.bin` e `vozes.json` ficam ao lado dela.
+- Na página única as vozes não vão dentro do arquivo: `voz*.mp3` e `vozes.json` ficam ao lado dela.
 
 ## Desempenho
 

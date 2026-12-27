@@ -10,7 +10,7 @@ export const duracao = (q, t) => { const l = linha(q, t); return l && saidaVoz()
 // as frases vêm na ordem da história: dá para falar as primeiras antes de o pacote terminar de chegar
 export async function baixarVozes(pasta) {
   if (ix || navigator.connection?.saveData) return;
-  try { const r = await fetch(new URL('vozes.json', pasta)); if (!r.ok) return; const j = (await r.json())[CAP]; const b = await fetch(new URL(`voz${CAP}.bin`, pasta)); if (!b.ok) return; const d = new Uint8Array(j.n); ix = j.f; D = d;
+  try { const r = await fetch(new URL('vozes.json', pasta)); if (!r.ok) return; const j = (await r.json())[CAP]; const b = await fetch(new URL(`voz${CAP}.mp3`, pasta)); if (!b.ok) return; const d = new Uint8Array(j.n); ix = j.f; D = d;
     if (b.body) { const l = b.body.getReader(); for (;;) { const { done, value } = await l.read(); if (done) break; d.set(value.subarray(0, d.length - chegou), chegou); chegou = Math.min(d.length, chegou + value.length); } } else { d.set(new Uint8Array(await b.arrayBuffer())); chegou = d.length; }
   } catch (e) { console.info('vozes: ' + e.message); } }
 const abrir = (q, t) => { const l = linha(q, t), s = saidaVoz(); if (!l || !s || chegou < l[0] + l[1]) return null; const k = chave(q, t); let p = prontas.get(k); if (!p) { p = s.c.decodeAudioData(D.slice(l[0], l[0] + l[1]).buffer).catch(() => null); prontas.set(k, p); if (prontas.size > 14) prontas.delete(prontas.keys().next().value); } return p; };

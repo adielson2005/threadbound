@@ -64,6 +64,10 @@ export function montarRecife({ cena, M, L, por, cilindro, caixa, cai, rnd, folha
   const longe = []; for (const n in raso) longe.push(Lote.de(instancias(n, raso[n], PANO), cena, false));
   M.animar.push(() => { for (const l of longe) l.alc = M.longe ? 66 : 48; });
   for (const [x, z, y, e] of [[-210, -120, -5, 28], [220, -60, -4, 26], [-240, 90, -4, 27], [180, 170, -5, 24], [60, -300, 4, 34], [-110, -280, -4, 26]]) poe('ilhaLonge', { x, z, y, ry: x, e });
+  // areia das ilhas: conchas, tufos de capim e troncos que o mar largou
+  const praia = (n, qt, d, y0, y1, f) => { const F = []; for (let i = 0; i < 3000 && F.length < qt; i++) { const x = rnd(-116, 98), z = rnd(-60, 92), y = altura(x, z); if (y < y0 || y > y1 || caminho(x, z) > .1 || Math.abs(altura(x + .8, z) - altura(x - .8, z)) + Math.abs(altura(x, z + .8) - altura(x, z - .8)) > .55 || F.some(q => Math.hypot(q[0] - x, q[1] - z) < d) || coq.some(q => Math.hypot(q.x - x, q.z - z) < 1)) continue; F.push([x, z]); f(x, z); } };
+  praia('conchinhas', 40, 3.4, .5, 2.4, (x, z) => por('conchinhas', x, z, { ry: rnd(0, 6), e: rnd(.85, 1.4), dy: -.012 })); praia('capimPraia', 34, 2.6, 1.1, 3.4, (x, z) => { por('capimPraia', x, z, { ry: rnd(0, 6), e: rnd(.7, 1.2), dy: -.05 }); if (x > z) por('capimPraia', x + .7, z + .4, { ry: x, e: rnd(.5, .8), dy: -.05 }); });
+  praia('madeiraMar', 5, 30, .5, 1.8, (x, z) => { if (Math.hypot(x, z - 76) < 10) return; const ry = rnd(0, 6), q = por('madeiraMar', x, z, { ry, e: rnd(.95, 1.25), dy: -.08 }); caixa(x, z, 1.2, .24, ry, q.y - .4, q.y + .4); });
   return { casas: [], arv: [] };
 }
 // peças do recife que a heroína atravessa sem bater
