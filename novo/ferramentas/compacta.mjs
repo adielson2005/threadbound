@@ -1,7 +1,7 @@
 // Último passo dos modelos: esculturas/*.bin (como saíram das ferramentas) -> dados/*.bin (o que o jogo baixa).
 // Para cada peça: cria versões com menos triângulos para ver de longe, arruma a ordem dos vértices para a
 // placa de vídeo e compacta com o meshoptimizer (github.com/zeux/meshoptimizer, licença MIT).
-// uso: node compacta.mjs <pasta do meshoptimizer/js>
+// uso: node compacta.mjs <pasta do meshoptimizer/js> [modelos recife sertao museu bonecos pecas]
 import fs from 'fs'; import path from 'path'; import { pathToFileURL, fileURLToPath } from 'url';
 const lib = n => import(pathToFileURL(path.join(path.resolve(process.argv[2]), n))), [{ MeshoptEncoder: E }, { MeshoptSimplifier: S }] = await Promise.all([lib('meshopt_encoder.js'), lib('meshopt_simplifier.js')]); await Promise.all([E.ready, S.ready]);
 const AQUI = path.dirname(fileURLToPath(import.meta.url)), DE = path.join(AQUI, '../esculturas/'), PARA = path.join(AQUI, '../dados/'), BITS = 13; // 13 bits por eixo: menos de um milímetro
@@ -25,4 +25,4 @@ function compacta(arq, passo, longe) {
   for (const n in ix) novo[n] = n === '_' ? ix[n] : Array.isArray(ix[n]) ? ix[n].map(peca) : peca(ix[n]);
   fs.writeFileSync(PARA + arq + '.bin', Buffer.concat(partes)); fs.writeFileSync(PARA + arq + '.json', JSON.stringify(novo)); console.log(arq.padEnd(8), (bin.length / 1e6).toFixed(2), '->', (tam / 1e6).toFixed(2) + ' MB, triângulos', T.map(t => t | 0).join(' / '));
 }
-compacta('modelos', 20, true); compacta('recife', 20, true); compacta('sertao', 20, true); compacta('bonecos', 28, false); compacta('pecas', 28, false);
+const TUDO = [["modelos", 20, true], ["recife", 20, true], ["sertao", 20, true], ["museu", 20, true], ["bonecos", 28, false], ["pecas", 28, false]], so = process.argv.slice(3); for (const q of TUDO) if (!so.length || so.includes(q[0])) compacta(...q); // depois da pasta, os nomes de quem refazer

@@ -61,7 +61,7 @@ export function criarHeroi(J) {
   h.passo = (dt, e) => {
     for (const k of ['coiote', 'guardaPulo', 'tCombo', 'recDash', 'inv', 'preso', 'tAncora', 'filaGolpe']) h[k] = Math.max(0, (h[k] || 0) - dt);
     if (h.morta) { e = { x: 0, z: 0 }; h.trilho = null; } h.tombo = Math.max(0, (h.tombo || 0) - dt); if (h.trilho) { deslizar(dt, e); return; } const Ag = molhar(dt, e);
-    if (e.pulo) h.guardaPulo = FIS.guarda; if (e.golpe && h.temEspada) h.filaGolpe = .22; if (e.canto && J.rastro && h.preso <= 0) J.rastro.riscar(); if (!e.segura) h.segura = false;
+    if (e.pulo) h.guardaPulo = FIS.guarda; if (e.golpe && h.temEspada) h.filaGolpe = .22; if (e.canto && J.rastro && h.preso <= 0) { if (!J.nevoa || !h.noChao && J.H.temLetra()) J.rastro.riscar(); else J.nevoa.cantar(); } if (!e.segura) h.segura = false;
     const mx = e.x || 0, mz = e.z || 0, m = Math.min(1, Math.hypot(mx, mz)), sy = Math.sin(J.cam.yaw), cy = Math.cos(J.cam.yaw), wx = mz * sy - mx * cy, wz = mz * cy + mx * sy; // direção no mundo
     const livre = h.preso <= 0 && !h.morta; h.rola = Math.max(0, h.rola - dt); h.freada = Math.max(0, h.freada - dt);
     if (h.sobe) { const q = h.sobe; q.t += dt; const k = Math.min(1, q.t / q.T), v = Math.min(1, k * 1.7), f = cl((k - .4) / .6, 0, 1); h.p.set(q.de.x + (q.x - q.de.x) * f * f, q.de.y + (q.y - q.de.y) * (1 - (1 - v) ** 2), q.de.z + (q.z - q.de.z) * f * f); h.yaw = giraPara(h.yaw, h.alvoYaw, 1 - Math.exp(-18 * dt)); h.tAr = 0; if (k >= 1 || h.morta) { h.sobe = null; h.noChao = true; h.formaChao = null; h.v.set(Math.sin(h.alvoYaw) * 3 * m, 0, Math.cos(h.alvoYaw) * 3 * m); } else if (h.guardaPulo > 0 && k > .45) { h.sobe = null; h.coiote = .1; h.p.set(q.x, q.y, q.z); pular(); } if (h.sobe) return; }

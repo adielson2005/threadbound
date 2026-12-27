@@ -96,7 +96,7 @@ function mundo(m, s) {
    #include <lights_lambert_fragment>`).replace('#include <lights_fragment_end>', '#include <lights_fragment_end>\n lampW=lampioes(pW,nW); reflectedLight.indirectDiffuse+=diffuseColor.rgb*lampW*.42;' + (volta ? ' voltaChao(pW,nW,diffuseColor.rgb,reflectedLight.directDiffuse,reflectedLight.indirectDiffuse);' : ''));
 }
 // sombra das nuvens passando devagar por cima de tudo
-const GLSL_NUVEM = `{ vec2 pN=(cameraPosition+vMundoF).xz*.0068+uTempoN*vec2(.0021,.0008); float nN=texture2D(tNuvem,pN).r*.8+texture2D(tNuvem,pN*3.1).r*.2; reflectedLight.directDiffuse*=mix(vec3(1.),vec3(.52,.55,.66),smoothstep(.53,.62,nN)*(1.-uNoite)); }`;
+const GLSL_NUVEM = CAP === 4 ? /* a luz da água dançando em cima de tudo */ `{ vec2 pN=(cameraPosition+vMundoF).xz*.30, tN=uTempoN*vec2(.030,.022); float aN=texture2D(tNuvem,pN*.13+tN*.5).r, bN=texture2D(tNuvem,pN*.13-tN*.42+.37).r, cN=texture2D(tNuvem,pN*.31-tN.yx*.9).r, dN=texture2D(tNuvem,pN*.31+tN*.8+.21).r; float k=pow(clamp(1.-abs(aN-bN)*9.,0.,1.),2.2)+.6*pow(clamp(1.-abs(cN-dN)*8.,0.,1.),2.); reflectedLight.directDiffuse*=mix(.84+k*.62,.92+k*.3,uNoite); }` : `{ vec2 pN=(cameraPosition+vMundoF).xz*.0068+uTempoN*vec2(.0021,.0008); float nN=texture2D(tNuvem,pN).r*.8+texture2D(tNuvem,pN*3.1).r*.2; reflectedLight.directDiffuse*=mix(vec3(1.),vec3(.52,.55,.66),smoothstep(.53,.62,nN)*(1.-uNoite)); }`;
 export const GLSL_CONTRALUZ = `{ float nv=clamp(1.-dot(normal,normalize(vViewPosition)),0.,1.); vec3 cima=(vec4(normal,0.)*viewMatrix).xyz; outgoingLight+=diffuseColor.rgb*pow(nv,2.6)*(.25+.75*saturate(cima.y*.5+.6))*vec3(.62,.72,.85)*uContra; }`;
 // lustro: brilho do sol e reflexo do céu, mais forte em vinil, louça e verniz do que em pano
 export const GLSL_LUSTRO_F = `

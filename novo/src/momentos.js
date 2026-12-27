@@ -10,7 +10,7 @@ export const PARTES_DIA = [['Amanhecer', 4.9, 6.1], ['Dia', 7.4, 10], ['Anoitece
 export const parteDe = h => { let i = 3; PARTES_DIA.forEach((p, k) => { if (h >= p[1]) i = k; }); return i; };
 export function criarMomentos(J) {
   const h = J.heroi, T = J.T, H = J.H, W = J.momentos = { giro: null }; let antes = parteDe(T.hora), tG = 0;
-  const DIZ = [() => ['Amanhecendo', CAP === 1 ? 'O sol sobe pela beira do céu.' : CAP === 2 ? 'O mar acorda antes de todo mundo.' : 'A poeira fica dourada.'], null, () => ['Anoitecendo', CAP === 1 ? 'As lanternas estão acendendo.' : CAP === 2 ? 'A água vai ficando cor de laranja.' : 'O chão ainda está quente do sol.'], () => ['Noite', T.ceuAceso ? 'O céu está cheio.' : 'Nenhuma estrela lá em cima.']];
+  const DIZ = [() => ['Amanhecendo', CAP === 1 ? 'O sol sobe pela beira do céu.' : CAP === 2 ? 'O mar acorda antes de todo mundo.' : CAP === 4 ? 'As flores de coral abriram.' : 'A poeira fica dourada.'], null, () => ['Anoitecendo', CAP === 1 ? 'As lanternas estão acendendo.' : CAP === 2 ? 'A água vai ficando cor de laranja.' : 'O chão ainda está quente do sol.'], () => ['Noite', T.ceuAceso ? 'O céu está cheio.' : 'Nenhuma estrela lá em cima.']];
   // --- bancos ---
   const levanta = () => { h.montada = null; const b = W.banco; if (b) h.ir(b.x + Math.sin(b.ry) * .95, b.z + Math.cos(b.ry) * .95, b.ry, b.y + .1); W.banco = null; };
   const passar = (b, i) => {
@@ -25,7 +25,7 @@ export function criarMomentos(J) {
   W.usar = (J.M.bancos || []).map((q, i) => { const b = { ...q, g: { position: V(q.x, q.y, q.z) }, nome: 'banco' + i, r: 1.7, rot: 'Sentar' }; b.se = () => !J.emLuta && !T.parado && H.etapa !== 7 && !J.C2?.naMao && !h.montada; b.fazer = () => sentar(b); return b; }); H.maisUsos(W.usar);
   W.passo = dt => {
     if (CAP === 1 && J.estado === 'jogo' && h.p.y < -2.6 && beira(h.p.x, h.p.z) < 0) { som('nuvem'); J.E.solta(q.copy(h.p), 26, { cor: ['#fff', '#e6eeff'], v: 4, up: 5, e: .7, g: 2, T: 1 }); J.renascer(); J.hud.dica('Caiu da beira do céu! Uma nuvem trouxe você de volta.'); }
-    if (W.giro) { const g = W.giro; g.t += dt; const k = cl(g.t / g.dura, 0, 1), s = k * k * (3 - 2 * k); T.hora = (g.de + (g.ate - g.de) * s) % 24; if (k >= 1) W.giro = null; return; }
+    if (T.parado) { antes = parteDe(T.hora); return; } if (W.giro) { const g = W.giro; g.t += dt; const k = cl(g.t / g.dura, 0, 1), s = k * k * (3 - 2 * k); T.hora = (g.de + (g.ate - g.de) * s) % 24; if (k >= 1) W.giro = null; return; }
     const i = parteDe(T.hora); if (i === antes) return; const veio = i === (antes + 1) % 4; antes = i; if (!veio || J.estado !== 'jogo' || J.emLuta || J.chefe.ativo || J.desastre?.ativo || !H.etapa) return;
     const d = DIZ[i]?.(); if (d) J.hud.momento(i, ...d); if (i === 0) som('galo'); if (i === 2) som('cigarra'); if (i === 3) som('coruja'); };
   return W;
