@@ -223,7 +223,7 @@ Toda fala, grito e legenda tem voz (menos o bode Farofa, que só berra). As voze
 
 ## Pacotes
 
-Todos levam os mesmos arquivos do jogo (`ferramentas/juntar-www.sh`) e funcionam sem internet. Diferente do site, levam as texturas de 1024 pontos e o filme da história em 1080p, e por isso passam de 90 MB.
+Todos levam os mesmos arquivos do jogo (`ferramentas/juntar-www.sh`) e funcionam sem internet. Diferente do site, levam as texturas de 1024 pontos e o filme da história em 1080p, e por isso passam de 110 MB.
 
 | Onde | Como gerar | Sai em |
 |---|---|---|
