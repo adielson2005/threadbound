@@ -1,5 +1,6 @@
-# Monta e testa o jogo para Windows e iPhone. Os arquivos vão para um rascunho de release, que só quem é dono do
-# repositório enxerga: nada fica aberto para baixar. O APK é feito fora daqui, porque a assinatura dele é secreta.
+# Monta e testa o jogo para Windows e iPhone. Os arquivos vão para a release pacotes-2.0, que nasce como rascunho (só
+# o dono do repositório enxerga). Se o dono já publicou, rodar de novo troca os arquivos que o público baixa.
+# O APK é feito fora daqui, porque a assinatura dele é secreta.
 name: Pacotes (Windows e iPhone)
 on:
   workflow_dispatch: # só quando o dono do repositório mandar, na aba Actions
