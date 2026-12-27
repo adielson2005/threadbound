@@ -1,4 +1,4 @@
-// Quem Lembra de Nara? no iPhone e no iPad. O jogo é uma página web (three.js, módulos ES): os arquivos saem de um
+// Quem Roubou a Noite? no iPhone e no iPad. O jogo é uma página web (three.js, módulos ES): os arquivos saem de um
 // endereço próprio do aplicativo (jogo://nara), lidos de dentro dele. Nada vem da internet.
 #import <UIKit/UIKit.h>
 #import <WebKit/WebKit.h>

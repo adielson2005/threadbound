@@ -86,7 +86,7 @@ public class MainActivity extends Activity {
             try {
                 byte[] b = Base64.decode(base64, Base64.DEFAULT);
                 Bitmap img = BitmapFactory.decodeByteArray(b, 0, b.length);
-                return img != null && MediaStore.Images.Media.insertImage(getContentResolver(), img, "Maré Alta", "Quem Lembra de Nara?") != null;
+                return img != null && MediaStore.Images.Media.insertImage(getContentResolver(), img, "Vagalume", "Quem Roubou a Noite?") != null;
             } catch (Exception e) { return false; }
         }
     }

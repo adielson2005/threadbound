@@ -8,9 +8,9 @@ def chave(q,t):
     s=''; n=x
     while n: n,r=divmod(n,36); s='0123456789abcdefghijklmnopqrstuvwxyz'[r]+s
     return s or '0'
-NOMES={'nara','ravi','ilma','damião','dandara','jatobá','joaquim','tonho','biu','nonato','celeste','iracema','téo'}
+NOMES={'nara','vico','filó','aurora','juca','anselmo','noronha','abelardo','falena','soneca','betânia','firmino','tuca','recife','vagalume'}
 def fala(t):
-    t=t.replace('"','').replace('Naaa... ra','Naaa-ra').replace('Na... ra','Na, ra').replace('T... O... Tonho. TONHO!','Tê... ó... Tonho. Tonho!').replace('TUM tum TUM!','Tum, tum, tum!').replace('Dan... DANDARA!','Dan... Dandara!').replace('Z, E, F, A.','Zê, é, éfe, á.').replace('Na, ra...','Na... ra...').strip(' ')
+    t=t.replace('"','').replace('nº','número').replace('Lá, lá, LÁ!','Lá, lá, lá!').replace('Fir... mi... FIRMINO!','Fir, mi... Firmino!').replace('Be... tâ... nia. BETÂNIA!','Be, tâ, nia... Betânia!').replace('Tu... ca. TUCA!','Tu, ca... Tuca!').replace('Tum, tum... ai,','Tum, tum! Ai,').replace('Tim, tim, tim.','Tim, tim, tim!').replace('N, A, R... Nara.','Ene, á, erre... Nara.').replace('N. A. R.','Ene. Á. Erre.').replace('Nar... NARA!','Nar... Nara!').replace('Fiu, fiu.','Fíu, fíu.').replace('Béééé.','Bééé.').strip(' ')
     t=t if t[-1:] in '.!?' else t+'.'
     def baixa(m):
         w=m[0]; l=w.lower(); return l.capitalize() if l in NOMES else l

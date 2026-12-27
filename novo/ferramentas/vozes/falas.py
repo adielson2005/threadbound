@@ -7,8 +7,8 @@ def por(cap,q,t,onde):
     t=limpa(t); k=(cap,q,t)
     if k in vistos: return
     vistos.add(k); L.append({'cap':cap,'q':q,'t':t,'de':onde})
-CAP={'historia':1,'recife':2,'sertao':3,'chegada':1,'noel':1,'cadernos':0,'recados':0,'povo':1,'extras':0}
-QUEM="Nara|Zefa|Celeste|Bento|Nonato|Ravi|Jatobá|Marilu|Noel|Lembrança|Moço da Viola|Tonho|Moça do Pote|Quitéria|Menino do Bode|Biu|Voz do poço|Voz do mar|Damião|Dico|Coro|Rainha Mariposa|Socorro|Voz Grave|Voz do Meio|Voz Aguda|Nina|Ana Flor|Estopa|Papai Noel"
+CAP={'historia':1,'recife':2,'sertao':3,'chegada':1,'noel':1,'cadernos':0,'recados':0,'povo':1,'extras':0,'pistas':9}
+QUEM="Nara|Narrador|Folha|Cota|Filó|Noronha|Osvaldo|Juca|Seu Tião|Jussara|Moema|Guto|Criada|Criado|Vico|Jaci|Anselmo|Abelardo|Noel|Bebel|Coro|Falena|Zeca|Coralina|Nilda|Moço da Viola|Firmino|Moça do Pote|Betânia|Menino do Bode|Tuca|Voz do poço|Voz Grave|Voz do Meio|Voz Aguda|Aurora"
 for f in sorted(glob.glob(S+'*.js')):
     n=f.split('/')[-1][:-3]; s=open(f).read()
     for m in re.finditer(r"\[\s*'("+QUEM+r")'\s*,\s*(['`])((?:(?!\2)[^\\\n]|\\.)+)\2",s): por(CAP.get(n,0),m[1],m[3],n)
@@ -26,7 +26,7 @@ h=open(S+'historia.js').read(); m=re.search(r"const EM_CASA = \{(.*?)\};",h,re.S
 for q,t in re.findall(r"'([^']+)': '((?:[^'\\]|\\.)*)'",m): por(1,q,t,'casa')
 r=open(S+'recife.js').read(); m=re.search(r"const F_FIM = \{(.*?)\};",r,re.S)[1]
 for q,t in re.findall(r"'([^']+)': '((?:[^'\\]|\\.)*)'",m): por(2,q,t,'fim')
-for t in ['Tem gente esperando vocês em Maré Alta. Olha o que mandaram!','Vocês são de Maré Alta. Tem gente esperando por vocês!']: assert t in r; por(2,'Nara',t,'reconhecem')
+for t in ['Tem gente esperando vocês em Vagalume. Olha o que mandaram!','Tem gente em Vagalume esperando por vocês!']: assert t in r; por(2,'Nara',t,'reconhecem')
 t=re.search(r"recado: '([^']*)'",r)[1]; por(2,'Nara',t,'recado')
 k=open(S+'recados.js').read()
 for q,p,pede,chega,sem in re.findall(r"quem: '([^']+)', para: '([^']+)'.*?pede: \[(.*?)\], chega: '([^']*)'(?:, sem: '([^']*)')?",k):
@@ -43,6 +43,11 @@ for n in ids:
 for n in ('Criada','Criado'):
     for t in cr+CL: por(1,n,t,'criada')
 L=[x for x in L if not(x['de']=='cadernos')]
+# as pistas do cenário: cada bloco é de um caso
+pi=open(S+'pistas.js').read(); pi=pi[pi.index('const CENA = {'):pi.index('}[CAP];')]; L=[x for x in L if x['cap']!=9]
+for n,blo in re.findall(r"\n  (\d): \[(.*?)\n  \],",pi,re.S):
+    for q,t in re.findall(r"\['(\w+)', '((?:[^'\\]|\\.)*)'\]",blo): por(int(n),q,t,'pista')
+L=[x for x in L if re.search(r'[A-Za-zÀ-ú]',x['t']) and x['t'] not in QUEM.split('|')] # sobra só o que é fala mesmo
 for x in L:
     if x['de']=='legenda baleia': x['cap']=2
     if x['de']=='legenda jogo': x['cap']=1

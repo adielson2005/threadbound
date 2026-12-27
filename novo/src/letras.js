@@ -1,5 +1,5 @@
 // Letras do sertão: as placas da vila (apagadas até os nomes voltarem), as letras que voam no vento e
-// as folhas do caderno da Zefa, tudo escrito com a letra do jogo.
+// as folhas do caderno da Cota, tudo escrito com a letra do jogo.
 import * as THREE from 'three';
 import { comum, U } from './materiais.js';
 const pincel = (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return [c, c.getContext('2d')]; }, textura = c => { const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; return t; };
@@ -14,12 +14,12 @@ export function fazLetreiro(texto, larg) {
 // folha do caderno: papel encurvado, com o nome de quem ela guarda
 export function fazFolha(nome) {
   const [c, g] = pincel(256, 336), t = textura(c);
-  pronta(() => { g.fillStyle = '#fbf3df'; g.fillRect(0, 0, 256, 336); g.strokeStyle = '#a9bce8'; g.lineWidth = 2; for (let y = 66; y < 336; y += 38) { g.beginPath(); g.moveTo(0, y); g.lineTo(256, y); g.stroke(); } g.strokeStyle = '#e2503c'; g.beginPath(); g.moveTo(34, 0); g.lineTo(34, 336); g.stroke(); g.fillStyle = '#2b49b8'; g.font = '96px Caneta, cursive'; const e = Math.min(1, 200 / g.measureText(nome).width); g.save(); g.translate(46, 100); g.scale(e, 1); g.fillText(nome, 0, 0); g.restore(); g.font = '34px Caneta, cursive'; g.globalAlpha = .75; ['nasceu aqui', 'mora aqui', 'gosta de vento', 'não esquecer'].forEach((s, i) => g.fillText(s, 46, 176 + i * 38)); g.globalAlpha = 1; t.needsUpdate = true; });
+  pronta(() => { g.fillStyle = '#fbf3df'; g.fillRect(0, 0, 256, 336); g.strokeStyle = '#a9bce8'; g.lineWidth = 2; for (let y = 66; y < 336; y += 38) { g.beginPath(); g.moveTo(0, y); g.lineTo(256, y); g.stroke(); } g.strokeStyle = '#e2503c'; g.beginPath(); g.moveTo(34, 0); g.lineTo(34, 336); g.stroke(); g.fillStyle = '#2b49b8'; g.font = '96px Caneta, cursive'; const e = Math.min(1, 200 / g.measureText(nome).width); g.save(); g.translate(46, 100); g.scale(e, 1); g.fillText(nome, 0, 0); g.restore(); g.font = '34px Caneta, cursive'; g.globalAlpha = .75; ['nasceu aqui', 'mora aqui', 'gosta de vento', 'fala alto'].forEach((s, i) => g.fillText(s, 46, 176 + i * 38)); g.globalAlpha = 1; t.needsUpdate = true; });
   const q = new THREE.PlaneGeometry(.95, 1.25, 6, 10), p = q.attributes.position; for (let i = 0; i < p.count; i++) { const x = p.getX(i), y = p.getY(i); p.setZ(i, Math.sin(y * 3.2) * .12 + x * x * .22); } q.computeVertexNormals();
   const m = comum(new THREE.MeshLambertMaterial({ map: t, side: THREE.DoubleSide, emissive: '#fff', emissiveMap: t, emissiveIntensity: .35 }), null, 'folhaE'), o = new THREE.Mesh(q, m); o.castShadow = true; return o;
 }
 // uma nuvem de letras soltas no ar: um desenho só, cada letra num ponto
-const ABC = 'NARABENTOILMZQUIDFV';
+const ABC = 'NARUBCETOILMZQDFGPV';
 export function letrasSoltas(n, tam = .5) {
   const [c, g] = pincel(1024, 64), t = textura(c); pronta(() => { g.clearRect(0, 0, 1024, 64); g.font = '62px Caneta, cursive'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = '#fff'; for (let i = 0; i < 16; i++) g.fillText(ABC[i], 32 + i * 64, 34); t.needsUpdate = true; });
   const q = new THREE.InstancedBufferGeometry(); q.setAttribute('position', new THREE.Float32BufferAttribute([-.5, -.5, 0, .5, -.5, 0, .5, .5, 0, -.5, .5, 0], 3)); q.setAttribute('uv', new THREE.Float32BufferAttribute([0, 0, 1, 0, 1, 1, 0, 1], 2)); q.setIndex([0, 1, 2, 0, 2, 3]); const P = new THREE.InstancedBufferAttribute(new Float32Array(n * 4), 4), K = new Float32Array(n * 2); for (let i = 0; i < n; i++) { K[i * 2] = i % 16; K[i * 2 + 1] = Math.random() * 6.28; } P.setUsage(THREE.DynamicDrawUsage); q.setAttribute('aP', P); q.setAttribute('aL', new THREE.InstancedBufferAttribute(K, 2)); q.instanceCount = n;

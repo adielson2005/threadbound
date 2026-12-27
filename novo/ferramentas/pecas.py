@@ -125,6 +125,17 @@ def copa_palha(y=1.6, r=(.25, .185, .242)):
     def copa(p): return np.maximum(f(p), y - .01 - p[:, 1])
     copa.cx = f.cx; return copa
 PALHA_COBRE = [X, 1.6, -.035, .25, .185, .242, 1.61, .04]
+@peca('chapeu', cobre=[X, 1.605, -.035, .25, .2, .242, 1.61, .02])
+def detetive():  # chapéu da agência: copa amassada, aba caída na frente, fita azul e um lápis espetado
+    co = '#bd8145'; f = elip((X, 1.605, -.035), (.254, .232, .246)); c = H_('chapeu', 4000, .0072)
+    def copa(p): return np.maximum(f(p), 1.6 - p[:, 1])
+    def aba(p):
+        dx, dz = p[:, 0] - X, (p[:, 2] + .035) / 1.05; r_ = np.hypot(dx, dz); u = np.maximum(r_ - .235, 0); lado = (dx / np.maximum(r_, 1e-6)) ** 2; y = 1.622 - .22 * u - (.9 - 3.1 * lado) * u * u; return np.maximum(np.maximum(np.abs(p[:, 1] - y) * .85 - .004, r_ - .375), .205 - r_) - .009
+    copa.cx = f.cx; aba.cx = (np.array([X, 1.62, -.03]), .43); c.mais(copa, co, .012, JEANS + ROUPA, 4).menos(elip((X, 1.875, -.045), (.045, .085, .19)), .05)
+    for s in (-1, 1): c.menos(elip((X + s * .165, 1.8, .135), (.05, .05, .06)), .05)
+    c.mais(aba, co, .02, JEANS + ROUPA, 4); d = H_('fitaChapeu', 2200, .0056); d.mais(toro((X, 1.655, -.035), .243, .021, None, 1.9), '#2b49b8', .003, LISO + SAPATO)
+    a = 1.02; q = np.array([X + np.sin(a) * .262, 1.665, -.035 + np.cos(a) * .254]); e = np.array([.03, .16, -.1]); e /= np.linalg.norm(e); P = lambda k: q + e * k
+    d.mais(caps(P(-.075), P(.115), .0145), '#ffc62e', .002, VINIL).mais(caps(P(.118), P(.135), .0148), '#c9cbe0', .001, VINIL).mais(caps(P(.14), P(.152), .0145), '#ef5a8f', .001, LISO).mais(caps(P(-.085), P(-.108), .0125, .004), '#f3dcae', .001, LISO).mais(caps(P(-.106), P(-.116), .0052, .003), '#2c2230', .001, LISO); return [c, d]
 @peca('chapeu', cobre=PALHA_COBRE)
 def palha():
     c = H_('chapeu', 4200, .0074); c.mais(copa_palha(), '#efc878', .01, PALHA + ROUPA, 5).mais(aba_palha(.235, .37, 1.625), '#efc878', .02, PALHA + ROUPA, 5)
@@ -210,6 +221,20 @@ def mangas(cor, tec, esc=5, longa=True, punho=None, rb=.043, tag=ROUPA, ptag=SAP
     return q
 @peca('roupa')
 def vestido(): return de('nara', 'corpete', 'gola', 'faixa', 'saia', 'barrado', 'estrela', 'anagua', *lr('manga', 'punho'))
+@peca('roupa')
+def detetive():  # casaco da agência por cima do vestido: gola levantada, cinto, bolsa do caderno e a lupa pendurada
+    co, es, ma = '#cb9450', '#a3683a', '#6e3d24'; t = tronco('casaco', 1900, co, JEANS, 4, (.136, .12, .106), (.13, .14, .108)); w = saia(.76, .44)
+    s = pe('saia', 3400, w, passo=.0076); s.mais(cone_ondas(.505, .875, .262, .11, 7, .011, pot=1.45), co, .01, JEANS + ROUPA, 4).menos(caps((X, .4, .3), (X, .7, .17), .075, .006), .012)
+    b = pe('barrado', 2300, saia(.76, .4), passo=.0074); b.mais(cone_ondas(.43, .8, .232, .11, 11, .015, pot=1.4), '#a98bf0', .01, BOLINHA + SAPATO, 5)
+    g = pe('gola', 2700, pesos(E, TRONCO, 5), passo=.0054); g.mais(cone_ondas(1.085, 1.185, .088, .128, 5, .0, .96, esp=.0105, pot=1), es, .01, JEANS, 5).menos(elip((X, 1.15, .13), (.06, .075, .08)), .012)
+    for k in (-1, 1): g.mais(mecha([(X + k * .062, 1.135, -.02), (X + k * .084, 1.115, .052), (X + k * .062, 1.045, .104), (X + k * .012, .95, .118)], .042, .012, (X, 1.0, 0), n=12, ponta=.55), es, .003, JEANS, 5)
+    c = pe('peito', 3300, pesos(E, TRONCO, 5), passo=.0056); c.mais(toro((X, .864, -.004), .114, .0215, None, 1.5), ma, .004, LISO).mais(caixa((X, .864, .124), (.03, .026, .009), .008, (-3, 0, 0)), OURO, .002, VINIL).mais(caixa((X, .864, .131), (.015, .012, .008), .005, (-3, 0, 0)), ma, .001, LISO)
+    for k in (-1, 1):
+        for y in (.915, .985): z = frente(t, X + k * .045, y); c.mais(elip((X + k * .045, y, z + .002), (.0125, .0125, .008)), ma, .001, VINIL)
+    P = curva([(X + .085, 1.125, -.04), (X + .088, 1.11, .058), (X + .03, 1.02, .116), (X - .07, .915, .108), (X - .128, .86, .03)], 12); c.mais(fita(P, .0135, .0135), ma, .004, LISO)
+    d = pe('detalhes', 3300, w, passo=.0054); d.mais(caixa((X - .19, .765, .02), (.03, .062, .058), .018, (0, 0, -14)), ma, .006, LISO).mais(caixa((X - .206, .79, .02), (.024, .034, .062), .016, (0, 0, -14)), '#94562f', .004, LISO).mais(elip((X - .23, .762, .03), (.009, .012, .012)), OURO, .001, VINIL)
+    q = np.array([X + .192, .725, .08]); G = (0, 62, 20); R_ = rot(*G); v = lambda a: q + R_ @ np.array(a, float); d.mais(fita([v((.062 * np.cos(i / 14 * 6.2832), .062 * np.sin(i / 14 * 6.2832), 0)) for i in range(15)], .0125, .0125), OURO, .002, VINIL).mais(elip(q, (.056, .056, .007), G), '#bfe9f5', .002, VINIL).mais(caps(v((0, -.074, 0)), v((0, -.16, 0)), .0135, .017), '#2b49b8', .003, VINIL).mais(caps(v((0, .068, 0)), (X + .13, .85, .06), .007), ma, .002, LISO)
+    return [t, s, b, g, c, d] + mangas(co, JEANS, 4, True, es, .046, ptag=0)
 @peca('roupa')
 def noel():
     r = de('naranoel', 'casaco', 'gola', 'faixa', 'saia', 'barraSaia', 'estrela', 'anagua', *lr('manga')); return r

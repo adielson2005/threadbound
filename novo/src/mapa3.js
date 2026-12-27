@@ -1,11 +1,11 @@
-// Fase 3, Sertão do Vento: o desenho do sertão (alturas, caminhos, lugares e de que é feito o chão).
+// Fase 3, Sertão dos Dois Ventos: o desenho do sertão (alturas, caminhos, lugares e de que é feito o chão).
 // Aqui já foi mar: em volta de tudo, no lugar da água, só areia.
 export function sertao({ suave, lerp, ruido, fbm, borda }) {
   const LONGE = [9999, 9999], { abs, hypot, sin, max, min } = Math;
   const LUGAR = { inicio: [0, 80], praca: [0, 26], dunas: [-62, 8], canion: [75, 2], leste: [107, 0], templo: [0, -46], arena: [0, -116], oasis: [-100, 52], natal: LONGE, enigmas: LONGE, lagoa: [-100, 52], arvore: LONGE, moinho: LONGE, bosque: LONGE, pier: LONGE, ilhota: LONGE, cachoeira: LONGE };
   const LUGARES = [
-    { id: 's-porteira', nome: 'Porteira do Sertão', x: 0, z: 78, r: 17 }, { id: 's-vila', nome: 'Vila Sem Placa', x: 0, z: 26, r: 24 }, { id: 's-dunas', nome: 'Dunas do Assobio', x: -62, z: 8, r: 31 }, { id: 's-canion', nome: 'Cânion do Eco Seco', x: 74, z: 2, r: 34 }, { id: 's-leste', nome: 'Mirante do Fim da Linha', x: 107, z: 0, r: 14 },
-    { id: 's-templo', nome: 'Templo do Vento', x: 0, z: -46, r: 21 }, { id: 's-pedra', nome: 'Pedra da Mariposa', x: 0, z: -116, r: 24 }, { id: 's-oasis', nome: 'Oásis do Sapo Cantor', x: -100, z: 52, r: 17 }, { id: 's-navio', nome: 'Cemitério de Âncoras', x: 52, z: 58, r: 17 }, { id: 's-lajedo', nome: 'Lajedo dos Calangos', x: -48, z: -52, r: 18 },
+    { id: 's-porteira', nome: 'Porteira do Sertão', x: 0, z: 78, r: 17 }, { id: 's-vila', nome: 'Vila Sem Letra', x: 0, z: 26, r: 24 }, { id: 's-dunas', nome: 'Dunas do Cochilo', x: -62, z: 8, r: 31 }, { id: 's-canion', nome: 'Cânion do Eco Seco', x: 74, z: 2, r: 34 }, { id: 's-leste', nome: 'Mirante do Fim da Linha', x: 107, z: 0, r: 14 },
+    { id: 's-templo', nome: 'Templo do Vento', x: 0, z: -46, r: 21 }, { id: 's-pedra', nome: 'Pedra da Falena', x: 0, z: -116, r: 24 }, { id: 's-oasis', nome: 'Oásis do Sapo Cantor', x: -100, z: 52, r: 17 }, { id: 's-navio', nome: 'Cemitério de Âncoras', x: 52, z: 58, r: 17 }, { id: 's-lajedo', nome: 'Lajedo dos Calangos', x: -48, z: -52, r: 18 },
   ];
   const PISOS = [[0, 26, 7.5, 7.5, 1], [0, -46, 12, 12, 1], [0, -116, 19, 19, 1]];
   const CAMINHOS = [

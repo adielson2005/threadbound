@@ -16,7 +16,7 @@ export async function baixarVozes(pasta) {
 const abrir = (q, t) => { const l = linha(q, t), s = saidaVoz(); if (!l || !s || chegou < l[0] + l[1]) return null; const k = chave(q, t); let p = prontas.get(k); if (!p) { p = s.c.decodeAudioData(D.slice(l[0], l[0] + l[1]).buffer).catch(() => null); prontas.set(k, p); if (prontas.size > 14) prontas.delete(prontas.keys().next().value); } return p; };
 export const prepara = L => { if (saidaVoz()?.on) for (const [q, t] of L.slice(0, 9)) abrir(q, t); };
 export function calar(seco) { vez++; if (tocando) { const { f, g, c } = tocando; tocando = null; try { g.gain.setTargetAtTime(0, c.currentTime, seco ? .01 : .03); f.stop(c.currentTime + .15); } catch { } } Boca.quem = null; Boca.dur = 0; abaixar(0); }
-// quem: dono da voz; como: nome que está na tela (antes de lembrar, todo mundo é "Alguém"); tom: mais fina ou mais grossa
+// quem: dono da voz; como: nome que está na tela (nem sempre é o dono da voz); tom: mais fina ou mais grossa
 export function dizer(q, t, { como = q, tom = 1, forte = 1, baixinho = false } = {}) {
   calar(); const s = saidaVoz(), l = linha(q, t); if (!s?.on || !l) return 0; const p = abrir(q, t); if (!p) return 0; const v = vez; Boca.quem = como; Boca.dur = l[2] / tom; Boca.t = 0; if (!baixinho) abaixar(1);
   p.then(b => { if (v !== vez) return; if (!b) return calar(); const f = s.c.createBufferSource(), g = s.c.createGain(); f.buffer = b; f.playbackRate.value = tom; g.gain.value = forte; f.connect(g).connect(s.no); const t0 = s.c.currentTime + .02; f.start(t0); tocando = { f, g, c: s.c, t0, m: l[3], tom, dur: l[2] }; });

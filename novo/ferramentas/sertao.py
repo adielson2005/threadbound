@@ -191,7 +191,7 @@ def varalCordel():  # folhetos pendurados na corda, 3,4 m em x
         for i in range(6): x = -1.4 + i * .56; c.mais(caixa((x, Y(x) - .3, .02 * (-1) ** i), (.19, .28, .02), .012, (0, 0, (i * 37 % 11) - 5)), [PAPEL, '#ffc9d4', '#cfe6ff', '#ffe08a', '#c9f0d0'][(i + int(y0 * 2)) % 5], .004, CORDEL, 2.2).mais(caixa((x, Y(x), .02), (.03, .06, .035), .01), '#c08a58', .004)
     return [c]
 @modelo
-def prensa():  # prensa de madeira da Zefa
+def prensa():  # prensa de madeira da Cota
     c = P('m', 2300, passo=.034, ao=.5); M_ = '#8f5d38'
     for l in (-1, 1): c.mais(caixa((l * .62, .95, 0), (.09, .98, .12), .03), M_, .02, MADEIRA, 1).mais(caixa((l * .62, .07, 0), (.12, .08, .6), .03), M_, .02, MADEIRA, 1)
     c.mais(caixa((0, 1.85, 0), (.8, .12, .16), .04), '#a8703f', .02, MADEIRA, 1).mais(caixa((0, .72, .1), (.6, .07, .62), .03), '#a8703f', .02, MADEIRA, 1).mais(caixa((0, .81, .22), (.42, .03, .4), .01), PAPEL, .004, CORDEL, 1.2).mais(caps((0, 1.2, 0), (0, 1.8, 0), .1), '#c9ccd8', .01).mais(caixa((0, 1.12, 0), (.46, .06, .32), .03), '#5a4a50', .01).mais(caps((0, 1.45, 0), (.75, 1.5, .62), .04), '#c9ccd8', .02).mais(elip((.78, 1.5, .65), .08), '#c2442e', .01)
@@ -204,7 +204,7 @@ def moringas():  # potes e moringas de barro
         for k in (.3, .54): c.mais(toro((x, k * e, z), .345 * e, .022), CAL, .008)
     return [c]
 @modelo
-def viola():  # viola do Tonho: braço para +Y, tampo para +Z
+def viola():  # viola do Firmino: braço para +Y, tampo para +Z
     c = P('m', 1600, passo=.018, ao=.3); W = '#c07a3c'; c.mais(elip((0, 0, 0), (.2, .2, .06)), W, .01, MADEIRA, 2).mais(elip((0, .24, 0), (.155, .15, .06)), W, .06, MADEIRA, 2).mais(cone((0, .1, .055), .012, .07, .07, .004, (90, 0, 0)), '#2a1820', .003).mais(toro((0, .1, .06), .08, .012, (90, 0, 0)), CAL, .003)
     c.mais(caixa((0, .62, .03), (.028, .3, .02), .01), '#5a3424', .01).mais(caixa((0, .97, .02), (.045, .09, .02), .012), '#5a3424', .01).mais(caixa((0, -.1, .06), (.07, .014, .012), .004), '#5a3424', .003)
     for x in (-.012, .012): c.mais(caps((x, -.1, .075), (x, .95, .055), .003), '#fff3dc', .001)
@@ -249,7 +249,7 @@ def ninhoRainha():  # ninho de papel mastigado, 9 m de largura, aberto para +Z
 
 # ---------- gente miúda ----------
 @modelo
-def bode():  # frente para +Z, 1,05 m; o bode Estopa
+def bode():  # frente para +Z, 1,05 m; o bode Farofa
     K, K2 = '#f6ead6', '#8f5d3a'; c = P('corpo', 1500, passo=.036, ao=.5); c.mais(onda(elip((0, .62, -.05), (.25, .27, .46)), .012, 14), K, .05, CABELO, 1.3).tinta(elip((.12, .75, -.2), (.25, .26, .24)), K2, CABELO, 1.3, borda=.03).mais(caps((0, .78, -.47), (0, .92, -.6), .05, .035), K2, .04).mais(caps((0, .7, .28), (0, .95, .45), .15, .12), K, .08, CABELO, 1.3)
     h = P('cabeca', 1900, (0, .95, .42), passo=.024, ao=.4); h.mais(elip((0, 1.08, .52), (.15, .16, .17)), K, .03, CABELO, 1.3).mais(elip((0, 1.0, .7), (.1, .095, .14)), K, .07).mais(elip((0, 1.0, .82), (.06, .04, .035)), '#d98a8a', .02).tinta(elip((-.1, 1.16, .52), (.12, .14, .16)), K2, borda=.02).mais(caps((0, .9, .7), (0, .74, .72), .05, .015), K2, .03, CABELO, 1.4)
     for l in (-1, 1): h.mais(elip((l * .125, 1.12, .62), (.045, .06, .05)), '#fffaf0', .01).mais(elip((l * .148, 1.12, .655), (.024, .034, .025)), '#2a1b38', .003).mais(elip((l * .23, 1.08, .46), (.11, .035, .055), (0, 0, l * -24)), K2 if l < 0 else K, .02).mais(caps((l * .07, 1.2, .46), (l * .13, 1.38, .34), .045, .035), '#c9a878', .02).mais(caps((l * .13, 1.38, .34), (l * .2, 1.42, .18), .035, .012), '#c9a878', .02)
@@ -270,7 +270,7 @@ def peVento():  # pé de vento: só a cara e o chapéu; o corpo de poeira é des
     c.menos(caps((-.15, .2, .33), (.15, .2, .33), .06), .02, '#7a3340').mais(caixa((-.06, .235, .335), (.035, .035, .02), .01), CAL, .004)
     c.mais(cone((0, .74, -.02), .045, .72, .68, .03, (-6, 0, 0)), '#a8623a', .02, COURO, 1.2).mais(elip((0, .82, -.03), (.36, .24, .36)), '#a8623a', .05, COURO, 1.2).mais(toro((0, .8, -.03), .36, .035), '#ffd257', .01).mais(estrela5((0, .92, .3), .11, .03, (-20, 0, 0), .5), '#ffd257', .01); return [c]
 @modelo
-def rainha():  # a Rainha Mariposa: 9 m de asa a asa, frente para +Z, corpo em volta da origem
+def rainha():  # a mariposa Falena: 9 m de asa a asa, frente para +Z, corpo em volta da origem
     A, B_, C_, L_ = '#5b3f8c', '#e9d6ae', '#f0a43c', '#d9425f'
     c = P('corpo', 5200, passo=.05, ao=.7); c.mais(onda(elip((0, 0, 0), (.85, .85, .95)), .05, 7, 1), B_, .05, CABELO, .7)
     for i in range(7): z = -.75 - i * .36; r = .74 - i * .075; c.mais(elip((0, -.05 - i * .1, z), (r, r * .95, .3)), [A, B_][i % 2], .06, CABELO if i % 2 else LISO, .7)

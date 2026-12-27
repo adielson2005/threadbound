@@ -1,3 +1,16 @@
+# Um caso da detetive Nara
+
+**Quem Roubou a Noite?** é o jogo novo deste repositório: aventura 3D de investigação para celular, computador e navegador. Nara tem doze anos e uma agência de detetive em Vagalume. Uma noite, alguém rouba todas as estrelas do céu.
+
+- **Site do jogo:** https://adielson2005.github.io/threadbound/quem-roubou-a-noite/
+- **Jogar no navegador:** https://adielson2005.github.io/threadbound/novo/
+- **História dos oito capítulos:** [novo/docs/HISTORIA.md](novo/docs/HISTORIA.md)
+- **Como o jogo funciona:** [novo/docs/JOGO.md](novo/docs/JOGO.md)
+
+O resto desta página é do jogo antigo, que continua na raiz do repositório.
+
+---
+
 # Threadbound
 
 Jogo 3D de navegador (Three.js). **Brisa**, uma boneca feita com os retalhos das roupas dos moradores

@@ -93,7 +93,7 @@ def espada():  # Espada-Estrela: empunhadura na origem, lâmina para +Y
     return [a]
 
 @modelo
-def foice():  # a lua minguante do Ravi
+def foice():  # a lua minguante do Vico
     a = P('m', 2100, passo=.015)
     a.mais(caps((0, -.42, 0), (0, .78, 0), .034), '#2c2350', .01).mais(elip((0, -.46, 0), .06), OURO, .01)
     for y in (-.1, .06, .22): a.mais(toro((0, y, 0), .034, .012), '#b3123b', .006)
@@ -385,7 +385,7 @@ def coracao():
     for l in (-1, 1): c.mais(caps((0, -.17, 0), (l * .12, .09, 0), .06, .14), '#ff3f5e', .04)
     c.mais(caps((-.02, .17, .1), (.0, -.2, .1), .008), '#fff'.replace('#fff', '#ffffff'), .003); return [c]
 @modelo
-def trono():  # rochedo de cristal onde Ravi guarda as estrelas roubadas: topo em y=4,5
+def trono():  # rochedo de cristal onde Vico guarda as estrelas roubadas: topo em y=4,5
     c = P('m', 5200, ao=1); D = P('det', 2600, passo=.05, ao=.4)
     c.mais(onda(elip((0, .35, 0), (3.5, .95, 3.3)), .1, 1.3, 4), '#7d6aa8', .1).mais(onda(caixa((0, 2.6, 0), (1.75, 1.75, 1.6), .5, (0, 25, 0)), .16, 1.2, 7), '#6a5698', .7).mais(onda(caixa((.1, 4.0, 0), (2.15, .5, 1.95), .35, (0, 40, 0)), .06, 1.4, 9), '#8f7cc0', .4)
     for x, z, h, e in ((-1.9, .7, 2.5, .8), (1.9, -.5, 3.1, .75), (.5, 2.0, 2.0, .85), (-.6, -1.9, 2.8, .7)): c.mais(onda(caixa((x, h * .5, z), (e, h * .55, e), .3, (8 * z, 20 * x, -8 * x)), .08, 1.8, int(h * 9)), '#7563a6', .3)

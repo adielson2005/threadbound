@@ -1,4 +1,4 @@
-// O desenho do mundo (alturas, caminhos, lugares): a Vila de Maré Alta fica aqui; o recife, em mapa2.js; o sertão, em mapa3.js.
+// O desenho do mundo (alturas, caminhos, lugares): a Vila de Vagalume fica aqui; o recife, em mapa2.js; o sertão, em mapa3.js.
 import { CAP } from './capitulo.js';
 import { recife } from './mapa2.js';
 import { sertao } from './mapa3.js';
@@ -14,9 +14,9 @@ export const solo = R2?.solo;
 export const LUGAR = R2?.LUGAR || { inicio: [0, 71], praca: [0, 16], moinho: [-46, -22], bosque: [46, -12], arvore: [2, -52], arena: [0, -114], lagoa: [-22, -42.5], cachoeira: [15.5, -15], pier: [-58, 34], ilhota: [-112, 26], natal: [-98, -68], enigmas: [122, 2] };
 // nome de cada canto do mapa; o menor raio ganha quando dois se cruzam
 export const LUGARES = R2?.LUGARES || [
-  { id: 'praca', nome: 'Praça do Cochicho', x: 0, z: 16, r: 19 }, { id: 'praia', nome: 'Praia da Chegada', x: 0, z: 66, r: 24 }, { id: 'moinho', nome: 'Morro do Moinho Rouco', x: -44, z: -20, r: 21 }, { id: 'bosque', nome: 'Bosque dos Ipês', x: 47, z: -13, r: 26 },
-  { id: 'clareira', nome: 'Clareira da Árvore do Céu', x: 2, z: -52, r: 17 }, { id: 'arena', nome: 'Ilha dos Cristais', x: 0, z: -114, r: 23 }, { id: 'rio', nome: 'Rio Cochicho', x: 14, z: -26, r: 11 }, { id: 'queda', nome: 'Cachoeira do Bocejo', x: 17, z: -14.5, r: 7.5 },
-  { id: 'lagoa', nome: 'Lagoa do Espelho', x: -22, z: -42.5, r: 12.5 }, { id: 'pier', nome: 'Píer do Nó Cego', x: -58, z: 34, r: 14 }, { id: 'ilhota', nome: 'Ilhota do Cesto', x: -112, z: 26, r: 17 }, { id: 'natal', nome: 'Ilha da Friagem', x: -98, z: -68, r: 26 }, { id: 'enigmas', nome: 'Ilha Quebra-Cuca', x: 122, z: 2, r: 25 }, { id: 'campo', nome: 'Campo das Bolas', x: 30, z: 42, r: 15 },
+  { id: 'praca', nome: 'Praça da Fofoca', x: 0, z: 16, r: 19 }, { id: 'praia', nome: 'Praia do Achado', x: 0, z: 66, r: 24 }, { id: 'moinho', nome: 'Morro do Moinho Gago', x: -44, z: -20, r: 21 }, { id: 'bosque', nome: 'Bosque dos Ipês', x: 47, z: -13, r: 26 },
+  { id: 'clareira', nome: 'Clareira da Dormideira', x: 2, z: -52, r: 17 }, { id: 'arena', nome: 'Ilha da Vidraça', x: 0, z: -114, r: 23 }, { id: 'rio', nome: 'Rio Resmungo', x: 14, z: -26, r: 11 }, { id: 'queda', nome: 'Cachoeira do Espirro', x: 17, z: -14.5, r: 7.5 },
+  { id: 'lagoa', nome: 'Lagoa da Lua', x: -22, z: -42.5, r: 12.5 }, { id: 'pier', nome: 'Píer do Anzol Torto', x: -58, z: 34, r: 14 }, { id: 'ilhota', nome: 'Ilhota do Balaio', x: -112, z: 26, r: 17 }, { id: 'natal', nome: 'Ilha do Arrepio', x: -98, z: -68, r: 26 }, { id: 'enigmas', nome: 'Ilha do Quebra-Quengo', x: 122, z: 2, r: 25 }, { id: 'campo', nome: 'Campo do Quique', x: 30, z: 42, r: 15 },
 ];
 // [x, z, raio, altura, borda]
 const ZONAS = [
@@ -44,7 +44,7 @@ function noCaminho(x, z) { // distância à borda e altura do caminho mais perto
   for (const c of CAMINHOS) for (let i = 1; i < c.p.length; i++) { const [ax, az, ah] = c.p[i - 1], [bx, bz, bh] = c.p[i], vx = bx - ax, vz = bz - az, t = clamp(((x - ax) * vx + (z - az) * vz) / (vx * vx + vz * vz)), q = Math.hypot(x - ax - vx * t, z - az - vz * t) - c.l; if (q < d) { d = q; h = lerp(ah, bh, t); } }
   return [d, h];
 }
-// água doce: o Rio Cochicho nasce no planalto do bosque, cai na cachoeira e corre até o mar; a Lagoa do
+// água doce: o Rio Resmungo nasce no planalto do bosque, cai na cachoeira e corre até o mar; a Lagoa do
 // Espelho fica ao pé do moinho. Rio: [x, z, nível da água, meia largura]
 const rioP = [[35, -20, 6.95, 1.1], [29.5, -17.6, 6.9, 1.3], [24, -15.6, 6.86, 1.5], [19.4, -15, 6.8, 1.6], [16.9, -15, 2.06, 3], [14.4, -16.4, 2, 3.1], [12.9, -22, 1.92, 2], [13, -29, 1.7, 2], [17, -36, 1.3, 2.1], [22.6, -42, .8, 2.4], [27, -49, .25, 3], [29, -57, -.1, 3.8]];
 export const RIO = [], LAGOA = R2?.LAGOA || { x: -22, z: -42.5, r: 7.6, n: 1.72 }, QUEDA = R2?.QUEDA || { x: 19.4, z: -15, y0: 6.86, y1: 2.0, larg: 1.6 };

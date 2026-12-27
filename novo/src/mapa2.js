@@ -1,10 +1,10 @@
-// Fase 2, Recife das Vozes: o desenho do recife (alturas, passagens, lugares). Só dados e contas.
+// Fase 2, Recife do Assobio: o desenho do recife (alturas, passagens, lugares). Só dados e contas.
 export function recife({ suave, lerp, ruido, fbm }) {
   const LONGE = [9999, 9999];
   const LUGAR = { inicio: [0, 78], praca: [0, 30], navio: [-64, 6], jardim: [66, 2], baleia: [-10, -38], arena: [0, -118], naufrago: [-100, 50], arco: [26, -62], sopro: [-10, -45.6], natal: LONGE, enigmas: LONGE, lagoa: LONGE, arvore: LONGE, moinho: LONGE, bosque: LONGE, pier: LONGE, ilhota: LONGE, cachoeira: LONGE };
   const LUGARES = [
-    { id: 'r-banco', nome: 'Banco do Sossego', x: 0, z: 74, r: 20 }, { id: 'r-vila', nome: 'Vila das Palafitas', x: 0, z: 30, r: 21 }, { id: 'r-buzios', nome: 'Baixio dos Búzios', x: -36, z: 22, r: 13 }, { id: 'r-navio', nome: 'Navio Boa Memória', x: -64, z: 6, r: 21 },
-    { id: 'r-passo', nome: 'Passo das Conchas', x: 38, z: 20, r: 13 }, { id: 'r-jardim', nome: 'Jardim de Coral', x: 66, z: 2, r: 22 }, { id: 'r-baleia', nome: 'Remanso da Baleia', x: -10, z: -34, r: 25 }, { id: 'r-arco', nome: 'Arco do Eco', x: 26, z: -62, r: 17 }, { id: 'r-teatro', nome: 'Teatro das Vozes', x: 0, z: -118, r: 24 }, { id: 'r-naufrago', nome: 'Ilhota do Náufrago', x: -100, z: 50, r: 16 },
+    { id: 'r-banco', nome: 'Banco da Preguiça', x: 0, z: 74, r: 20 }, { id: 'r-vila', nome: 'Vila das Palafitas', x: 0, z: 30, r: 21 }, { id: 'r-buzios', nome: 'Baixio dos Búzios', x: -36, z: 22, r: 13 }, { id: 'r-navio', nome: 'Navio Boa Viagem', x: -64, z: 6, r: 21 },
+    { id: 'r-passo', nome: 'Passo das Conchas', x: 38, z: 20, r: 13 }, { id: 'r-jardim', nome: 'Jardim de Coral', x: 66, z: 2, r: 22 }, { id: 'r-baleia', nome: 'Remanso da Baleia', x: -10, z: -34, r: 25 }, { id: 'r-arco', nome: 'Arco do Eco', x: 26, z: -62, r: 17 }, { id: 'r-teatro', nome: 'Teatro do Silêncio', x: 0, z: -118, r: 24 }, { id: 'r-naufrago', nome: 'Ilhota do Náufrago', x: -100, z: 50, r: 16 },
   ];
   // [x, z, raio, altura, borda]: primeiro o raso azul-claro, depois o que sai da água
   const ZONAS = [

@@ -1,4 +1,4 @@
-// Borrão (bate de perto, avisa antes) e Mariposa do Breu (voa e mergulha). No recife: a Medusa dá
+// Borrão (bate de perto, avisa antes) e Mariposa do Escuro (voa e mergulha). No recife: a Medusa dá
 // choque em volta de si e o Sussurro só leva golpe depois que o Canto mostra onde ele está. No sertão: a Traça
 // se enrola e vem rolando, e o Pé de Vento gira e joga longe (com a sombrinha aberta, ele só levanta).
 import * as THREE from 'three';
@@ -32,7 +32,7 @@ export function criarInimigos(J) {
       const med = e.tipo === 'medusa', sus = e.tipo === 'sussurro', tra = e.tipo === 'traca', pev = e.tipo === 'pevento', voa = e.tipo === 'mariposa' || med, anda = (y, s) => { e.yaw = giraPara(e.yaw, y, Math.min(1, 7 * dt)); vx = Math.sin(e.yaw) * s; vz = Math.cos(e.yaw) * s; vel = s; };
       // o Canto mostra o Sussurro e deixa a Medusa tonta
       const Cn = J.nevoa?.canto; if (Cn?.t > 0 && e.cn !== Cn.n && e.est !== 'morto' && longe < 56) { e.cn = Cn.n; if (sus) { e.visto = 8; J.hud.balao(e, '!'); J.nevoa.notas(e.p, 6); } if (sus || med) { e.est = 'tonto'; e.t = -.9; } }
-      if (sus) { e.visto = Math.max(0, e.visto - dt); e.alvo = e.visto > 0 && e.est !== 'morto'; if (e.est !== 'morto' && (e.visto > 0) === e.fant) { fantasma(e, !e.fant); J.E.solta(a.copy(e.p).setY(e.p.y + .9), 8, { cor: ['#cbbcf0', '#fff'], v: 2, up: 2, e: .4, T: .6 }); } if (!e.visto && !I.dSus && d < 6) { I.dSus = true; J.hud.dica('Sussurro não sente golpe. Cante para ele aparecer.'); } }
+      if (sus) { e.visto = Math.max(0, e.visto - dt); e.alvo = e.visto > 0 && e.est !== 'morto'; if (e.est !== 'morto' && (e.visto > 0) === e.fant) { fantasma(e, !e.fant); J.E.solta(a.copy(e.p).setY(e.p.y + .9), 8, { cor: ['#cbbcf0', '#fff'], v: 2, up: 2, e: .4, T: .6 }); } if (!e.visto && !I.dSus && d < 6) { I.dSus = true; J.hud.dica('Sussurro não sente golpe. Assobie para ele aparecer.'); } }
       if (med && h.v.y < -1 && d < 1 && h.p.y > e.p.y + .1 && h.p.y < e.p.y + 1.2 && e.est !== 'morto' && e.est !== 'bate') { h.v.y = 12; h.pulos = 1; h.quique = 1; h.noChao = false; som('tambor'); I.ferir(e, 1, h.p, 1); }
       switch (e.est) {
         case 'patrulha': { if (ve) { e.est = 'alerta'; e.t = 0; som('alerta'); J.hud.balao(e, '!'); break; } const q = Math.hypot(e.p.x - e.casa.x, e.p.z - e.casa.z); if (e.t > 3) { e.t = 0; e.dir = q > 3 ? Math.atan2(e.casa.x - e.p.x, e.casa.z - e.p.z) : Math.random() * 6.28; } if (e.t < 1.8) anda(e.dir ?? 0, 1); break; }

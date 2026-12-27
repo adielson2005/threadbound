@@ -1,4 +1,4 @@
-// Rastro, o poder do sertão: Nara risca o ar com a tinta da Zefa e, enquanto a tinta não seca, o risco
+// Rastro, o poder do sertão: Nara risca o ar com a tinta da Cota e, enquanto a tinta não seca, o risco
 // segura o peso dela. Serve de ponte, salva de queda e gruda quem passar por cima.
 import * as THREE from 'three';
 import { U } from './materiais.js';

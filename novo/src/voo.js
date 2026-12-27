@@ -1,4 +1,4 @@
-// O Nuvem em movimento: bater de asas, voo por uma curva e câmera que vai junto.
+// O Trovão em movimento: bater de asas, voo por uma curva e câmera que vai junto.
 import * as THREE from 'three';
 import { giraPara } from './heroi.js';
 const p = new THREE.Vector3(), d = new THREE.Vector3();

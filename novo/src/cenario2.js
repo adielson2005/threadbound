@@ -1,5 +1,5 @@
-// O Recife das Vozes montado: palafitas e passarelas, corais no raso, o navio, o jardim, o arco e o
-// Teatro das Vozes. Só o que fica parado; o que canta, abre ou anda está em recife.js.
+// O Recife do Assobio montado: palafitas e passarelas, corais no raso, o navio, o jardim, o arco e o
+// Teatro do Silêncio. Só o que fica parado; o que canta, abre ou anda está em recife.js.
 import * as THREE from 'three';
 import { altura, caminho, LUGAR } from './mapa.js';
 import { Lote } from './leveza.js';
@@ -40,7 +40,7 @@ export function montarRecife({ cena, M, L, por, cilindro, caixa, cai, rnd, folha
   M.mesas = []; const mesa = (x, z, e = 1, y = null) => { const h = y ?? altura(x, z) - .1, q = poe('coralMesa', { x, y: h, z, ry: x, e }); cilindro(x, z, 1.6 * e, h, h + 1.2 * e, { plataforma: true }); M.mesas.push([x, z, h + 1.2 * e]); return q; };
   mesa(-33.6, 30.4, 1.25, -.3); mesa(-40.4, 28.8, 1.1, .1); mesa(33.6, 30.2, 1.2, -.3); mesa(42.4, 23, 1.2, .1); mesa(-6.4, -19.4, 1.1, -.35); mesa(-4.9, -24.8, 1.1, -.3); mesa(-4.4, -30.4, 1.15, -.25); mesa(-4.9, -36.4, 1.05, -.2);
   mesa(60.4, 13.4, 1.35); mesa(77.4, 14.4, 1.35); mesa(54.4, -5.6, 1.3); mesa(-80, 34, .9, -.3); mesa(21.6, -100, 1.3, -.5);
-  // --- Navio Boa Memória ---
+  // --- Navio Boa Viagem ---
   { const S = NAVIO, g = bonecoTinta('navio', PANO); g.riscos.forEach(o => riscar.por(o)); g.position.set(S.x, S.y, S.z); g.rotation.y = S.ry; cena.add(g); solidoBoneco(g, { chao: true }); const forma = (x, z, mx, mz, y0, y1, o) => { const [X, , Z] = noNavio(x, 0, z); caixa(X, Z, mx, mz, S.ry, S.y + y0, S.y + y1, o); };
     forma(0, 1, 2.9, 7, -3, 0); forma(0, -9, 2.8, 2.7, -3, 3.3); forma(0, -10, 2.1, 1.6, 3.3, 5.6); forma(0, 9.2, 2, 1.8, -3, .9); for (const l of [-1, 1]) forma(l * 3.3, 1, .3, 6.4, -3, 1.6, { vaza: true });
     const m = bonecoTinta('mastro', PANO); m.riscos.forEach(o => riscar.por(o)); { const [x, y, z] = noNavio(0, 0, 1.5); m.position.set(x, y, z); } m.rotation.y = S.ry; cena.add(m); m.updateMatrixWorld(true); solido(m.pecas.m.geometry, m.pecas.m.matrixWorld, { chao: true, vaza: true }); { const [x, , z] = noNavio(0, 0, 1.5); cilindro(x, z, .3, S.y, S.y + 13, { vaza: true }); } M.navio = g; M.mastro = m;
@@ -50,7 +50,7 @@ export function montarRecife({ cena, M, L, por, cilindro, caixa, cai, rnd, folha
     const [ax, ay, az] = noNavio(3.7, 1.72, 0), [bx, , bz] = noNavio(11, 0, 0); passa(bx, altura(bx, bz) + .1, bz, ax, ay, az); // prancha de subir a bordo
     { const [x, , z] = noNavio(8.4, 0, 6.4); poe('ancoraNavio', { x, y: altura(x, z) - .15, z, ry: 1.2 }); cilindro(x, z, .6, 2, 5.4, { vaza: true }); } { const [x, , z] = noNavio(-8, 0, 4); poe('mastroQuebrado', { x, y: altura(x, z), z, ry: .9 }); }
     M.luzes.push({ x: S.x, y: S.y + 3, z: S.z, f: .9 }); for (const [x, z] of [[-1.7, -6.9], [1.7, -6.9]]) { const [X, Y, Z] = noNavio(x, 3.35, z); poe('posteMar', { x: X, y: Y, z: Z, ry: x < 0 ? S.ry + 3.14 : S.ry, e: .8 }); M.luzes.push({ x: X, y: Y + 2, z: Z, f: 1 }); } }
-  // --- Arco do Eco, Teatro das Vozes, naufrágio ---
+  // --- Arco do Eco, Teatro do Silêncio, naufrágio ---
   { const [x, z] = LUGAR.arco; const e = 2.2; poe('arcoCoral', { x, y: -1.9, z, ry: Math.PI / 2, e }); for (const l of [-1, 1]) cilindro(x, z + l * 6.6, 1.6, -4, 4, {}); M.topoArco = [x, -1.9 + 6.2 * e, z]; }
   { const [x, z] = LUGAR.arena; const g = bonecoTinta('teatro', PANO); g.riscos.forEach(o => riscar.por(o)); g.position.set(x, 4.9, z - 13); cena.add(g); solidoBoneco(g); caixa(x, z - 15.4, 11, 2.4, 0, 3, 13); M.teatro = g; for (const [w, n, e] of [[.75, 'coralTubo', 1.5], [-.75, 'coralGalho', 1.6], [1.25, 'orgaoCoral', .8], [-1.25, 'coralTubo', 1.7], [1.75, 'coralGalho2', 1.7], [-1.75, 'coralLeque', 1.7], [2.25, 'coralTubo', 1.4], [-2.25, 'coralGalho', 1.5]]) { const X = x + Math.sin(w) * 18.4, Z = z + Math.cos(w) * 18.4; poe(n, { x: X, y: altura(X, Z) - .25, z: Z, ry: w + 3.14, e, firme: true }); } for (const w of [-2.05, 2.05, .4, -.4]) { const X = x + Math.sin(w) * 16.8, Z = z + Math.cos(w) * 16.8; poe('posteMar', { x: X, y: altura(X, Z), z: Z, ry: w }); M.luzes.push({ x: X, y: altura(X, Z) + 2.4, z: Z, f: 1.2 }); } }
   { const [x, z] = LUGAR.naufrago; const q = por('mastroQuebrado', x - 3, z - 3, { ry: 2 }); cilindro(q.x, q.z, .5, q.y, q.y + 1.4); const c = por('canoa', x + 4.6, z + 4.4, { ry: .9, rz: .5, dy: .25 }); cilindro(c.x, c.z, 1.1, c.y - .5, c.y + .7); por('panelao', x + 1.8, z - 1.4, { ry: 1 }); M.luzes.push({ x: x + 1.8, y: altura(x, z) + .9, z: z - 1.4, f: .8 }); }
