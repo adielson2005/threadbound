@@ -1,69 +1,60 @@
-# Quem Lembra de Nara?
+# Quem Roubou a Noite?
 
 Aventura 3D de plataforma e luta para celular, com sessões curtas. O que está marcado **[demo]** já existe em `novo/`; o resto é plano.
 
 ## A história
 
-Em Maré Alta, toda criança nasce com uma estrela só dela. Enquanto a estrela brilha, a pessoa é lembrada. Agora as estrelas estão se apagando, e **Nara** aparece na praia: só **Bento** sabe quem ela é, porque escreveu o nome dela na mão para não esquecer.
+O roteiro inteiro, dos oito capítulos, está em [HISTORIA.md](HISTORIA.md). Em resumo: **Nara** tem doze anos e uma agência de detetive em **Vagalume**. Alguém rouba as estrelas do céu, e cada pista leva a um roubo maior.
 
-**A regra da história** (vale para todas as falas):
-- *Estrela apagada:* quem ficou na ilha é esquecido, e esquece. Reacender a estrela devolve as lembranças.
-- *Névoa:* é a respiração do **Breu**. Quem ela leva vai parar no Recife das Vozes, e estrela nenhuma traz de volta: ficam só o lugar vazio e a saudade sem nome. Isso só muda quando o Coro cai.
+- **Parte I, "Quem Roubou a Noite?"** (este jogo): capítulos 1 a 4, em que Nara salva a própria cidade. O 1, o 2 e o 3 estão prontos.
+- **Parte II, "Quem Roubou o Amanhã?"** (outro jogo, mesma base): capítulos 5 a 8, em que ela salva outros lugares.
 
-**Uma história só, em dois capítulos:**
-- **Capítulo 1 [demo]:** Nara junta as três estrelas, acorda a Árvore do Céu e enfrenta **Ravi**, que apaga o céu porque o Breu prometeu devolver a irmã dele, **Ilma**. As estrelas voltam, menos uma: no meio do céu fica o contorno de uma estrela vazia. Bento confessa que nunca teve irmã. Ele pediu uma ao mar, o mar cantou um nome, e ele escreveu na mão.
-- **A festa [demo]:** a vila lembra de tudo, mas em toda mesa sobra um lugar. Seis moradores mandam uma lembrança para alguém que eles não sabem quem é, e Nara parte com o Nuvem atrás da voz que canta o nome dela.
-- **Capítulo 2 [demo]:** no Recife moram os que a névoa levou. Cada um é a metade que faltava a alguém de Maré Alta. Ravi chega atrás da mesma voz. Quando o Coro cai, todos lembram, e a voz do fundo do mar é a de Ilma, chamando a estrela dela: Nara. Ravi mergulha atrás da irmã.
-- **A volta [demo]:** a Dorminhoca leva todo mundo para casa. Os pares se acham na areia, e Celeste faz um banquinho com o nome de Nara. Na mesma noite a tinta na mão de Bento começa a sumir: enquanto o lugar da última estrela estiver vazio, o céu não se segura.
-- **Capítulo 3 [demo]:** no Sertão do Vento ninguém tem mais nome: a **Rainha Mariposa** comeu as placas, as cartas e o caderno em que **Zefa** anotava todo mundo. Nara devolve três folhas aos donos, acorda o Templo do Vento e enfrenta a Rainha, que era só uma mariposa com frio desde que o céu apagou. Chove, o sertão fica verde, e a última folha conta que foi Ilma, aos seis anos, quem deu nome à estrela Nara. Do poço vem a voz de Ravi: a casa do fundo do mar só abre por fora, e ele já entrou.
-- **Meio:** No fundo do mar, Ilma e Ravi. No capítulo 5, Ravi muda de lado e Bento começa a esquecer.
-- **Fim:** uma estrela brilha porque alguém lembra o nome dela. Quando todos dizem os nomes juntos, o céu acende sem Nara subir.
+**Quem ficou sem quem** (cada morador do Recife é a metade que falta a alguém de Vagalume):
 
-| Em Maré Alta | No Recife | A lembrança que Nara leva |
+| Em Vagalume | No Recife | O que Nara leva |
 |---|---|---|
-| Dona Celeste | Vô Nonato | A sombrinha com a estrela riscada |
-| Joaquim | Nina, a filha | Pãozinho de baleia |
-| Jatobá | Ana Flor, a filha | Semente de ipê |
-| Seu Raimundo | Capitão Damião, do navio que ele perdeu | Apito de latão |
-| Dandara | Dico, o irmão | Fita de carimbó |
-| Iracema | Marilu, a irmã | Vasinho das onças |
-| Téo | Tia Socorro | Colher mordida |
-
-Tema: ninguém some enquanto alguém lembra.
-
-**Perguntas que puxam o jogador:** quem é Nara? (fim do capítulo 1), de quem é a voz? (fim do capítulo 2), quem deu o nome de Nara? (capítulo 3), como tirar Ilma e Ravi do fundo do mar? (capítulo 4), Nara vai ter de ir embora? (capítulo 6).
+| Vó Filó | Mestre Noronha | A sombrinha remendada |
+| Osvaldo | Bebel, a filha | Pãozinho de baleia |
+| Anselmo | Coralina, a filha | Semente de ipê |
+| Seu Tião | Capitão Abelardo | Apito de latão |
+| Jussara | Zeca, o irmão | Fita de carimbó |
+| Moema | Jaci, a irmã | Vasinho das onças |
+| Guto | Tia Nilda | Colher mordida |
 
 ## Personagens
 
 | Quem | Papel | Roupa e forma |
 |---|---|---|
-| **Nara** [demo] | Heroína, a última estrela | Vestido lilás com estrela, laço, cabelo longo que balança, cachecol amarelo |
-| **Bento** [demo] | Irmão mais novo; o único que lembra dela | Boné verde-água virado para trás, jardineira laranja, bola de praia |
-| **Dona Celeste** [demo] | A avó que não lembra de Nara; dá a espada e a sombrinha | Óculos dourados, coque com flor, xale, vestido florido |
-| **Jatobá** [demo] | Cuida da Árvore do Céu e conta quem é Ravi | Barba branca, chapéu de palha, casaco verde |
-| **Nuvem** [demo] | Pônei alado, leva para o próximo capítulo | Crina colorida |
-| **Noel** [demo] | Perdeu os presentes quando o céu apagou; empresta o trenó voador | Roupa vermelha, barba branca, óculos dourados, luvas verdes |
-| **Vô Nonato** [demo] | Capítulo 2, ensina o Canto; é de quem Dona Celeste guarda o banquinho | Barba branca, chapéu de palha, jardineira azul |
-| **Marilu**, **Dico** e **Tia Socorro** [demo] | Moradores das palafitas: o caminho, a música e a barraca | Tranças; tambor; coque com flores e panelão de caldo |
-| **Damião**, **Ana Flor** e **Nina** [demo] | As três vozes presas no Coro: grave, do meio e aguda | Capitão do navio; plantava coral; seis anos e fala com baleia |
-| **Dorminhoca** [demo] | A baleia de 29 m que leva Nara até o teatro | Azul, com cracas e coral nas costas |
-| **Zefa** [demo] | Capítulo 3, anotou o nome de todo mundo num caderno; ensina o Rastro | Óculos azuis redondos, coque branco, vestido de renda com o próprio nome escrito no braço |
-| **Tonho**, **Quitéria** e **Biu** [demo] | Os donos das três folhas. Antes de lembrar são o Moço da Viola, a Moça do Pote e o Menino do Bode | Chapéu de palha e viola; coroa de flores e potes; chapéu de couro e o bode Estopa |
+| **Nara** [demo] | Detetive de doze anos | Chapéu com fita azul e lápis, casaco caramelo, bolsa atravessada, lupa no cinto, saia lilás, cabelo longo |
+| **Juca** [demo] | Irmão mais novo e ajudante; fala mais do que devia | Boné verde-água virado para trás, jardineira laranja, bola de praia |
+| **Vó Filó** [demo] | Avó e detetive aposentada; esconde que teve uma irmã | Óculos dourados, coque com flor, vestido florido |
+| **Seu Anselmo** [demo] | Cuida da Dormideira, a árvore que põe as estrelas para dormir | Barba branca, chapéu de palha, casaco verde |
+| **Vico Mão-Leve** [demo] | O ladrão do capítulo 1; depois, amigo | Casaco escuro, camisa listrada, cachecol vermelho |
+| **Trovão** [demo] | Pônei de asas, medroso, leva ao próximo capítulo | Crina colorida |
+| **Noel** [demo] | Perdeu os presentes no escuro; empresta o trenó voador | Roupa vermelha, barba branca, luvas verdes |
+| **Mestre Noronha** [demo] | Capítulo 2, ensina o Assobio | Barba branca, chapéu de palha, jardineira azul |
+| **Jaci**, **Zeca** e **Tia Nilda** [demo] | Moradores das palafitas | Tranças; tambor; coque com flores e panelão de caldo |
+| **Abelardo**, **Coralina** e **Bebel** [demo] | As três vozes presas no Coro: grave, do meio e aguda | Capitão do navio; plantava coral; seis anos e fala com baleia |
+| **Soneca** [demo] | A baleia de 29 m que leva Nara até o teatro | Azul, com cracas e coral nas costas |
+| **Dona Cota** [demo] | Capítulo 3, guarda o Livro de Registro; ensina a Tinta | Óculos azuis redondos, coque branco, vestido de renda |
+| **Firmino**, **Betânia** e **Tuca** [demo] | Os donos das três folhas. Antes: o Moço da Viola, a Moça do Pote e o Menino do Bode | Chapéu de palha e viola; coroa de flores e potes; chapéu de couro e o bode Farofa |
+| **Aurora, a Curadora** | Irmã da vó Filó; aparece no capítulo 4 | Luva branca, lupa igual à da Nara |
+| **O Narrador** [demo, só a voz] | Conta a história e é o segredo da Parte II | Nunca aparece |
 
 Traço de desenho animado: contorno de tinta, cor chapada com sombra seca, cabeça grande, corpo fino e olhos enormes. O cenário usa o mesmo traço. Todos têm corpo inteiro animado e rosto vivo: piscam, seguem quem está perto com os olhos e mexem a boca ao falar. Nara se espreguiça, procura e dança quando fica parada, e festeja quando ganha algo.
 
-Roupas de Nara [demo]: Vestido Lilás, Chita Vermelha, Onda do Mar, Noite de São João, Luar de Ouro (com as 5 luas de ouro) e Roupa de Papai Noel (de graça com os seis presentes do Noel, ou 60 conchas na barraca).
+Roupas de Nara [demo]: Detetive (a de sempre), Vestido Lilás, Chita Vermelha, Onda do Mar, Noite de São João, Luar de Ouro (com as 5 luas de ouro) e Roupa de Papai Noel (de graça com os seis presentes do Noel, ou 60 conchas na barraca).
 
 ### Vilões
 
 - **Borrão** [demo]: pingo de escuridão com olhos acesos; avisa com `!!` antes de bater.
-- **Mariposa do Breu** [demo]: come luz; voa e mergulha.
-- **Ravi, o Apaga-Estrelas** [demo]: chefe do capítulo 1, em três partes, com uma foice de lua. Usa combo, investida e salto com onda no chão. Quando sobe no rochedo, chovem estrelas apagadas e só o LAÇO derruba ele.
-- **Coro da Névoa** [demo]: chefe do capítulo 2, três máscaras feitas de gente sem voz. A grave manda ondas pelo chão, a do meio varre o palco com uma linha de som e a aguda faz cair notas. Quando uma delas puxa o ar, só o Canto a derruba.
-- **Medusa** e **Sussurro** [demo]: a medusa amarela dá choque em volta de si (a cor-de-rosa é mansa e serve de mola); o Sussurro é invisível e só leva golpe depois do Canto.
-- **Rainha Mariposa** [demo]: chefe do capítulo 3. Mergulha, abre um leque de pó, solta redemoinhos e faz uma tempestade com um olho calmo no meio. Voa alto demais para a espada: quando está com fome, só desce se Nara riscar um Rastro na frente dela.
-- **Traça** e **Pé-de-vento** [demo]: a traça vira uma bola e sai rolando; o pé-de-vento é um redemoinho de chapéu, e quem abre a sombrinha em cima dele sobe junto. Os dois ficam tontos quando encostam no Rastro.
-- **Guardião do Jardim**, **O Relojoeiro**, **O Breu**: chefes dos próximos capítulos.
+- **Mariposa** [demo]: come luz; voa e mergulha.
+- **Vico Mão-Leve** [demo]: chefe do capítulo 1, em três partes, com uma foice de lua. Usa combo, investida e salto com onda no chão. Quando sobe no rochedo, chovem potes vazios e só o LAÇO derruba ele.
+- **Coro Mudo** [demo]: chefe do capítulo 2, três máscaras feitas de gente sem voz. A grave manda ondas pelo chão, a do meio varre o palco com uma linha de som e a aguda faz cair notas. Quando uma delas puxa o ar, só o Assobio a derruba.
+- **Medusa** e **Sussurro** [demo]: a medusa amarela dá choque em volta de si (a cor-de-rosa é mansa e serve de mola); o Sussurro é invisível e só leva golpe depois do Assobio.
+- **Falena** [demo]: chefe do capítulo 3. Mergulha, abre um leque de pó, solta redemoinhos e faz uma tempestade com um olho calmo no meio. Voa alto demais para a espada: quando está com fome, só desce se Nara riscar a Tinta na frente dela.
+- **Traça** e **Pé-de-vento** [demo]: a traça vira uma bola e sai rolando; o pé-de-vento é um redemoinho de chapéu, e quem abre a sombrinha em cima dele sobe junto. Os dois ficam tontos quando encostam na Tinta.
+- **Aurora**, chefe do capítulo 4, e os da Parte II: ver [HISTORIA.md](HISTORIA.md).
 
 ## Como se joga [demo]
 
@@ -88,7 +79,7 @@ Roupas de Nara [demo]: Vestido Lilás, Chita Vermelha, Onda do Mar, Noite de Sã
 
 ## Interface
 
-Uma ideia só: a letra de caneta com que Bento escreveu o nome de Nara na mão. Papel claro, tinta escura e **uma** cor, o azul da caneta. Menus, botões e avisos em letra de mão grande (Covered By Your Grace, de 24 px para cima); só as falas e os textos corridos usam Figtree. Nada de cartão, brilho, botão colorido ou enfeite.
+Uma ideia só: o caderno de detetive da Nara, escrito à caneta. Papel claro, tinta escura e **uma** cor, o azul da caneta. Menus, botões e avisos em letra de mão grande (Covered By Your Grace, de 24 px para cima); só as falas e os textos corridos usam Figtree. Nada de cartão, brilho, botão colorido ou enfeite.
 
 - **Durante o jogo** só aparece o que muda: corações pequenos; conchas quando o número muda; objetivo por alguns segundos, de volta se o jogador fica parado; alvos como pontos com a distância; o direcional só com o dedo na tela. Botões são círculos vazados. Espada e laço só existem quando servem.
 - **Uma coisa de cada vez:** os avisos fazem fila, os corações só aparecem quando ela se machuca ou luta, e só o alvo mais perto mostra a distância. Cada botão tem um anel riscado à mão que se completa quando a ação volta a ficar pronta.
@@ -98,39 +89,42 @@ Uma ideia só: a letra de caneta com que Bento escreveu o nome de Nara na mão. 
 - **Tela de carregamento** (`src/carregando.js`): a vila à noite (`dados/carga.webp`, plano `capa` de `ferramentas/filme.js`) e nove estrelas que acendem com o que já chegou. É a mesma na entrada do jogo e antes do filme; só CSS anima, para não travar enquanto o mundo é montado.
 - **Filme do começo:** ao iniciar um jogo novo toca `dados/historia.mp4` (49 s, 720p), com legendas de `dados/historia.json` e botão Pular (que também aparece se o download passar de 5 s); se o vídeo falhar ou demorar demais, o jogo começa direto. Continuar um jogo salvo não passa pelo filme. O mesmo filme em 1080p é o trailer. As cenas são dirigidas em `ferramentas/filme.js`, gravadas quadro a quadro por `ferramentas/filmar.cjs`, emendadas por `ferramentas/filme_junta.py` (estrela, tinta, corte, clarão, chicote), e a trilha e os efeitos saem de `ferramentas/filme_som.py`. A versão em pé para redes sociais (1080x1920, com a fala escrita na tela) sai dos mesmos quadros, com `ferramentas/filme_vertical.py`. A voz do narrador é sintetizada (Kokoro e Qwen3-TTS, licença Apache 2.0, sotaque brasileiro) a partir de uma voz inventada, não de uma pessoa real; para usar uma gravação de verdade, troque o arquivo de voz e refaça o som.
 - **Menu:** Jogar (Novo jogo ou Salvos), Configurações, Créditos e Sair.
-- **Salvos:** três vagas (`fiapo2-save-1` a `-3`). O jogador salva nos Cadernos dos Nomes; além disso, o jogo salva sozinho a cada avanço, em "Salvar e sair" e quando o aplicativo vai para o fundo. Jogo novo usa a primeira vaga livre; com as três cheias, pergunta qual apagar e confirma.
+- **Salvos:** três vagas (`fiapo2-save-1` a `-3`). O jogador salva nos livros de ponto; além disso, o jogo salva sozinho a cada avanço, em "Salvar e sair" e quando o aplicativo vai para o fundo. Jogo novo usa a primeira vaga livre; com as três cheias, pergunta qual apagar e confirma.
 - **Dificuldade** (`dificuldade.js`), escolhida no começo de cada jogo: muda corações, força dos golpes, tempo do aviso dos inimigos e quantos atacam juntos.
 - **Gráficos** trocam na hora, sem recarregar.
 - Funciona deitado e em pé.
 
-**Mundo:** fosco como guache, luz com borda marcada e contorno de tinta igual ao dos personagens (nos gráficos Médio e Alto). Vermelho-telha, areia, ocre e azul-petróleo. O rosa fica só na Árvore do Céu e o amarelo-ipê, no bosque, para que sirvam de referência no mapa.
+**Mundo:** fosco como guache, luz com borda marcada e contorno de tinta igual ao dos personagens (nos gráficos Médio e Alto). Vermelho-telha, areia, ocre e azul-petróleo. O rosa fica só na Dormideira e o amarelo-ipê, no bosque, para que sirvam de referência no mapa.
 
-## Os seis capítulos
+## Os capítulos
 
 | # | Capítulo | Ideia central | Novo poder | Chefe |
 |---|---|---|---|---|
-| 1 | **Vila de Maré Alta** [demo] | Vila aberta com três desafios em qualquer ordem | Espada, sombrinha, laço | Ravi |
-| 2 | **Recife das Vozes** [demo] | Névoa que sobe e desce; o canto dos esquecidos a segura | Canto: afasta a névoa | Coro da Névoa |
-| 3 | **Sertão do Vento** [demo] | Dunas e redemoinhos numa cidade sem nomes | Rastro: ponte curta no ar | Rainha Mariposa |
-| 4 | **Jardim Submerso** | Descer com gravidade leve até a casa de Ilma | Estrela pesada: afunda e quebra | Guardião do Jardim |
-| 5 | **Cidade dos Relógios** | Engrenagens e esteiras contra o tempo | Ravi luta ao lado | O Relojoeiro |
-| 6 | **O Breu** | Subida em espiral no escuro | Todos juntos | O Breu |
+| 1 | **A cidade sem noite** [demo] | Vagalume aberta, três pistas em qualquer ordem | Espada, sombrinha, laço | Vico |
+| 2 | **As vozes no fundo do mar** [demo] | Névoa que sobe e desce | Assobio: afasta a névoa | Coro Mudo |
+| 3 | **A cidade sem letras** [demo] | Dunas e redemoinhos | Tinta: ponte curta no ar | Falena |
+| 4 | **O Museu de Vidro** | A cidade inteira dentro de um pote | Os três poderes juntos | Aurora |
+| 5 a 8 | **Parte II** | Horas, cores, sonhos e o amanhã | Ver HISTORIA.md | |
 
 Cada fase apresenta uma ideia em lugar seguro, usa a ideia com risco, mistura com o que já se sabe e cobra tudo no chefe.
 
+### Investigação [demo]
+
+`src/pistas.js` guarda tudo: as 17 pistas, os suspeitos e os lugares que dá para examinar. Cada caso tem três pistas da história, que aparecem de perto quando Nara pega a estrela, a voz ou a folha, e outras no cenário, com uma lupa em cima. No fim do caso alguém pergunta "quem foi?": errar risca o suspeito e rende uma piada, sem castigo. O **Caderno do Caso** (menu de pausa) mostra pistas, suspeitos e folhas soltas. Juntar tudo dá o feito "Olho de detetive".
+
 ### Capítulo 1, passo a passo [demo]
 
-1. **Praia:** andar e pular. Bento encontra Nara.
-2. **Praça:** Celeste não lembra dela, mas entrega a Espada-Estrela quando os borrões atacam: primeira luta.
-3. **Três estrelas**, em qualquer ordem. Cada uma devolve uma lembrança curta:
-   - *Vermelha, moinho:* tambor, coluna de vento, plataforma móvel (altura).
-   - *Azul, píer:* balançar no laço sobre a água (embalo).
-   - *Amarela, bosque dos ipês:* ondas de inimigos (luta).
-4. **Árvore do Céu:** Jatobá pendura as estrelas e a árvore abre uma ponte de folhas.
-5. **Ilha dos Cristais:** Ravi, em três partes. Depois da luta ele reconhece a estrela no vestido.
-6. **Festa de despedida:** a confissão de Bento, a noite na praça e os seis recados (`src/recados.js`). Subir no Nuvem começa a viagem, que continua na tela de carregamento e já cai no capítulo 2, sem tela no meio.
+1. **Praia:** andar e pular. Juca traz o caso: roubaram o céu.
+2. **Praça:** vó Filó lê a etiqueta, diz que não conhece a letra e empresta a Espada Vagalume quando os borrões atacam.
+3. **Três estrelas**, em qualquer ordem. O ladrão deixou cair as três, e cada uma tem uma pista ao lado:
+   - *Vermelha, moinho:* tambor, coluna de vento, plataforma móvel. Pista: pegadas só da ponta do pé.
+   - *Azul, píer:* balançar no laço sobre a água. Pista: caco de pote com etiqueta.
+   - *Amarela, bosque dos ipês:* ondas de inimigos. Pista: fio de lã vermelha.
+4. **Dormideira:** Seu Anselmo põe as estrelas na árvore, Nara faz a acusação e abre uma ponte de folhas.
+5. **Ilha da Vidraça:** a luta com Vico, em três partes. Depois ele conta quem manda.
+6. **A festa:** em toda mesa sobra um lugar. Seis moradores mandam lembranças (`src/recados.js`), e Nara parte no Trovão atrás do assobio que vem do mar. A viagem continua na tela de carregamento e já cai no capítulo 2.
 
-**Cadernos dos Nomes** (`src/cadernos.js`), onde se salva: dez mesas com um caderno aberto (praia, praça, caminho e alto do moinho, píer, ilhota, bosque, Árvore do Céu, Ilha do Noel e Ilha dos Enigmas). Nara escreve "Eu sou Nara", cinco estrelas se acendem na tela enquanto salva e a estrela do caderno fica acesa. A gravação acontece no começo da cena e é conferida; se falhar, o jogo avisa. Salvar enche os corações, e quem cai numa luta volta no caderno aceso mais perto (até 48 m). Só funcionam depois da conversa com Bento, que é quem diz o nome dela, e nunca no meio de uma briga.
+**Livros de ponto** (`src/cadernos.js`), onde se salva: dez mesas com um caderno aberto (praia, praça, caminho e alto do moinho, píer, ilhota, bosque, Dormideira, Ilha do Noel e Ilha dos Enigmas). Nara escreve "Passei aqui: Nara", cinco estrelas se acendem na tela enquanto salva e a estrela do caderno fica acesa. A gravação acontece no começo da cena e é conferida; se falhar, o jogo avisa. Salvar enche os corações, e quem cai numa luta volta no caderno aceso mais perto (até 48 m). Só funcionam depois da conversa com Juca, e nunca no meio de uma briga.
 
 Extras: 5 luas de ouro, baús, telhados e uma ilhota.
 
@@ -141,32 +135,32 @@ Extras: 5 luas de ouro, baús, telhados e uma ilhota.
 
 ### Capítulo 2, passo a passo [demo]
 
-1. **Chegada:** Nara chega voando no Nuvem, que a deixa num banco de areia. A névoa vem subindo e ela corre para a vila. Falar com quem tem recado entrega a lembrança (+20 conchas).
-2. **O Canto:** Vô Nonato ensina Nara a cantar o próprio nome. A bolha do Canto segura a névoa por 4 segundos, acorda conchas (área segura por 14 s), abre flores de coral (viram degrau por 9 s), estoura bolhas e mostra Sussurros.
-3. **As três vozes, em qualquer ordem:** a *grave* no alto do navio Boa Memória (telhados, medusas-mola e mastro); a *do meio* no topo do jardim (flores e a melodia das quatro conchas, com 3, 4 e 5 notas); a *aguda* no sopro da baleia.
-4. **Nonato lembra** que fez a sombrinha de Celeste e que prometeu voltar. **Ravi** (`src/ravi.js`) aparece de longe no arco de coral e conversa com Nara no caminho da baleia.
-5. **A baleia:** com as três vozes, o Canto acorda a Dorminhoca. Nara luta em cima dela enquanto atravessam a névoa.
-6. **Teatro das Vozes:** a luta com o Coro. No fim, Damião, Ana Flor e Nina voltam e lembram de quem espera por eles. A voz do fundo do mar é a de Ilma, e Ravi mergulha.
-7. **A volta para casa** (`src/chegada.js`): a Dorminhoca chega a Maré Alta de manhã, com os reencontros, o banquinho e a tinta sumindo.
+1. **Chegada:** Trovão deixa Nara num banco de areia. A névoa vem subindo e ela corre para a vila. Falar com quem tem recado entrega a lembrança (+20 conchas).
+2. **O Assobio:** Mestre Noronha ensina o assobio de duas notas. A bolha dele segura a névoa por 4 segundos, acorda conchas (área segura por 14 s), abre flores de coral (viram degrau por 9 s), estoura bolhas e mostra Sussurros.
+3. **As três vozes, em qualquer ordem:** a *grave* no alto do navio (telhados, medusas-mola e mastro); a *do meio* no topo do jardim (flores e a melodia das quatro conchas, com 3, 4 e 5 notas); a *aguda* no sopro da baleia. Cada voz conta uma pista da senhora de luva branca.
+4. **Vico** (`src/ravi.js`) aparece no arco de coral: agora ele também procura a Curadora.
+5. **A baleia:** Nara descobre quem assobia e acorda a Soneca. Luta em cima dela enquanto atravessam a névoa.
+6. **Teatro do Silêncio:** a luta com o Coro Mudo. No fim, Abelardo, Coralina e Bebel voltam a falar, e Vico mergulha até o museu.
+7. **A volta para casa** (`src/chegada.js`): a Soneca chega a Vagalume de manhã, com os reencontros. Naquela noite, as letras da cidade começam a sumir.
 
 **A névoa** (`src/nevoa.js`) sobe e desce num ciclo de 46 s, com buzina de aviso. Dentro dela Nara aguenta 5 s; as letras do objetivo vão sumindo e depois ela perde um coração a cada 2,5 s. Deques, navio, telhados, terraços e o dorso da baleia ficam acima dela.
 
-**Segredos:** cinco pérolas em bolhas (dão o vestido Madrepérola), cinco baús, sete Cadernos dos Nomes, quatro peixes só do Recife e seis feitos novos.
+**Segredos:** cinco pérolas em bolhas (dão o vestido Madrepérola), cinco baús, sete livros de ponto, quatro peixes só do Recife e seis feitos novos.
 
-**Depois do fim:** os sete moram em Maré Alta de novo (Nonato no banquinho dele, Dico com o tambor, Ana Flor na Árvore do Céu, Damião na praia). Marilu e Socorro também visitam o recife. O Nuvem leva e traz, com as mesmas conchas e roupas.
+**Depois do fim:** os sete moram em Vagalume de novo (Noronha no banquinho dele, Zeca com o tambor, Coralina na Dormideira, Abelardo na praia). Jaci e Nilda também visitam o recife. O Trovão leva e traz, com as mesmas conchas e roupas.
 
 ### Capítulo 3, passo a passo [demo]
 
-1. **Chegada:** o Nuvem pousa na porteira. Na Vila Sem Placa as casas estão sem letreiro e cada morador atende por um apelido.
-2. **O Rastro** (`src/rastro.js`): Zefa ensina Nara a escrever no vento. O risco é uma ponte de 8,6 m que sobe um pouco, dura uns 6 segundos, deixa correr mais rápido e atordoa inimigo que encosta nele. A recarga volta no chão. Com as três folhas entregues, Nara risca duas vezes no ar.
-3. **As três folhas, em qualquer ordem:** nas *dunas*, a folha foge de crista em crista e, no fim, sobe num redemoinho que levanta a sombrinha; no *cânion*, o vento fecha a sombrinha e só o Rastro atravessa de pilar em pilar; nas *âncoras*, o bode Estopa está com a folha na boca: três toques, e ele cansa depressa. Cada folha devolvida dá nome a um morador e traz de volta um terço das placas da cidade.
-4. **Templo do Vento:** quatro cata-ventos. Girar um gira também o vizinho. Com as setas certas, o vento abre o caminho de colunas até a pedra.
-5. **Pedra da Mariposa:** a luta com a Rainha. No fim ela fica do tamanho de uma mão.
-6. **A chuva:** as placas voltam, a areia vira grama e flores nascem. A folha de Nara e a voz de Ravi no poço levam ao capítulo 4.
+1. **Chegada:** Trovão pousa na porteira. Na Vila Sem Letra as casas estão sem letreiro e cada morador atende por um apelido.
+2. **A Tinta** (`src/rastro.js`): Dona Cota ensina Nara a escrever no vento. O risco é uma ponte de 8,6 m que sobe um pouco, dura uns 6 segundos, deixa correr mais rápido e atordoa inimigo que encosta nele. A recarga volta no chão. Com as três folhas entregues, Nara risca duas vezes no ar.
+3. **As três folhas, em qualquer ordem:** nas *dunas*, a folha foge de crista em crista e sobe num redemoinho; no *cânion*, o vento fecha a sombrinha e só a Tinta atravessa de pilar em pilar; nas *âncoras*, o bode Farofa está com a folha na boca: três toques, e ele cansa depressa. Cada folha devolvida dá nome a um morador, uma pista e um terço das placas da cidade.
+4. **Acusação e Templo do Vento:** quatro cata-ventos. Girar um gira também o vizinho. Com as setas certas, o vento abre o caminho de colunas até a pedra.
+5. **Pedra da Falena:** a luta. No fim ela fica do tamanho de uma mão.
+6. **A chuva:** as placas voltam, a areia vira grama e flores nascem. A última folha (as irmãs Filó e Aurora) e a voz de Vico no poço levam ao capítulo 4.
 
-**Segredos:** cinco fósseis (dão o Gibão de Couro), baús, nove Cadernos dos Nomes, o Oásis do Sapo com quatro peixes só dele, bichos que aceitam carinho e cinco feitos novos.
+**Segredos:** cinco fósseis (dão o Gibão de Couro), baús, nove livros de ponto, o Oásis do Sapo com quatro peixes só dele, bichos que aceitam carinho e cinco feitos novos.
 
-**Depois do fim:** o sertão continua verde, a mariposinha vem toda noite até a lamparina de Zefa, e o Nuvem voa entre os três mundos.
+**Depois do fim:** o sertão continua verde, a mariposinha vem toda noite até a lamparina de Cota, e o Trovão voa entre os três mundos.
 
 **Troca de capítulo** (`src/capitulo.js`): cada capítulo é um mundo separado. Trocar salva o jogo e recarrega a página já no outro mundo. Em Novo jogo dá para começar direto no capítulo 2 ou no 3. Para testar: `#cap2` ou `#cap3` no endereço.
 
@@ -178,11 +172,11 @@ Opcionais, sem inimigos e sem relógio. Cair no mar só devolve Nara ao último 
 - **Travessia Doce**, do platô do moinho à Ilha do Noel: biscoitos que caem 0,75 s depois de pisados e voltam, roda-gigante, prato que balança. As duas dão para passar sem a sombrinha.
 - **Canhões:** Ilha dos Enigmas para o bosque, Ilha do Noel para a ilhota e ilhota para a Ilha do Noel.
 - **Ilha dos Enigmas** (`src/enigmas.js`): *luz*, girar quatro espelhos até o raio tocar a estrela; *música*, repetir a ordem das cores em três rodadas; *blocos*, empurrar três blocos até as estrelas, com botão de recomeçar. Cada um solta um presente do Noel; os três abrem o baú do meio (coração extra).
-- **Ilha do Noel** (`src/noel.js`): na primeira conversa ele empresta o **trenó voador**, que viaja entre a Ilha do Noel, a praça, a Ilha dos Enigmas e a ilhota. Missão: seis presentes perdidos (dois nas travessias, três nos enigmas, um perto da Árvore do Céu), marcados no mapa em vermelho. A recompensa é a Roupa de Papai Noel; quem já comprou recebe 40 conchas. De tempos em tempos ele dá um mimo: vida cheia ou conchas.
+- **Ilha do Noel** (`src/noel.js`): na primeira conversa ele empresta o **trenó voador**, que viaja entre a Ilha do Noel, a praça, a Ilha dos Enigmas e a ilhota. Missão: seis presentes perdidos (dois nas travessias, três nos enigmas, um perto da Dormideira), marcados no mapa em vermelho. A recompensa é a Roupa de Papai Noel; quem já comprou recebe 40 conchas. De tempos em tempos ele dá um mimo: vida cheia ou conchas.
 
-## Maré Alta, o mundo vivo [demo]
+## Vagalume, o mundo vivo [demo]
 
-A cidade se chama **Maré Alta**. Lugares: Praça do Cochicho, Praia da Chegada, Campo das Bolas, Morro do Moinho Rouco, Bosque dos Ipês, Clareira da Árvore do Céu, Rio Cochicho, Cachoeira do Bocejo, Lagoa do Espelho, Píer do Nó Cego, Ilhota do Cesto, Ilha da Friagem (sempre com neve), Ilha Quebra-Cuca e Ilha dos Cristais. O nome aparece na primeira visita e fica escrito no mapa.
+A cidade se chama **Vagalume**. Lugares: Praça da Fofoca, Praia do Achado, Campo do Quique, Morro do Moinho Gago, Bosque dos Ipês, Clareira da Dormideira, Rio Resmungo, Cachoeira do Espirro, Lagoa da Lua, Píer do Anzol Torto, Ilhota do Balaio, Ilha do Arrepio (sempre com neve), Ilha do Quebra-Quengo e Ilha da Vidraça. O nome aparece na primeira visita e fica escrito no mapa.
 
 - **Tempo** (`src/tempo.js`): dia e noite, clima (sol, nublado, ventania, chuva, tempestade, neve) e as quatro estações. Cada estação muda a cor do chão e das copas, o que cai do céu e uma regra: no inverno a lagoa congela e escorrega; no outono o vento ajuda a planar. Depois do capítulo 1, a torre do relógio deixa escolher hora e estação.
 - **Água** (`src/agua.js`): ondas, espuma na beira, correnteza no rio, cachoeira, nadar e fôlego.
@@ -190,19 +184,19 @@ A cidade se chama **Maré Alta**. Lugares: Praça do Cochicho, Praia da Chegada,
 - **Catástrofes** (`src/catastrofes.js`): tempestade de raios, terremoto, onda gigante, Redemoinho do Saci, nevasca e chuva de estrelas. Todas avisam antes e dizem o que fazer.
 - **Loja** (`src/loja.js`, `src/visual.js`): 16 roupas, cabelos, chapéus, rastros, sombrinhas, espadas e melhorias. Só conchas do jogo; não há dinheiro de verdade.
 - **Personagens**: ao terminar o capítulo 1 abre o criador, para editar Nara e os moradores ou criar até seis do zero. Quem é criado também passa a morar na cidade.
-- **Povo** (`src/povo.js`): cinco moradores que andam, conversam e se abrigam. Até a Árvore do Céu, aparecem como "Alguém", porque esqueceram o próprio nome.
+- **Povo** (`src/povo.js`): cinco moradores que andam, conversam e se abrigam. Cada um tem uma opinião sobre quem foi.
 - **Extras** (`src/extras.js`): três pedidos por dia no mural, pesca em quatro lugares (12 peixes), 14 feitos, poço dos desejos, mapa grande com viagem entre cadernos acesos e modo foto com poses. No aplicativo (Android 10 ou mais novo) a foto vai para a galeria.
 - **Som** (`src/som.js`): tudo é gerado na hora. Mar, rio, cachoeira, chuva e vento mudam conforme o lugar; passarinhos de dia, grilos e coruja à noite; música própria para a noite e o inverno.
 
 ## Rumo do projeto
 
 1. **Agora:** testar a demo em celular real e ajustar controle, câmera e desempenho.
-2. **Capítulos 4 a 6** e o final.
+2. **Capítulo 4**, que fecha a Parte I. Depois, a Parte II.
 3. **Acabamento:** trilha gravada, conquistas e tamanho de texto.
 
 ## Mapa do código
 
-`src/jogo.js` laço principal e câmera · `heroi.js` física e golpes · `fisica.js` colisões e vento · `mapa.js` relevo · `cenario.js` vila, mar, plantas e estrelas · `historia.js` missões, falas e fases · `inimigos.js` e `chefe.js` · `hud.js` controles e telas · `materiais.js` e `estampas.js` cores e estampas · `personagens.js` corpos, cabelo e roupas · `rosto.js` olhos, boca e expressões · `moradores.js` rotina dos moradores · `cadernos.js` pontos de salvar · `brinquedos.js` escorregador, circuito e bolas · `fases.js` nomes dos capítulos · **capítulo 2:** `mapa2.js` relevo, `cenario2.js` vila, navio e corais, `recife.js` história e desafios, `nevoa.js` névoa e Canto, `baleia.js` a viagem, `coro.js` o chefe, `gente2.js` moradores, `vida2.js` bichos · **capítulo 3:** `mapa3.js` relevo, `solo3.js` areia e grama, `cenario3.js` vila, cânion e templo, `letras.js` placas que perdem as letras, `sertao.js` história e desafios, `rastro.js` a ponte de tinta, `rainha.js` a chefe, `gente3.js` moradores, `vida3.js` bichos e letras soltas · de todos: `recados.js` quem espera por quem, `voo.js` o voo no Nuvem, `ravi.js` Ravi fora da luta, `chegada.js` a volta para casa, `coisas.js` conchas, baús e itens, `arredores.js` sons e nome dos lugares · `casca.js` colisão pela malha dos objetos (só para Nara; inimigos e câmera usam as formas simples de `fisica.js`) · `travessias.js`, `enigmas.js` e `noel.js` ilhas extras · `som.js` música e efeitos.
+`src/jogo.js` laço principal e câmera · `heroi.js` física e golpes · `fisica.js` colisões e vento · `mapa.js` relevo · `cenario.js` vila, mar, plantas e estrelas · `historia.js` missões, falas e fases · `inimigos.js` e `chefe.js` · `hud.js` controles e telas · `materiais.js` e `estampas.js` cores e estampas · `personagens.js` corpos, cabelo e roupas · `rosto.js` olhos, boca e expressões · `moradores.js` rotina dos moradores · `cadernos.js` pontos de salvar · `brinquedos.js` escorregador, circuito e bolas · `fases.js` nomes dos capítulos · **capítulo 2:** `mapa2.js` relevo, `cenario2.js` vila, navio e corais, `recife.js` história e desafios, `nevoa.js` névoa e Canto, `baleia.js` a viagem, `coro.js` o chefe, `gente2.js` moradores, `vida2.js` bichos · **capítulo 3:** `mapa3.js` relevo, `solo3.js` areia e grama, `cenario3.js` vila, cânion e templo, `letras.js` placas que perdem as letras, `pistas.js` investigação e Caderno do Caso, `sertao.js` história e desafios, `rastro.js` a ponte de tinta, `rainha.js` a chefe, `gente3.js` moradores, `vida3.js` bichos e letras soltas · de todos: `recados.js` quem espera por quem, `voo.js` o voo no Trovão, `ravi.js` Vico fora da luta, `chegada.js` a volta para casa, `coisas.js` conchas, baús e itens, `arredores.js` sons e nome dos lugares · `casca.js` colisão pela malha dos objetos (só para Nara; inimigos e câmera usam as formas simples de `fisica.js`) · `travessias.js`, `enigmas.js` e `noel.js` ilhas extras · `som.js` música e efeitos.
 
 `pecas.js` monta cada personagem com peças soltas (`dados/pecas.bin`, esculpidas por `ferramentas/pecas.py`), e `ferramentas/leves.mjs` faz com o meshoptimizer a versão de cada um com um terço dos triângulos, usada nos gráficos leves e nos moradores.
 
@@ -210,7 +204,7 @@ A cidade se chama **Maré Alta**. Lugares: Praça do Cochicho, Praia da Chegada,
 
 ## Vozes
 
-Toda fala, grito e legenda tem voz (menos o bode Estopa, que só berra). As vozes são inventadas (nenhuma é de pessoa real) e gravadas antes, com o Qwen3-TTS (licença Apache 2.0), uma para cada personagem; o narrador é o mesmo do filme. O jogo não gera voz na hora.
+Toda fala, grito e legenda tem voz (menos o bode Farofa, que só berra). As vozes são inventadas (nenhuma é de pessoa real) e gravadas antes, com o Qwen3-TTS (licença Apache 2.0), uma para cada personagem; o narrador é o mesmo do filme. O jogo não gera voz na hora.
 
 - **Pacotes:** `dados/voz1.mp3` a `voz3.mp3` (as frases emendadas, um por capítulo) e `dados/vozes.json`, que diz onde cada frase começa, quanto dura e o desenho da boca, 30 por segundo. `vozes.js` baixa o pacote do capítulo depois que o jogo abre; sem ele, volta o som de fala antigo.
 - **Boca:** `ferramentas/vozes/empacota.py` reconhece os sons de cada gravação (wav2vec2) e transforma em abertura e largura: "a" abre, "i" estica, "u" faz bico, "m", "b" e "p" fecham. O texto na tela anda no ritmo da voz.
@@ -232,12 +226,12 @@ Todos levam os mesmos arquivos do jogo (`ferramentas/juntar-www.sh`) e funcionam
 
 | Onde | Como gerar | Sai em |
 |---|---|---|
-| Android | `sh novo/ferramentas/gerar-apk.sh` (Linux) | `build/QuemLembraDeNara.apk` |
-| Windows 10/11, 64 bits | `node novo/ferramentas/gerar-pc.js` (Linux) | `build/QuemLembraDeNara-Instalador.exe` |
-| iPhone e iPad, iOS 16.4 ou mais novo | `sh novo/ferramentas/gerar-ipa.sh ipa` (só no Mac) | `build/QuemLembraDeNara.ipa` |
+| Android | `sh novo/ferramentas/gerar-apk.sh` (Linux) | `build/QuemRoubouANoite.apk` |
+| Windows 10/11, 64 bits | `node novo/ferramentas/gerar-pc.js` (Linux) | `build/QuemRoubouANoite-Instalador.exe` |
+| iPhone e iPad, iOS 16.4 ou mais novo | `sh novo/ferramentas/gerar-ipa.sh ipa` (só no Mac) | `build/QuemRoubouANoite.ipa` |
 
-- **GitHub Actions** (`.github/workflows/pacotes.yml`, só roda quando o dono manda, na aba Actions, depois de estar na main) monta os do Windows e do iPhone, instala, joga um pouco em cada um e guarda tudo na release `pacotes-2.0`. Ela nasce como rascunho, que só o dono vê, e é o dono quem publica. Depois de publicada, rodar de novo troca os arquivos que o público baixa.
-- **Página de download:** `baixar/index.html`, em https://adielson2005.github.io/threadbound/baixar/. Os botões apontam para os três arquivos da release `pacotes-2.0` (com os nomes da tabela acima) e só ligam quando ela está publicada; antes disso aparece "Chega em breve". O sistema de quem abre a página vem primeiro.
+- **GitHub Actions** (`.github/workflows/pacotes.yml`, só roda quando o dono manda, na aba Actions, depois de estar na main) monta os do Windows e do iPhone, instala, joga um pouco em cada um e guarda tudo na release `noite-1.0`. Ela nasce como rascunho, que só o dono vê, e é o dono quem publica. Depois de publicada, rodar de novo troca os arquivos que o público baixa.
+- **Site do jogo:** `quem-roubou-a-noite/index.html`, em https://adielson2005.github.io/threadbound/quem-roubou-a-noite/ (o endereço antigo, `baixar/`, leva para lá). Os botões apontam para os três arquivos da release `noite-1.0` (com os nomes da tabela acima) e só ligam quando ela está publicada; antes disso aparece "Chega em breve". O sistema de quem abre a página vem primeiro.
 - **iPhone:** o IPA sai sem assinatura. Quem instala assina com a própria conta Apple (Sideloadly ou AltStore). TestFlight e App Store exigem a conta paga de desenvolvedor da Apple.
-- **Windows:** o instalador não é assinado, então o SmartScreen avisa na primeira vez. Jogos salvos ficam em `%APPDATA%\Quem Lembra de Nara` e continuam lá depois de desinstalar. F11 ou Alt+Enter troca a tela cheia.
+- **Windows:** o instalador não é assinado, então o SmartScreen avisa na primeira vez. Jogos salvos ficam em `%APPDATA%\Quem Roubou a Noite` e continuam lá depois de desinstalar. F11 ou Alt+Enter troca a tela cheia.
 - **`--teste=pasta`** no aplicativo do Windows (e `--teste` no simulador do iPhone) abre, joga, salva e escreve `resultado.json`.

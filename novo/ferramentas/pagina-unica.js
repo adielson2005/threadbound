@@ -10,7 +10,7 @@ const zlib = require('zlib'), dados = {}, gz = {}, poe = (n, f) => { if (/\.(bin
 for (const n of fs.readdirSync(path.join(R, 'dados'))) if (/\.\w+$/.test(n) && !/ktx2$|^voz/.test(n)) poe(n, path.join(R, 'dados', n)); // das texturas, só as leves; as vozes (voz*.mp3 e vozes.json) vão ao lado da página, em arquivos soltos
 for (const n of fs.readdirSync(path.join(R, 'dados/leve'))) poe('leve/' + n, path.join(R, 'dados/leve', n)); poe('basis_transcoder.wasm', path.join(V, 'basis/basis_transcoder.wasm'));
 const h = fs.readFileSync(path.join(R, 'index.html'), 'utf8'), estilo = h.match(/<style>[\s\S]*?<\/style>/)[0], corpo = h.match(/<body>([\s\S]*)<script type="module"/)[1];
-fs.writeFileSync(saida, `<meta charset="utf-8"><title>Quem Lembra de Nara?</title>
+fs.writeFileSync(saida, `<meta charset="utf-8"><title>Quem Roubou a Noite?</title>
 <meta name="claude:search" content="Jogo de aventura 3D em português, para celular e computador. Toda noite uma estrela se apaga e alguém é esquecido por todos. Nara junta três estrelas, acorda a Árvore do Céu e enfrenta Ravi, o Apaga-Estrelas.">
 <meta name="claude:viewport-fit-sides" content="cover">
 <style>${css}</style>${estilo}${corpo}<script>window.__DADOS=${JSON.stringify(dados)};window.__GZ=${JSON.stringify(gz)}</script><script type="module">${js}</script>`);

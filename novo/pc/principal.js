@@ -4,7 +4,7 @@ const { app, BrowserWindow, Menu, powerSaveBlocker, protocol, screen, shell } = 
 const fs = require('fs'), path = require('path');
 const RAIZ = path.join(__dirname, 'www'), CASA = 'jogo://nara/novo/index.html', arg = n => process.argv.find(a => a.startsWith(`--${n}=`))?.slice(n.length + 3);
 const TIPO = { html: 'text/html; charset=utf-8', js: 'text/javascript; charset=utf-8', css: 'text/css; charset=utf-8', json: 'application/json', wasm: 'application/wasm', ktx2: 'image/ktx2', webp: 'image/webp', png: 'image/png', mp4: 'video/mp4', woff2: 'font/woff2' };
-app.setName('Quem Lembra de Nara'); app.setPath('userData', arg('pasta') || path.join(app.getPath('appData'), 'Quem Lembra de Nara')); // onde ficam os jogos salvos
+app.setName('Quem Roubou a Noite'); app.setPath('userData', arg('pasta') || path.join(app.getPath('appData'), 'Quem Roubou a Noite')); // onde ficam os jogos salvos
 app.commandLine.appendSwitch('force_high_performance_gpu'); app.commandLine.appendSwitch('ignore-gpu-blocklist'); app.commandLine.appendSwitch('disable-component-update'); // nada de baixar coisas: funciona sem internet
 protocol.registerSchemesAsPrivileged([{ scheme: 'jogo', privileges: { standard: true, secure: true, supportFetchAPI: true, stream: true, codeCache: true } }]);
 
@@ -23,14 +23,14 @@ function abrir() {
   protocol.handle('jogo', arquivo); Menu.setApplicationMenu(null); powerSaveBlocker.start('prevent-display-sleep');
   let cheia = true; try { cheia = JSON.parse(fs.readFileSync(lembra())).cheia; } catch { } if (arg('teste')) cheia = false;
   const { width, height } = screen.getPrimaryDisplay().workAreaSize, w = Math.min(1280, width), h = Math.min(720, height);
-  jan = new BrowserWindow({ width: w, height: h, minWidth: 640, minHeight: 360, useContentSize: true, fullscreen: cheia, backgroundColor: '#000000', title: 'Quem Lembra de Nara?', icon: path.join(__dirname, 'icone.png'), show: false, webPreferences: { autoplayPolicy: 'no-user-gesture-required', spellcheck: false, backgroundThrottling: !arg('teste') } });
+  jan = new BrowserWindow({ width: w, height: h, minWidth: 640, minHeight: 360, useContentSize: true, fullscreen: cheia, backgroundColor: '#000000', title: 'Quem Roubou a Noite?', icon: path.join(__dirname, 'icone.png'), show: false, webPreferences: { autoplayPolicy: 'no-user-gesture-required', spellcheck: false, backgroundThrottling: !arg('teste') } });
   jan.once('ready-to-show', () => jan.show()); const c = jan.webContents;
   const troca = () => { const v = !jan.isFullScreen(); jan.setFullScreen(v); try { fs.writeFileSync(lembra(), JSON.stringify({ cheia: v })); } catch { } };
   c.on('before-input-event', (e, t) => { if (t.type === 'keyDown' && !t.isAutoRepeat && (t.key === 'F11' || t.key === 'Enter' && t.alt)) { e.preventDefault(); troca(); } });
   // links de fora (as redes do estúdio) abrem no navegador
   const fora = u => { if (/^https:/.test(u)) shell.openExternal(u); }; c.setWindowOpenHandler(({ url }) => { fora(url); return { action: 'deny' }; }); c.on('will-navigate', (e, u) => { if (!u.startsWith('jogo://nara/')) { e.preventDefault(); fora(u); } });
   // foto do modo foto: vai direto para Imagens
-  c.session.on('will-download', (_, i) => { const p = path.join(app.getPath('pictures'), 'Quem Lembra de Nara'); try { fs.mkdirSync(p, { recursive: true }); } catch { } i.setSavePath(path.join(p, `${Date.now()} ${i.getFilename()}`)); });
+  c.session.on('will-download', (_, i) => { const p = path.join(app.getPath('pictures'), 'Quem Roubou a Noite'); try { fs.mkdirSync(p, { recursive: true }); } catch { } i.setSavePath(path.join(p, `${Date.now()} ${i.getFilename()}`)); });
   if (arg('teste')) require('./teste.js')(jan, arg('teste')); jan.loadURL(CASA + (arg('rota') || ''));
 }
 if (!arg('teste') && !app.requestSingleInstanceLock()) app.quit();

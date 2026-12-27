@@ -9,7 +9,7 @@ Q, S, arq, fonte = sys.argv[1:5]; FPS, W, H = 24, 1080, 1920; PAUTA = 89; X0, Y0
 PAPEL, TINTA, CANETA = (246, 241, 230), (37, 34, 46), (43, 73, 184); P = json.load(open(arq))['planos']
 FALAS = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), '../dados/historia.json')))
 # centro do recorte em cada plano (fração da largura), no começo e no fim dele
-MEIO = {'ceu': (.5, .5), 'familia': (.49, .49), 'ravi': (.5, .5), 'nomes': (.44, .44), 'acorda': (.52, .56), 'praia': (.5, .56), 'ninguem': (.52, .52), 'avo': (.46, .5), 'bento': (.55, .55), 'mao': (.5, .5), 'verm': (.5, .5), 'azul': (.46, .5), 'amar': (.5, .52), 'duelo': (.52, .5), 'quem': (.5, .5), 'lado': (.5, .5), 'juntos': (.5, .5)}
+MEIO = {'ceu': (.5, .5), 'familia': (.49, .49), 'ravi': (.5, .56), 'nomes': (.5, .55), 'agencia': (.5, .5), 'nara': (.44, .47), 'bento': (.55, .5), 'mao': (.5, .5), 'pista': (.46, .46), 'verm': (.5, .52), 'azul': (.46, .5), 'amar': (.5, .52), 'duelo': (.56, .5), 'quem': (.5, .5), 'lado': (.52, .52), 'juntos': (.5, .5)}
 INI = np.cumsum([0] + [p[1] for p in P]); sv = lambda k: k * k * (3 - 2 * k); cl = lambda k: min(1, max(0, k))
 def meio(t):
     i = min(len(P) - 1, int(np.searchsorted(INI, t, 'right') - 1)); a, b = MEIO[P[i][0]]; m = a + (b - a) * sv(cl((t - INI[i]) / P[i][1]))
@@ -53,8 +53,8 @@ def faz(i):
         if a <= t < fim: escreve(im, txt, 4 if len(txt) > 32 else 3, 94, CANETA, cl((t - a) / ((b - a) * .82)), cl((fim - t) / .12))
     z = FALAS[-1][1] + 1.0; k = cl((t - z) / .7)
     if k > 0: escreve(im, 'Siga @pavulagemstudios', 3, 94, CANETA, k)
-    a = cl((INI[-2] + 2.4 - t) / .3)  # some quando o título aparece na cena
-    if a > 0: escreve(im, 'Quem Lembra de Nara?', 18, 72, TINTA, 1, a)
+    a = cl((INI[-2] + json.load(open(arq))['titulo'] - .1 - t) / .3)  # some quando o título aparece na cena
+    if a > 0: escreve(im, 'Quem Roubou a Noite?', 18, 72, TINTA, 1, a)
     im.save(f'{S}/{i:05d}.jpg', quality=96, subsampling=0); return i
 if __name__ == '__main__':
     os.makedirs(S, exist_ok=True); L = [int(v) for v in sys.argv[5].split(',')] if len(sys.argv) > 5 else range(len([f for f in os.listdir(Q) if f.endswith('.jpg')]))

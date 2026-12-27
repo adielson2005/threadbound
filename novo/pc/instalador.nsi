@@ -2,23 +2,23 @@
 Unicode true
 !include "MUI2.nsh"
 !include "x64.nsh"
-Name "Quem Lembra de Nara?"
+Name "Quem Roubou a Noite?"
 OutFile "${SAIDA}"
-InstallDir "$LOCALAPPDATA\Programs\Quem Lembra de Nara"
-InstallDirRegKey HKCU "Software\Pavulagem Studios\Quem Lembra de Nara" "Pasta"
+InstallDir "$LOCALAPPDATA\Programs\Quem Roubou a Noite"
+InstallDirRegKey HKCU "Software\Pavulagem Studios\Quem Roubou a Noite" "Pasta"
 RequestExecutionLevel user
 SetCompressor /SOLID lzma
 SetCompressorDictSize 64
 VIProductVersion "${VERSAO}.0"
-VIAddVersionKey "ProductName" "Quem Lembra de Nara?"
+VIAddVersionKey "ProductName" "Quem Roubou a Noite?"
 VIAddVersionKey "CompanyName" "Pavulagem Studios"
-VIAddVersionKey "FileDescription" "Instalador de Quem Lembra de Nara?"
+VIAddVersionKey "FileDescription" "Instalador de Quem Roubou a Noite?"
 VIAddVersionKey "FileVersion" "${VERSAO}"
 VIAddVersionKey "LegalCopyright" "Pavulagem Studios"
 !define MUI_ICON "${ICONE}"
 !define MUI_UNICON "${ICONE}"
 !define MUI_ABORTWARNING
-!define MUI_FINISHPAGE_RUN "$INSTDIR\QuemLembraDeNara.exe"
+!define MUI_FINISHPAGE_RUN "$INSTDIR\QuemRoubouANoite.exe"
 !define MUI_FINISHPAGE_RUN_TEXT "Jogar agora"
 !insertmacro MUI_PAGE_DIRECTORY
 !insertmacro MUI_PAGE_INSTFILES
@@ -26,7 +26,7 @@ VIAddVersionKey "LegalCopyright" "Pavulagem Studios"
 !insertmacro MUI_UNPAGE_CONFIRM
 !insertmacro MUI_UNPAGE_INSTFILES
 !insertmacro MUI_LANGUAGE "PortugueseBR"
-!define REG "Software\Microsoft\Windows\CurrentVersion\Uninstall\QuemLembraDeNara"
+!define REG "Software\Microsoft\Windows\CurrentVersion\Uninstall\QuemRoubouANoite"
 
 Function .onInit
   ${IfNot} ${RunningX64}
@@ -39,13 +39,13 @@ Section
   SetOutPath "$INSTDIR"
   File /r "${PASTA}/*"
   WriteUninstaller "$INSTDIR\Desinstalar.exe"
-  CreateShortcut "$SMPROGRAMS\Quem Lembra de Nara.lnk" "$INSTDIR\QuemLembraDeNara.exe"
-  CreateShortcut "$DESKTOP\Quem Lembra de Nara.lnk" "$INSTDIR\QuemLembraDeNara.exe"
-  WriteRegStr HKCU "Software\Pavulagem Studios\Quem Lembra de Nara" "Pasta" "$INSTDIR"
-  WriteRegStr HKCU "${REG}" "DisplayName" "Quem Lembra de Nara?"
+  CreateShortcut "$SMPROGRAMS\Quem Roubou a Noite.lnk" "$INSTDIR\QuemRoubouANoite.exe"
+  CreateShortcut "$DESKTOP\Quem Roubou a Noite.lnk" "$INSTDIR\QuemRoubouANoite.exe"
+  WriteRegStr HKCU "Software\Pavulagem Studios\Quem Roubou a Noite" "Pasta" "$INSTDIR"
+  WriteRegStr HKCU "${REG}" "DisplayName" "Quem Roubou a Noite?"
   WriteRegStr HKCU "${REG}" "DisplayVersion" "${VERSAO}"
   WriteRegStr HKCU "${REG}" "Publisher" "Pavulagem Studios"
-  WriteRegStr HKCU "${REG}" "DisplayIcon" "$INSTDIR\QuemLembraDeNara.exe"
+  WriteRegStr HKCU "${REG}" "DisplayIcon" "$INSTDIR\QuemRoubouANoite.exe"
   WriteRegStr HKCU "${REG}" "UninstallString" '"$INSTDIR\Desinstalar.exe"'
   WriteRegDWORD HKCU "${REG}" "NoModify" 1
   WriteRegDWORD HKCU "${REG}" "NoRepair" 1
@@ -62,11 +62,11 @@ Section "Uninstall"
   Delete "$INSTDIR\*.json"
   Delete "$INSTDIR\LICENSE*"
   Delete "$INSTDIR\version"
-  Delete "$INSTDIR\QuemLembraDeNara.exe"
+  Delete "$INSTDIR\QuemRoubouANoite.exe"
   Delete "$INSTDIR\Desinstalar.exe"
   RMDir "$INSTDIR"
-  Delete "$SMPROGRAMS\Quem Lembra de Nara.lnk"
-  Delete "$DESKTOP\Quem Lembra de Nara.lnk"
+  Delete "$SMPROGRAMS\Quem Roubou a Noite.lnk"
+  Delete "$DESKTOP\Quem Roubou a Noite.lnk"
   DeleteRegKey HKCU "${REG}"
-  DeleteRegKey HKCU "Software\Pavulagem Studios\Quem Lembra de Nara"
+  DeleteRegKey HKCU "Software\Pavulagem Studios\Quem Roubou a Noite"
 SectionEnd
