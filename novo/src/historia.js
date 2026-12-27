@@ -149,7 +149,7 @@ export function criarHistoria(J) {
   // cada morador entrega uma coisa para quem ficou preso no Recife
   H.pedir = (id, fala) => { const r = deQuem(id); if (H.modo !== 'festa' || !r || H.rec[id]) return false; J.hud.dialogo(r.pede.map(t => [fala || r.quem, t, null, r.quem]), () => { H.rec[id] = 1; som('item'); J.hud.ganhou(r.n, 'Leve com você para o Recife.'); J.hud.objetivo(H.objetivo()[0], true); J.salvar(); }); return true; };
   // --- a partida: Nara monta no Trovão e a viagem continua na tela de carregamento ---
-  let parte = null; const SAIDA = () => { const y = altura(...NV); return rota([[NV[0], y, NV[1]], [-6.6, y + .6, 25.4], [-4, y + 5, 36], [5, y + 12, 56], [22, y + 17, 92], [48, y + 22, 150], [84, y + 26, 226]]); };
+  let parte = null; const SAIDA = () => { const y = altura(...NV); return rota([[NV[0], y, NV[1]], [-6.6, y + .6, 25.4], [-4, y + 5, 36], [5, y + 12, 56], [22, y + 15, 92], [44, y + 14, 134], [70, y + 2, 184], [98, -34, 236]]); };
   H.partir = () => {
     J.T.mudar('sol', 200, true); J.T.ir(21.2); parte = { t: 0, c: SAIDA() }; h.montada = nuvem; H.calmo = false; som('nuvem'); const n = conta(H.rec);
     J.cena([{ p: V(-11.2, altura(-10, 24) + 1.5, 25.4), largo: true, o: V(-6.2, altura(...NV) + 1.9, NV[1] - .4), t: 2.6, txt: n ? 'Nara partiu naquela mesma noite, com os bolsos cheios de saudade dos outros.' : 'Nara partiu naquela mesma noite.' }, { segue: junto(nuvem, [3.4, 1.9, -6.4], [-.6, .9, 5]), p: V(), o: V(), t: 5, txt: 'O caso mal tinha começado. Ainda bem. Eu detesto quando acaba.', ini: () => { if (parte.t < 2.4) parte.t = 2.4; som('chama'); } }], () => J.irCapitulo(2, 'voo'));
