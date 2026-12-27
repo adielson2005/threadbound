@@ -1,4 +1,4 @@
-// A volta para casa: de manhã a Soneca chega a Vagalume com todo mundo nas costas. É a cena que fecha
+// A volta para casa: de manhã a Soneca chega a Beira-Céu com todo mundo nas costas. É a cena que fecha
 // os capítulos 1 e 2: cada morador acha quem faltava, e Filó dá um banquinho com nome para Nara.
 import * as THREE from 'three';
 import { altura } from './mapa.js';
@@ -33,7 +33,7 @@ export function criarChegada(J) {
     const noite = () => { J.T.ir(20.6); J.M.vagaCeu.scale.setScalar(1.35); N.Noronha.mudar(4.1, 17.8, -.9); N.Noronha.senta = true; h.ir(.4, 22.4, .6); N.Juca.mudar(2.5, 22, -1.6); N['Anselmo'].mudar(1.1, 24.6, -2.9); N['Abelardo'].mudar(-1.7, 23.4, 2); H.postos = { ...H.FESTA, dandara: [-3.6, 18, 1.4] }; J.povo.reunir(); };
     const y = altura(5, 19);
     J.cena([
-      { p: V(-7, 4.6, 101), largo: true, o: V(11, 2.8, 131), t: 6.6, txt: 'De manhã, a maré trouxe todo mundo de volta.', ini: () => som('baleia') },
+      { p: V(-7, 4.6, 101), largo: true, o: V(11, 2.8, 131), t: 6.6, txt: 'De manhã, uma baleia subiu pelas nuvens e trouxe todo mundo de volta.', ini: () => som('baleia') },
       { p: V(-1.4, altura(-1, 74) + 1.5, 74.4), largo: true, o: V(-1.9, altura(-1, 70) + .95, 70), t: 3.8, corta: true, txt: 'O Osvaldo achou a Bebel. A Jussara achou o Zeca.', ini: areia },
       { p: V(6.4, altura(6, 74) + 1.5, 74.4), largo: true, o: V(6.1, altura(6, 70) + .95, 70.1), corta: true, t: 4, txt: 'O Tião pediu desculpa pelo atraso. O capitão fingiu que estava bravo.' },
       { p: V(8.9, altura(8, -41) + 1.8, -41), o: V(5.4, altura(5, -46) + 1.35, -46), t: 3.6, corta: true, txt: 'A Coralina abraçou primeiro a árvore. Depois, o pai.', ini: arvore },

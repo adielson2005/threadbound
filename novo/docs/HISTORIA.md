@@ -11,7 +11,7 @@ Os dois jogos usam a mesma base: a mesma Nara, os mesmos controles, o mesmo cade
 
 ## A ideia em três linhas
 
-Nara tem doze anos, uma lupa e uma agência de detetive na praça de Vagalume. Alguém está roubando o que uma cidade tem de mais bonito, uma coisa de cada vez, e guardando em potes de vidro. Quem rouba não é malvado: tem medo de que as coisas acabem.
+Nara tem doze anos, uma lupa e uma agência de detetive na praça de Beira-Céu. Alguém está roubando o que uma cidade tem de mais bonito, uma coisa de cada vez, e guardando em potes de vidro. Quem rouba não é malvado: tem medo de que as coisas acabem.
 
 **Tema:** *dia bom não é de guardar. É de gastar.*
 
@@ -38,7 +38,7 @@ Nara tem doze anos, uma lupa e uma agência de detetive na praça de Vagalume. A
 ## Parte I: Quem Roubou a Noite?
 
 ### Capítulo 1. A cidade sem noite [feito]
-**Lugar:** Vagalume. **Roubado:** as estrelas (Acervo nº 1).
+**Lugar:** Beira-Céu. **Roubado:** as estrelas (Acervo nº 1).
 - Nara acorda e o céu está vazio. Vó Filó reconhece a letra da etiqueta e mente.
 - **Pistas:** pegadas só da ponta do pé; caco de pote com etiqueta; fio de cachecol de lã. **Extras:** barco sem remo; banquinho com o nome raspado, onde sobrou um A.
 - **Acusação:** Papai Noel, Seu Anselmo e Guto são descartados. Foi **Vico**.
@@ -47,7 +47,7 @@ Nara tem doze anos, uma lupa e uma agência de detetive na praça de Vagalume. A
 
 ### Capítulo 2. As vozes no fundo do mar [feito]
 **Lugar:** Recife. **Roubado:** as vozes (Acervo nº 2).
-- A névoa calou três pessoas: o capitão Abelardo, Coralina e Bebel. São de famílias de Vagalume: eram os lugares vazios na mesa.
+- A névoa calou três pessoas: o capitão Abelardo, Coralina e Bebel. São de famílias de Beira-Céu: eram os lugares vazios na mesa.
 - **Pistas:** névoa com etiqueta; uma senhora de luva branca com lupa igual à da Nara; velhinha com cheiro de livro que chora escondido. **Extra:** canoa sem remo com uma luva.
 - **Acusação:** quem assobia é a baleia **Soneca**, que aprendeu com duas meninas, quarenta anos atrás.
 - **Virada:** Vico procura a Curadora e mergulha até o museu dela, todo de vidro, para abrir a porta por dentro.
@@ -62,7 +62,7 @@ Nara tem doze anos, uma lupa e uma agência de detetive na praça de Vagalume. A
 - **Puxa o próximo:** pelo poço, Vico avisa que está preso e que ela monta uma sala do tamanho de uma cidade. Dona Cota: "conte as casas".
 
 ### Capítulo 4. O Museu de Vidro [plano]
-**Lugar:** o museu no fundo do mar. **Roubado:** Vagalume inteira (Acervo nº 4).
+**Lugar:** o museu no fundo do mar. **Roubado:** Beira-Céu inteira (Acervo nº 4).
 - Nara volta e conta as casas: falta uma a cada noite. Na última, a cidade amanhece dentro de um pote, com todo mundo feliz, repetindo o mesmo dia.
 - Filó conta a verdade: na noite em que o mar levou a cidade velha, as duas irmãs tiveram de escolher o que salvar. Aurora nunca se perdoou.
 - **Fases:** as salas do acervo (cada uma lembra um capítulo), a sala que repete o mesmo dia, a cidade em miniatura vista por fora.
@@ -99,7 +99,7 @@ A agência cresce: Nara, Juca, Vico e as duas irmãs. Os casos agora vêm de lon
 | De | Para | A ligação |
 |---|---|---|
 | 1 | 2 | O assobio de duas notas e os lugares vazios na mesa |
-| 2 | 3 | As letras somem de Vagalume; a senhora de luva branca |
+| 2 | 3 | As letras somem de Beira-Céu; a senhora de luva branca |
 | 3 | 4 | "Conte as casas"; Vico preso; a irmã da avó |
 | 4 | 5 | A encomenda nº 3 e a poltrona ainda quente |
 | 5 | 6 | A letra da encomenda é igual à do livro |

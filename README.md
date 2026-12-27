@@ -1,6 +1,6 @@
 # Um caso da detetive Nara
 
-**Quem Roubou a Noite?** é o jogo novo deste repositório: aventura 3D de investigação para celular, computador e navegador. Nara tem doze anos e uma agência de detetive em Vagalume. Uma noite, alguém rouba todas as estrelas do céu.
+**Quem Roubou a Noite?** é o jogo novo deste repositório: aventura 3D de investigação para celular, computador e navegador. Nara tem doze anos e uma agência de detetive em Beira-Céu. Uma noite, alguém rouba todas as estrelas do céu.
 
 - **Site do jogo:** https://adielson2005.github.io/threadbound/quem-roubou-a-noite/
 - **Jogar no navegador:** https://adielson2005.github.io/threadbound/novo/

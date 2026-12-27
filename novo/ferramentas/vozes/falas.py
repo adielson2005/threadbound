@@ -26,7 +26,7 @@ h=open(S+'historia.js').read(); m=re.search(r"const EM_CASA = \{(.*?)\};",h,re.S
 for q,t in re.findall(r"'([^']+)': '((?:[^'\\]|\\.)*)'",m): por(1,q,t,'casa')
 r=open(S+'recife.js').read(); m=re.search(r"const F_FIM = \{(.*?)\};",r,re.S)[1]
 for q,t in re.findall(r"'([^']+)': '((?:[^'\\]|\\.)*)'",m): por(2,q,t,'fim')
-for t in ['Tem gente esperando vocês em Vagalume. Olha o que mandaram!','Tem gente em Vagalume esperando por vocês!']: assert t in r; por(2,'Nara',t,'reconhecem')
+for t in ['Tem gente esperando vocês em Beira-Céu. Olha o que mandaram!','Tem gente em Beira-Céu esperando por vocês!']: assert t in r; por(2,'Nara',t,'reconhecem')
 t=re.search(r"recado: '([^']*)'",r)[1]; por(2,'Nara',t,'recado')
 k=open(S+'recados.js').read()
 for q,p,pede,chega,sem in re.findall(r"quem: '([^']+)', para: '([^']+)'.*?pede: \[(.*?)\], chega: '([^']*)'(?:, sem: '([^']*)')?",k):

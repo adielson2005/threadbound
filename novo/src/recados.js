@@ -1,4 +1,4 @@
-// Os recados ligam os dois capítulos: seis moradores de Vagalume têm alguém preso no Recife desde que a
+// Os recados ligam os dois capítulos: seis moradores de Beira-Céu têm alguém preso no Recife desde que a
 // névoa fechou o mar, e cada um manda uma coisa que só a pessoa certa reconhece. É assim que Nara confere quem é quem.
 // J.H.rec guarda 1 (está com Nara) ou 2 (entregue).
 export const RECADOS = [

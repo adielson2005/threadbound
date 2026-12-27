@@ -7,6 +7,7 @@ import { GLSL_GRAMA3, SOLO3, BARRANCO3, AREIA_FORA } from './solo3.js';
 import { EST } from './estampas.js';
 import { U, comum, GLSL_CONTRALUZ, GLSL_TEMPO, GLSL_NEVOA, GLSL_FIAPO, ligaTempo, ligaNevoa, materialPano } from './materiais.js';
 import { criarAgua, nivelMar } from './agua.js';
+import { montarFlutua } from './flutua.js';
 import { Lote } from './leveza.js';
 import { instancias, boneco, bonecoTinta, geometria, riscar, PANO } from './modelos.js';
 import { cilindro as cil, caixa as cai, ventos, formas, remover } from './fisica.js';
@@ -205,7 +206,7 @@ export function criarCenario(cena, nivel) {
   { const [x, z] = [8.4, 5.4], g = doCenario('torreRelogio'); g.position.set(x, altura(x, z) - .1, z); g.rotation.y = olhar(x, z, 0, 16); g.scale.setScalar(1.12); cena.add(g); solidoBoneco(g, { chao: true }); caixa(x, z, 1.6, 1.6, g.rotation.y, g.position.y - 1, g.position.y + 10); M.torre = g; M.luzes.push({ x: x - 2, y: g.position.y + 5.4, z: z + 2.6, f: 1.2 }); }
   { const [x, z] = [-9.2, 4.6], q = por('atelie', x, z, { ry: olhar(x, z, 0, 16), e: 1.12, dy: -.05 }); caixa(x, z, 3.1, 2.2, q.ry, q.y - 1, q.y + 4, { telha: 1.35 / 2.5 }); M.atelie = { x: x + Math.sin(q.ry) * 3.2, z: z + Math.cos(q.ry) * 3.2, q }; M.luzes.push({ x: x + Math.sin(q.ry) * 2.8, y: q.y + 2, z: z + Math.cos(q.ry) * 2.8, f: .9 }); }
   { const q = por('poco', 13.4, 13.2, { ry: .4 }); cilindro(q.x, q.z, 1.1, q.y - .5, q.y + 1.1); M.poco = q; } { const q = por('mural', -4.4, 28, { ry: olhar(-4.4, 28, 0, 16), e: 1.1 }); caixa(q.x, q.z, 1.1, .16, q.ry, q.y - .5, q.y + 2.4, { vaza: true }); M.mural = q; } { const q = por('carroca', -12.4, 20.4, { ry: 1.1 }); caixa(q.x, q.z, .85, 1.25, q.ry, q.y - .5, q.y + 1.3); }
-  for (const [x, z, a, b] of [[-10.2, 12.4, 0, 16], [4.4, 28.6, 0, 16], [10.8, 19, 0, 16], [-12.6, -37.4, -22, -43], [-2.6, 57.6, 0, 80], [9.4, -14.6, 17, -15], [-53, 22, -80, 24]]) { const q = por('banco', x, z, { ry: olhar(x, z, a, b) }); caixa(x, z, .95, .35, q.ry, q.y - .5, q.y + .56, { vaza: true }); }
+  for (const [x, z, a, b] of [[-10.2, 12.4, 0, 16], [4.4, 28.6, 0, 16], [10.8, 19, 0, 16], [-12.6, -37.4, -22, -43], [-2.6, 57.6, 0, 80], [9.4, -14.6, 17, -15], [-53, 22, -80, 24]]) { const q = por('banco', x, z, { ry: olhar(x, z, a, b) }); (M.bancos ??= []).push(q); caixa(x, z, .95, .35, q.ry, q.y - .5, q.y + .56, { vaza: true }); }
   // --- rio e lagoa: ponte, pedras de atravessar, folhas que boiam, flores e juncos ---
   { const x = 13, z = -29, q = por('ponte', x, z, { ry: 1.62, e: 1.06 }); q.y = 1.98; for (let i = -4; i <= 4; i++) { const s = i * .9, y = q.y + .95 * 1.06 * (1 - (s / 3.8) ** 2); caixa(x + Math.sin(q.ry) * s * 1.06, z + Math.cos(q.ry) * s * 1.06, 1.08, .52, q.ry, y - .3, y + .06, { plataforma: true }); } }
   for (const [x, z, y] of [[11.4, -19.8, 1.98], [13.2, -19.2, 1.98], [15, -18.9, 1.98], [25.2, -45.2, .62], [24.2, -46.4, .6], [23.2, -47.6, .56]]) { (L.pedraRio ??= []).push({ x, z, y: y + .16, ry: x * 3 }); cilindro(x, z, .68, y - 1.5, y + .16, { plataforma: true }); }
@@ -218,7 +219,7 @@ export function criarCenario(cena, nivel) {
   // --- pedras no mar e em terra ---
   for (let i = 0; i < 46; i++) { const a = i / 46 * 6.283 + rnd(0, .1), r = rnd(74, 88), x = Math.cos(a) * r * .98 - 4, z = Math.sin(a) * r - 2, y = altura(x, z); if (y > .6 || y < -7.6 || (x < -50 && z > 18 && z < 48)) continue; (L.pedra2 ??= []).push({ x, z, y: Math.max(y - .4, -2.4), ry: rnd(0, 6), e: rnd(1.3, 2.6) }); }
   for (let i = 0; i < 60; i++) { const x = rnd(-66, 68), z = rnd(-66, 74), y = altura(x, z); if (y < .8 || caminho(x, z) > .05 || Math.hypot(x, z - 16) < 25 || Math.hypot(x - 46, z + 12) < 16 || Math.hypot(x - 2, z + 52) < 8) continue; const e = rnd(.5, 1.25); if (aguaDoce(x, z).d < 1) continue; por('pedra1', x, z, { ry: rnd(0, 6), e, dy: -.1 }); if (e > .7) cilindro(x, z, .85 * e, y - 1, y + .85 * e); }
-  for (const [x, z, y, e] of [[-200, -130, -6, 30], [-250, 50, -4, 26], [190, -150, 6, 32], [225, 60, -5, 27], [50, -310, 10, 40], [-90, -290, 24, 24], [130, 230, -5, 28], [110, -210, 34, 16], [-150, 160, 26, 18]]) (L.ilhaLonge ??= []).push({ x, z, y, ry: x, e });
+  if (CAP === 1) { const F = montarFlutua(cena, M, nivel); [[-214, -120, -4, 30], [-262, 52, 14, 26], [232, -150, 12, 32], [246, 50, -10, 27], [50, -300, 18, 40], [-90, -290, 40, 24], [128, 210, 6, 28], [112, -236, 52, 16], [-150, 176, 30, 18], [20, 232, -16, 20]].forEach(([x, z, y, e], i) => { (L.ilhaLonge ??= []).push({ x, z, y, ry: x, e }); F.vizinha(x, y, z, e, i); }); }
   // --- árvores: ipês e mangueiras ---
   const arv = [], coq = [], cores = ['#5fae3c', '#86bf43', '#3f9a50', '#4aa35a', '#79b83e', '#5fae3c', '#a3c94a', '#62a94c'];
   const livre = (x, z, d) => altura(x, z) > 2 && aguaDoce(x, z).d > 1.6 && caminho(x, z) < .04 && Math.hypot(x, z - 16) > 21.5 && Math.hypot(x + 46, z + 22) > 9 && Math.hypot(x - 2, z + 52) > 10 && Math.hypot(x + 36, z + 8) > 9 && !casas.some(c => Math.hypot(c[1] - x, c[2] - z) < 5.5) && Math.hypot(x - 8.4, z - 5.4) > 5 && !arv.some(a => Math.hypot(a.x - x, a.z - z) < d);

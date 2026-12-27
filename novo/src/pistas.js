@@ -10,7 +10,7 @@ const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), $ = s => document
 const PISTAS = [
   ['vermelha', 1, 'Pegadas só da ponta do pé, no alto do moinho.'], ['azul', 1, 'Caco de pote com etiqueta: "Acervo nº 1. As estrelas."'], ['amarela', 1, 'Fio de lã vermelha. Cachecol, neste calor?'], ['barco', 1, 'Marca de barco na areia. E nenhum remo.'], ['banquinho', 1, 'Banquinho com o nome raspado. Sobrou um A.'],
   ['grave', 2, 'A névoa tinha etiqueta: "Acervo nº 2".'], ['media', 2, 'Uma senhora de luva branca, com uma lupa igual à minha.'], ['aguda', 2, 'Uma velhinha com cheiro de livro. Chora escondido.'], ['canoa', 2, 'Barco sem remo, com uma luva branca no banco.'],
-  ['musica', 3, 'A senhora de luva pediu uma música que não acabasse.'], ['moeda', 3, 'Pagou a tinta com uma moeda da cidade velha.'], ['botao', 3, 'Botão dourado com o desenho da nossa agência.'], ['ancora', 3, 'Âncora da cidade velha, no meio do sertão.'], ['nar', 3, 'Encomenda nº 3 assinada "Nar...". A letra é outra!'],
+  ['musica', 3, 'A senhora de luva pediu uma música que não acabasse.'], ['moeda', 3, 'Pagou a tinta com uma moeda da cidade velha.'], ['botao', 3, 'Botão dourado com o desenho da nossa agência.'], ['ancora', 3, 'Âncora da cidade velha, caída no meio do sertão.'], ['nar', 3, 'Encomenda nº 3 assinada "Nar...". A letra é outra!'],
   ['folha1', 0, '"Nara se abaixou, pegou a folha e leu em voz alta."'], ['folha2', 0, '"Ela achou a segunda antes da hora. Que orgulho."'], ['folha3', 0, '"Falta um capítulo só. Eu podia parar aqui."'],
 ];
 const CASOS = [
@@ -30,7 +30,7 @@ const CENA = {
     { id: 'folha2', x: 60.6, z: 8.6, tipo: 'folha', texto: 'Ela achou a segunda antes da hora. Que orgulho.', falas: [['Nara', 'Outra folha daquele livro!'], ['Folha', '"Ela achou a segunda antes da hora. Que orgulho."'], ['Nara', 'Quem escreve isto está me VENDO?']] },
   ],
   3: [
-    { id: 'ancora', x: 53.4, z: 55.6, r: 2.4, falas: [['Nara', 'Uma âncora, no meio do sertão. Está gravado: Cidade Velha.'], ['Nara', 'Então aqui já foi mar. E a cidade da minha avó deve ter passado por cima.']] },
+    { id: 'ancora', x: 53.4, z: 55.6, r: 2.4, falas: [['Nara', 'Uma âncora, no meio do sertão. Está gravado: Cidade Velha.'], ['Nara', 'Cidade que flutua tem âncora, para o vento não levar. Esta aqui CAIU. E a cidade? Caiu também?']] },
     { id: 'folha3', x: 104.6, z: 3.4, tipo: 'folha', texto: 'Falta um capítulo só. Eu podia parar aqui.', falas: [['Nara', 'Terceira folha. Vamos ver o que você sabe desta vez.'], ['Folha', '"Falta um capítulo só. Eu podia parar aqui. Assim ela não ia embora nunca."'], ['Nara', 'Que jeito de falar é esse? Eu CONHEÇO esse jeito de falar.']] },
   ],
 }[CAP];

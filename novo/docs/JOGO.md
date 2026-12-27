@@ -4,14 +4,14 @@ Aventura 3D de plataforma e luta para celular, com sessões curtas. O que está 
 
 ## A história
 
-O roteiro inteiro, dos oito capítulos, está em [HISTORIA.md](HISTORIA.md). Em resumo: **Nara** tem doze anos e uma agência de detetive em **Vagalume**. Alguém rouba as estrelas do céu, e cada pista leva a um roubo maior.
+O roteiro inteiro, dos oito capítulos, está em [HISTORIA.md](HISTORIA.md). Em resumo: **Nara** tem doze anos e uma agência de detetive em **Beira-Céu**. Alguém rouba as estrelas do céu, e cada pista leva a um roubo maior.
 
 - **Parte I, "Quem Roubou a Noite?"** (este jogo): capítulos 1 a 4, em que Nara salva a própria cidade. O 1, o 2 e o 3 estão prontos.
 - **Parte II, "Quem Roubou o Amanhã?"** (outro jogo, mesma base): capítulos 5 a 8, em que ela salva outros lugares.
 
-**Quem ficou sem quem** (cada morador do Recife é a metade que falta a alguém de Vagalume):
+**Quem ficou sem quem** (cada morador do Recife é a metade que falta a alguém de Beira-Céu):
 
-| Em Vagalume | No Recife | O que Nara leva |
+| Em Beira-Céu | No Recife | O que Nara leva |
 |---|---|---|
 | Vó Filó | Mestre Noronha | A sombrinha remendada |
 | Osvaldo | Bebel, a filha | Pãozinho de baleia |
@@ -101,7 +101,7 @@ Uma ideia só: o caderno de detetive da Nara, escrito à caneta. Papel claro, ti
 
 | # | Capítulo | Ideia central | Novo poder | Chefe |
 |---|---|---|---|---|
-| 1 | **A cidade sem noite** [demo] | Vagalume aberta, três pistas em qualquer ordem | Espada, sombrinha, laço | Vico |
+| 1 | **A cidade sem noite** [demo] | Beira-Céu aberta, três pistas em qualquer ordem | Espada, sombrinha, laço | Vico |
 | 2 | **As vozes no fundo do mar** [demo] | Névoa que sobe e desce | Assobio: afasta a névoa | Coro Mudo |
 | 3 | **A cidade sem letras** [demo] | Dunas e redemoinhos | Tinta: ponte curta no ar | Falena |
 | 4 | **O Museu de Vidro** | A cidade inteira dentro de um pote | Os três poderes juntos | Aurora |
@@ -116,7 +116,7 @@ Cada fase apresenta uma ideia em lugar seguro, usa a ideia com risco, mistura co
 ### Capítulo 1, passo a passo [demo]
 
 1. **Praia:** andar e pular. Juca traz o caso: roubaram o céu.
-2. **Praça:** vó Filó lê a etiqueta, diz que não conhece a letra e empresta a Espada Vagalume quando os borrões atacam.
+2. **Praça:** vó Filó lê a etiqueta, diz que não conhece a letra e empresta a Espada Beira-Céu quando os borrões atacam.
 3. **Três estrelas**, em qualquer ordem. O ladrão deixou cair as três, e cada uma tem uma pista ao lado:
    - *Vermelha, moinho:* tambor, coluna de vento, plataforma móvel. Pista: pegadas só da ponta do pé.
    - *Azul, píer:* balançar no laço sobre a água. Pista: caco de pote com etiqueta.
@@ -142,13 +142,13 @@ Extras: 5 luas de ouro, baús, telhados e uma ilhota.
 4. **Vico** (`src/ravi.js`) aparece no arco de coral: agora ele também procura a Curadora.
 5. **A baleia:** Nara descobre quem assobia e acorda a Soneca. Luta em cima dela enquanto atravessam a névoa.
 6. **Teatro do Silêncio:** a luta com o Coro Mudo. No fim, Abelardo, Coralina e Bebel voltam a falar, e Vico mergulha até o museu.
-7. **A volta para casa** (`src/chegada.js`): a Soneca chega a Vagalume de manhã, com os reencontros. Naquela noite, as letras da cidade começam a sumir.
+7. **A volta para casa** (`src/chegada.js`): a Soneca chega a Beira-Céu de manhã, com os reencontros. Naquela noite, as letras da cidade começam a sumir.
 
 **A névoa** (`src/nevoa.js`) sobe e desce num ciclo de 46 s, com buzina de aviso. Dentro dela Nara aguenta 5 s; as letras do objetivo vão sumindo e depois ela perde um coração a cada 2,5 s. Deques, navio, telhados, terraços e o dorso da baleia ficam acima dela.
 
 **Segredos:** cinco pérolas em bolhas (dão o vestido Madrepérola), cinco baús, sete livros de ponto, quatro peixes só do Recife e seis feitos novos.
 
-**Depois do fim:** os sete moram em Vagalume de novo (Noronha no banquinho dele, Zeca com o tambor, Coralina na Dormideira, Abelardo na praia). Jaci e Nilda também visitam o recife. O Trovão leva e traz, com as mesmas conchas e roupas.
+**Depois do fim:** os sete moram em Beira-Céu de novo (Noronha no banquinho dele, Zeca com o tambor, Coralina na Dormideira, Abelardo na praia). Jaci e Nilda também visitam o recife. O Trovão leva e traz, com as mesmas conchas e roupas.
 
 ### Capítulo 3, passo a passo [demo]
 
@@ -175,9 +175,9 @@ Opcionais, sem inimigos e sem relógio. Cair no mar só devolve Nara ao último 
 - **Ilha dos Enigmas** (`src/enigmas.js`): *luz*, girar quatro espelhos até o raio tocar a estrela; *música*, repetir a ordem das cores em três rodadas; *blocos*, empurrar três blocos até as estrelas, com botão de recomeçar. Cada um solta um presente do Noel; os três abrem o baú do meio (coração extra).
 - **Ilha do Noel** (`src/noel.js`): na primeira conversa ele empresta o **trenó voador**, que viaja entre a Ilha do Noel, a praça, a Ilha dos Enigmas e a ilhota. Missão: seis presentes perdidos (dois nas travessias, três nos enigmas, um perto da Dormideira), marcados no mapa em vermelho. A recompensa é a Roupa de Papai Noel; quem já comprou recebe 40 conchas. De tempos em tempos ele dá um mimo: vida cheia ou conchas.
 
-## Vagalume, o mundo vivo [demo]
+## Beira-Céu, o mundo vivo [demo]
 
-A cidade se chama **Vagalume**. Lugares: Praça da Fofoca, Praia do Achado, Campo do Quique, Morro do Moinho Gago, Bosque dos Ipês, Clareira da Dormideira, Rio Resmungo, Cachoeira do Espirro, Lagoa da Lua, Píer do Anzol Torto, Ilhota do Balaio, Ilha do Arrepio (sempre com neve), Ilha do Quebra-Quengo e Ilha da Vidraça. O nome aparece na primeira visita e fica escrito no mapa.
+A cidade se chama **Beira-Céu**. Lugares: Praça da Fofoca, Praia do Achado, Campo do Quique, Morro do Moinho Gago, Bosque dos Ipês, Clareira da Dormideira, Rio Resmungo, Cachoeira do Espirro, Lagoa da Lua, Píer do Anzol Torto, Ilhota do Balaio, Ilha do Arrepio (sempre com neve), Ilha do Quebra-Quengo e Ilha da Vidraça. O nome aparece na primeira visita e fica escrito no mapa.
 
 - **Tempo** (`src/tempo.js`): dia e noite, clima (sol, nublado, ventania, chuva, tempestade, neve) e as quatro estações. Cada estação muda a cor do chão e das copas, o que cai do céu e uma regra: no inverno a lagoa congela e escorrega; no outono o vento ajuda a planar. Depois do capítulo 1, a torre do relógio deixa escolher hora e estação.
 - **Água** (`src/agua.js`): ondas, espuma na beira, correnteza no rio, cachoeira, nadar e fôlego.

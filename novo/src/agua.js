@@ -1,7 +1,7 @@
 // Toda a água: o mar com ondas (a mesma conta aqui e na placa de vídeo, para os barcos e a Nara
 // boiarem de verdade), as correntezas, o rio com a cachoeira e a lagoa que congela no inverno.
 import * as THREE from 'three';
-import { X0, Z0, LARG, PROF, CEL, NX, NZ, altura, ruido, aguaDoce, corrente, RIO, LAGOA, QUEDA, CAP } from './mapa.js';
+import { X0, Z0, LARG, PROF, CEL, NX, NZ, altura, ruido, aguaDoce, corrente, RIO, LAGOA, QUEDA, CAP, beira, GLSL_BEIRA } from './mapa.js';
 import { criarAreal } from './solo3.js';
 import { U, ligaTempo, ligaNevoa, GLSL_NEVOA } from './materiais.js';
 const V = (x, y, z) => new THREE.Vector3(x, y, z), cl = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v)), suave = (a, b, v) => { v = cl((v - a) / (b - a)); return v * v * (3 - 2 * v); };
@@ -10,7 +10,7 @@ const OND = [[.8, .6, .285, 1.05, .2], [-.32, .947, .46, 1.35, .12], [.96, -.28,
 const forca = p => U.onda.value * (.1 + .9 * suave(.5, 5, p));
 // parede d'água da onda gigante: crista na frente e o mar alto atrás dela
 export const muroEm = (x, z) => { const m = U.muro.value; if (m.w <= 0) return 0; const s = x * m.x + z * m.y - m.z; return m.w * (Math.exp(-s * s / 60) * .85 + suave(4, -10, s)); };
-export function nivelMar(x, z, t = U.tempo.value) { if (CAP === 3) return -50; /* no sertão o mar já foi embora */ let a = 0; for (const [i, j, k, w, h] of OND) a += h * (Math.exp(Math.sin((x * i + z * j) * k + t * w) * .9 - .9) * 2 - .95); const n = U.mare.value + muroEm(x, z); return n + a * forca(n - altura(x, z)); }
+export function nivelMar(x, z, t = U.tempo.value) { if (CAP === 3 || CAP === 1 && beira(x, z) < 0) return -50; /* no sertão o mar já foi embora; em Beira-Céu ele acaba na beirada */ let a = 0; for (const [i, j, k, w, h] of OND) a += h * (Math.exp(Math.sin((x * i + z * j) * k + t * w) * .9 - .9) * 2 - .95); const n = U.mare.value + muroEm(x, z); return n + a * forca(n - altura(x, z)); }
 // nível da água num ponto (mar ou água doce) e a força que ela faz em quem está nela
 const o1 = {}, saida = { n: -99, vx: 0, vz: 0, doce: false, gelo: false, fundo: 0, corrente: 0 };
 export const gelada = () => U.neve.value > .5;
@@ -37,9 +37,9 @@ export function criarAgua(cena, { texAlt, texRuido, uvAlt, chao, nivel }) {
   const mMar = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, defines: nivel.pos ? { REFLEXO: 1 } : {}, uniforms: { ...base(), tFluxo: { value: tFl } },
     vertexShader: `varying vec3 vP; varying vec3 vO; uniform vec4 uMuro; uniform float uTempo,uMare,uOnda; uniform sampler2D tAlt; ${GLSL_ONDAS}
       varying float vM; void main(){ vec4 p=modelMatrix*vec4(position,1.); vec2 q=${uvAlt('p.x', 'p.z')}; float h=mix(-8.,texture2D(tAlt,clamp(q,0.,1.)).r,smoothstep(0.,.09,min(min(q.x,1.-q.x),min(q.y,1.-q.y)))); /* o raso some aos poucos na beira do mapa */ float d=length(p.xz-cameraPosition.xz); float s=dot(p.xz,uMuro.xy)-uMuro.z, m=uMuro.w*(exp(-s*s/60.)*.85+smoothstep(4.,-10.,s))*smoothstep(420.,200.,abs(p.x)); float f=uOnda*(.1+.9*smoothstep(.5,5.,uMare+m-h)); vec3 o=ondas(p.xz,uTempo)*f; o*=smoothstep(330.,90.,d); p.y=uMare+m+o.x; vM=uMuro.w>.05?exp(-s*s/34.)*min(uMuro.w,3.)*.33:0.; vO=o; vP=p.xyz; gl_Position=projectionMatrix*viewMatrix*p; }`,
-    fragmentShader: `varying vec3 vP; varying vec3 vO; varying float vM; uniform float uTempo,fogDensity,uOnda,uMare,uChuva; uniform vec3 uSol,fogColor,uNevoaSol; uniform sampler2D tRuido,tAlt,tFluxo; ${chao} ${GLSL_CEU_AGUA} ${GLSL_NEVOA}
+    fragmentShader: `varying vec3 vP; varying vec3 vO; varying float vM; uniform float uTempo,fogDensity,uOnda,uMare,uChuva; uniform vec3 uSol,fogColor,uNevoaSol; uniform sampler2D tRuido,tAlt,tFluxo; ${chao} ${GLSL_CEU_AGUA} ${GLSL_NEVOA} ${CAP === 1 ? GLSL_BEIRA : ''}
       float alt(vec2 p){ vec2 q=${uvAlt('p.x', 'p.y')}; return mix(-8.,texture2D(tAlt,clamp(q,0.,1.)).r,smoothstep(0.,.09,min(min(q.x,1.-q.x),min(q.y,1.-q.y)))); /* o raso some aos poucos na beira do mapa */ }
-      void main(){ float h=alt(vP.xz); vec3 v=cameraPosition-vP; float d=length(v); v/=d;
+      void main(){ ${CAP === 1 ? 'float bE=beira(vP.xz); if(bE<0.) discard;' : ''} float h=alt(vP.xz); vec3 v=cameraPosition-vP; float d=length(v); v/=d;
       vec4 a=texture2D(tRuido,vP.xz*.045+uTempo*vec2(.012,.008)), b=texture2D(tRuido,vP.xz*.11-uTempo*vec2(.016,-.011)); vec2 g=(a.gb+b.gb-1.); vec3 n=normalize(vec3(g.x-vO.y*1.5,2.1+d*.02,g.y-vO.z*1.5));
       float prof=clamp(-h+vP.y,0.,8.); vec3 raso=vec3(.38,.86,.74),medio=vec3(.05,.52,.62),fundo=vec3(.015,.22,.45); vec3 c=mix(raso,medio,smoothstep(.2,2.6,prof)); c=mix(c,fundo,smoothstep(2.,7.5,prof));
       c+=vec3(.05,.34,.30)*smoothstep(.05,.55,vO.x)*smoothstep(1.,4.,prof)*(.5+.5*max(dot(-v,uSol),0.)); // a crista deixa a luz passar
@@ -56,6 +56,7 @@ export function criarAgua(cena, { texAlt, texRuido, uvAlt, chao, nivel }) {
       float cr=smoothstep(.42,.95,vO.x+(a.r-.5)*.55+(b.r-.5)*.3); e+=cr*smoothstep(.7,1.6,uOnda)*.9; if(vM>.02) e+=smoothstep(.35,.75,vM+(a.r-.5)*.8+(b.r-.5)*.5); e+=uChuva*step(.965,texture2D(tRuido,vP.xz*.37+floor(uTempo*9.)*.173).a)*.35*smoothstep(45.,5.,d);
       // espuma de renda: barras de semicírculos que vão e vêm na praia
       { float o=prof+(a.r-.5)*.55; float t=uTempo*.24; for(int i=0;i<3;i++){ float f=fract(t+float(i)/3.); float l=(1.-f)*1.7*(.8+.5*uOnda); float w=.05+.05*f; float x=(vP.x+vP.z*.8)*1.3; float bico=abs(sin(x*1.6+float(i)))*.16; float dd=o-l+bico; e+=smoothstep(w,.0,abs(dd))*sin(f*3.14159)*step(h,uMare+2.); e+=smoothstep(.02,.0,abs(dd-.17))*.5*step(.35,fract(x))*sin(f*3.14159); } e+=smoothstep(.16,.02,o); e=clamp(e,0.,.92); c=mix(c,vec3(1.,.98,.94)*uLuz,e); al=smoothstep(.0,.55,prof)*.88+.1; al=max(al,e); al=mix(al,1.,smoothstep(2.,6.,prof)); }
+      ${CAP === 1 ? '{ float k=smoothstep(16.,0.,bE), w=atan(vP.z,vP.x)*46.; float r1=texture2D(tRuido,vec2(w*.05,bE*.05+uTempo*.10)).r, r2=texture2D(tRuido,vec2(w*.17,bE*.11+uTempo*.19)).r; float e2=smoothstep(.52,.66,r1*.6+r2*.45)*k+smoothstep(2.6,.3,bE+(r2-.5)*2.)*.85; c=mix(c,c*1.2+vec3(.03,.10,.11)*uLuz,k*.6); c=mix(c,vec3(1.,.98,.94)*uLuz,clamp(e2,0.,.92)); al=1.; }' : ''}
       ${NEVOA.replace('NEV', '.62')} ${FIM}` });
   const G = n => { const g = new THREE.PlaneGeometry(1500, 1500, n, n).rotateX(-Math.PI / 2), p = g.attributes.position; for (let i = 0; i < p.count; i++) for (const e of ['X', 'Z']) { const x = p['get' + e](i) / 750; p['set' + e](i, (Math.abs(x) ** 2.35 * .93 + Math.abs(x) * .07) * Math.sign(x) * 750); } return g; };
   const areal = CAP === 3 && criarAreal(cena, texRuido, nivel.pos), mar = areal ? areal.o : new THREE.Mesh(G(nivel.pos ? 170 : 104), mMar); if (!areal) { mar.frustumCulled = false; mar.renderOrder = 2; cena.add(mar); }

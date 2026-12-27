@@ -1,4 +1,4 @@
-// O desenho do mundo (alturas, caminhos, lugares): a Vila de Vagalume fica aqui; o recife, em mapa2.js; o sertão, em mapa3.js.
+// O desenho do mundo (alturas, caminhos, lugares): a cidade de Beira-Céu fica aqui; o recife, em mapa2.js; o sertão, em mapa3.js.
 import { CAP } from './capitulo.js';
 import { recife } from './mapa2.js';
 import { sertao } from './mapa3.js';
@@ -8,6 +8,11 @@ const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v)), suave = (a, b, v
 const hash = (x, y) => { const s = Math.sin(x * 127.1 + y * 311.7) * 43758.5453; return s - Math.floor(s); };
 export function ruido(x, y) { const i = Math.floor(x), j = Math.floor(y), u = suave(0, 1, x - i), v = suave(0, 1, y - j); return lerp(lerp(hash(i, j), hash(i + 1, j), u), lerp(hash(i, j + 1), hash(i + 1, j + 1), u), v); }
 export const fbm = (x, y) => ruido(x, y) * .5 + ruido(x * 2.1 + 9, y * 2.1) * .3 + ruido(x * 4.3, y * 4.3 + 5) * .2;
+// Beira-Céu acaba aqui: centro e meia largura da beirada do mar; beiraR dá o raio em cada direção, beira diz quanto falta para cair
+export const BEIRA = [13, -24, 164, 138]; const FIOS_B = [[.030, 3, .4], [.022, 5, 1.9], [.012, 11, .7]];
+export const beiraR = w => { const c = Math.abs(Math.cos(w)) / BEIRA[2], s = Math.abs(Math.sin(w)) / BEIRA[3]; let k = 1; for (const [a, n, f] of FIOS_B) k += a * Math.sin(w * n + f); return k / (c ** 4 + s ** 4) ** .25; };
+export const beira = (x, z) => beiraR(Math.atan2(z - BEIRA[1], x - BEIRA[0])) - Math.hypot(x - BEIRA[0], z - BEIRA[1]);
+export const GLSL_BEIRA = `float beira(vec2 p){ p-=vec2(${BEIRA[0].toFixed(1)},${BEIRA[1].toFixed(1)}); float w=atan(p.y,p.x); vec2 q=pow(abs(vec2(cos(w),sin(w)))/vec2(${BEIRA[2].toFixed(1)},${BEIRA[3].toFixed(1)}),vec2(4.)); return (1.${FIOS_B.map(([a, n, f]) => `+${a.toFixed(3)}*sin(w*${n.toFixed(1)}+${f.toFixed(1)})`).join('')})/pow(q.x+q.y,.25)-length(p); }`;
 export const borda = (x, z) => Math.min(x - X0, X0 + LARG - x, z - Z0, Z0 + PROF - z); // quanto falta para o fim do mapa
 const R2 = CAP === 1 ? null : (CAP === 2 ? recife : sertao)({ suave, lerp, ruido, fbm, borda });
 export const solo = R2?.solo;
