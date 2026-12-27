@@ -1,0 +1,204 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Quem Roubou a Noite?</title>
+<meta name="description" content="Alguém roubou todas as estrelas do céu. A detetive Nara tem doze anos, uma lupa e uma pergunta para tudo. Jogue no navegador ou baixe para Android, Windows e iPhone.">
+<link rel="canonical" href="https://adielson2005.github.io/threadbound/quem-roubou-a-noite/">
+<meta property="og:title" content="Quem Roubou a Noite?">
+<meta property="og:description" content="Um caso da detetive Nara. Alguém roubou todas as estrelas do céu, e ela vai descobrir quem foi.">
+<meta property="og:image" content="https://adielson2005.github.io/threadbound/quem-roubou-a-noite/capa.jpg">
+<meta property="og:url" content="https://adielson2005.github.io/threadbound/quem-roubou-a-noite/">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="pt_BR">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#0a1d5c">
+<link rel="icon" type="image/png" href="icone.png">
+<link rel="stylesheet" href="../novo/fontes/fontes.css">
+<style>
+:root { --papel: #f6f1e6; --tinta: #25222e; --caneta: #2b49b8; --noite: #0a1b56; --lua: #ffe9ad; }
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body { margin: 0; background: var(--papel); color: var(--tinta); font: 500 18px/1.55 Texto, system-ui, sans-serif; }
+h1, h2, h3 { font-family: Caneta, cursive; font-weight: 400; line-height: .95; margin: 0; text-wrap: balance; }
+p { margin: 0; }
+a { color: var(--caneta); }
+:focus-visible { outline: 3px solid var(--caneta); outline-offset: 3px; border-radius: 4px; }
+.bt { display: inline-block; padding: 14px 26px; border: 2px solid currentColor; border-radius: 6px; text-align: center; text-decoration: none; font-weight: 700; }
+
+/* a capa: por baixo o céu vazio; dentro da lupa, o céu de antes do roubo */
+#capa { position: relative; height: 100svh; min-height: 540px; max-height: 1000px; overflow: hidden; background: var(--noite); color: #fff; --x: 86%; --y: 21%; --r: clamp(90px, 15vh, 150px); touch-action: pan-y; }
+#capa img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 62% 30%; }
+#antes { clip-path: circle(var(--r) at var(--x) var(--y)); }
+#capa::after { content: ''; position: absolute; inset: 0; background: linear-gradient(90deg, #06123fb0, #06123f40 45%, #06123f00 62%); pointer-events: none; }
+#lupa { position: absolute; left: var(--x); top: var(--y); width: calc(var(--r) * 2); height: calc(var(--r) * 2); margin: calc(var(--r) * -1) 0 0 calc(var(--r) * -1); border: 9px solid #c98a2b; border-radius: 50%; box-shadow: 0 0 0 4px #1c1024, inset 0 0 0 4px #1c1024, inset 0 0 30px #fff3; pointer-events: none; z-index: 1; }
+#lupa::before { content: ''; position: absolute; left: 50%; top: calc(100% + 11px); width: 20px; height: calc(var(--r) * 1.05); margin-left: -10px; border: 4px solid #1c1024; border-radius: 12px; background: #8a4a2a; transform-origin: 50% calc(var(--r) * -1 - 11px); transform: rotate(-24deg); }
+#titulo { position: absolute; z-index: 2; left: clamp(22px, 6vw, 96px); top: clamp(60px, 15vh, 170px); max-width: 48vw; pointer-events: none; }
+#titulo a { pointer-events: auto; }
+h1 { font-size: clamp(66px, 9.6vw, 158px); line-height: .84; }
+h1 span { display: block; }
+h1 span + span { margin-left: .42em; }
+#titulo svg { display: block; width: min(8.2em, 88%); margin: 10px 0 0 .6em; fill: none; stroke: currentColor; stroke-width: 5; stroke-linecap: round; stroke-linejoin: round; font-size: clamp(30px, 4vw, 60px); }
+#titulo p { margin: 18px 0 26px; font-size: clamp(18px, 1.5vw, 23px); max-width: 25em; }
+#titulo .bt { margin: 0 10px 10px 0; color: #fff; }
+#titulo .cheio { background: #fff; border-color: #fff; color: var(--caneta); }
+#titulo .bt:hover { background: var(--lua); border-color: var(--lua); color: var(--tinta); }
+#dica { position: absolute; z-index: 2; left: calc(var(--x) - var(--r) * 1.25); top: calc(var(--y) + var(--r) + 14px); font: 400 34px/1 Caneta, cursive; pointer-events: none; transition: opacity .4s; }
+#capa.usou #dica { opacity: 0; }
+
+main > section { max-width: 1040px; margin: 0 auto; padding: 88px 24px 0; }
+h2 { color: var(--caneta); font-size: clamp(48px, 7vw, 82px); }
+#caso { display: grid; grid-template-columns: 5fr 7fr; gap: 20px 56px; align-items: start; }
+#caso p + p { margin-top: 1em; }
+#caso p:first-of-type { font-size: 1.22em; }
+video { display: block; width: 100%; aspect-ratio: 16 / 9; background: var(--noite); border: 3px solid var(--tinta); border-radius: 4px; }
+#como ol { list-style: none; margin: 26px 0 0; padding: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 36px; }
+h3 { font-size: 42px; margin-bottom: 8px; }
+#lugares article { display: grid; grid-template-columns: 7fr 5fr; gap: 14px 44px; align-items: center; margin-top: 44px; }
+#lugares article:nth-of-type(even) img { order: 2; }
+#lugares article:nth-of-type(even) { grid-template-columns: 5fr 7fr; }
+#lugares img { display: block; width: 100%; height: auto; border: 3px solid var(--tinta); border-radius: 4px; }
+.n { font: 400 30px/1 Caneta, cursive; color: var(--caneta); margin-bottom: 4px; }
+#quatro { margin-top: 52px; padding: 26px 0 0; border-top: 2px solid #25222e26; }
+#parte2 { margin-top: 100px; background: var(--noite); color: #fff; }
+#parte2 > div { max-width: 1040px; margin: 0 auto; padding: 84px 24px 90px; }
+#parte2 h2 { color: #fff; font-size: clamp(54px, 9vw, 116px); }
+#parte2 p { max-width: 32em; margin-top: 18px; }
+#parte2 .n { color: var(--lua); margin: 0 0 10px; }
+
+#baixar .s { display: grid; grid-template-columns: 1fr auto; gap: 4px 24px; align-items: center; padding: 26px 0; border-bottom: 2px solid #25222e1f; }
+#lista { display: flex; flex-direction: column; margin-top: 12px; }
+#lista .meu { order: -1; }
+#lista .bt { min-width: 210px; color: var(--caneta); }
+#lista .meu .bt { background: var(--caneta); border-color: var(--caneta); color: #fff; }
+#lista .bt[href]:hover { background: #1f3790; border-color: #1f3790; color: #fff; }
+#lista .bt:not([href]) { background: none; border-color: #25222e40; color: #25222eb0; }
+#aviso { font-weight: 700; margin-top: 16px; }
+details { grid-column: 1 / -1; }
+summary { cursor: pointer; padding: 8px 0; color: var(--caneta); }
+details ol { margin: 4px 0 6px; padding-left: 22px; max-width: 40em; }
+details p { max-width: 40em; }
+footer { max-width: 1040px; margin: 0 auto; padding: 64px 24px 56px; }
+footer a { margin-right: 20px; display: inline-block; padding: 6px 0; }
+
+@media (max-aspect-ratio: 1/1) {
+  #capa { --x: 21%; --y: 29%; --r: clamp(56px, 16vw, 110px); }
+  #capa img { object-position: 60% 100%; }
+  #capa::after { background: linear-gradient(#06123f90, #06123f00 24%, #06123f00 62%, #06123fd0 88%); }
+  #titulo { max-width: none; left: 22px; right: 22px; top: max(18px, 3.4svh); bottom: 14px; display: flex; flex-direction: column; }
+  h1 { font-size: min(17.5vw, 11svh); }
+  #titulo svg { margin-top: 4px; width: 62%; }
+  #titulo p { margin: auto 0 14px; }
+  #dica { font-size: 26px; top: calc(var(--y) + var(--r) + 8px); left: 18px; }
+}
+@media (max-width: 720px) {
+  main > section { padding-top: 64px; }
+  #caso, #como ol, #lugares article, #lugares article:nth-of-type(even) { grid-template-columns: 1fr; }
+  #lugares article:nth-of-type(even) img { order: 0; }
+  #baixar .s { grid-template-columns: 1fr; } #lista .bt { margin-top: 12px; }
+}
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } #dica { transition: none; } }
+</style>
+</head>
+<body>
+<header id="capa">
+  <picture><source media="(max-aspect-ratio: 1/1)" srcset="noite-pe.webp"><img src="noite.webp" alt="À noite, Nara segura uma lupa na praça. Atrás dela, uma sombra em cima da torre do relógio carrega um pote brilhando, na frente da lua." fetchpriority="high"></picture>
+  <picture><source media="(max-aspect-ratio: 1/1)" srcset="antes-pe.webp"><img id="antes" src="antes.webp" alt=""></picture>
+  <div id="lupa"></div><div id="dica">era assim, antes</div>
+  <div id="titulo">
+    <h1><span>Quem roubou</span><span>a noite?</span></h1>
+    <svg viewBox="0 0 270 22" aria-hidden="true"><path d="M4 13C58 5 121 6 262 4 190 9 128 12 74 18"/></svg>
+    <p>Alguém levou todas as estrelas do céu. A detetive Nara vai descobrir quem foi.</p>
+    <div><a class="bt cheio" href="../novo/">Jogar agora</a><a class="bt" href="#baixar">Baixar</a></div>
+  </div>
+</header>
+<main>
+  <section id="caso">
+    <div>
+      <h2>O caso</h2>
+      <p style="margin-top:20px">Em Vagalume, o céu tinha tanta estrela que ninguém precisava de lampião. Uma noite, sumiu tudo.</p>
+      <p>Ninguém viu. Ninguém ouviu. A sorte é que na praça tem uma agência de detetive. Quem atende é a Nara: doze anos, uma lupa e um ajudante que fala mais do que devia.</p>
+      <p>E o pior: quem leva uma estrela pode levar qualquer coisa.</p>
+    </div>
+    <video controls preload="none" playsinline poster="noite.webp" src="../novo/dados/historia.mp4"></video>
+  </section>
+  <section id="como">
+    <h2>Como se resolve</h2>
+    <ol>
+      <li><h3>Procure</h3><p>Pegada, etiqueta rasgada, fio de lã. As pistas estão no chão, para quem olha.</p></li>
+      <li><h3>Desconfie</h3><p>Com três pistas no caderno, alguém vai perguntar: quem foi? Errar não custa nada, só uma risada.</p></li>
+      <li><h3>Corra</h3><p>Pule telhado, plane de sombrinha, balance no laço e alcance quem não quer ser descoberto.</p></li>
+    </ol>
+  </section>
+  <section id="lugares">
+    <h2>Por onde ela passa</h2>
+    <article><img src="cap1.webp" width="1280" height="720" loading="lazy" alt="A praça de Vagalume, com casas coloridas e bandeirinhas"><div><p class="n">Capítulo 1</p><h3>A cidade sem noite</h3><p>Vagalume acordou sem nenhuma estrela, e a vó Filó finge que não conhece a letra da etiqueta.</p></div></article>
+    <article><img src="cap2.webp" width="1280" height="720" loading="lazy" alt="O convés do Recife do Assobio, com palafitas, moradores e o mar em volta"><div><p class="n">Capítulo 2</p><h3>As vozes no fundo do mar</h3><p>A névoa levou três vozes. E alguém, lá embaixo, assobia um sinal que só detetive devia conhecer.</p></div></article>
+    <article><img src="cap3.webp" width="1280" height="720" loading="lazy" alt="A praça do sertão, com um poço, um cata-vento listrado e casinhas coloridas"><div><p class="n">Capítulo 3</p><h3>A cidade sem letras</h3><p>Uma mariposa comeu todas as palavras do sertão. Só sobrou a letra de quem encomendou.</p></div></article>
+    <div id="quatro"><p class="n">Capítulo 4, em breve</p><h3>O Museu de Vidro</h3><p>Quando voltar para casa, conte as casas. Todas.</p></div>
+  </section>
+</main>
+<section id="parte2"><div>
+  <p class="n">Parte II, outro jogo, em preparação</p>
+  <h2>Quem roubou o amanhã?</h2>
+  <p>Vagalume está salva. Mas agora chegam cartas de longe: uma cidade parada nas cinco da tarde, uma ladeira que perdeu as cores, uma mata onde ninguém sonha. A lupa é a mesma. O ladrão, não.</p>
+</div></section>
+<main>
+  <section id="baixar">
+    <h2>Baixar</h2>
+    <p id="aviso" hidden>Os arquivos ainda estão chegando. Enquanto isso, dá para <a href="../novo/">jogar no navegador</a>.</p>
+    <div id="lista">
+      <div class="s" id="android">
+        <div><h3>Android</h3><p>Android 7 ou mais novo</p></div>
+        <a class="bt" data-f="QuemRoubouANoite.apk">Baixar</a>
+        <details><summary>Como instalar</summary><ol>
+          <li>Toque em baixar e, quando terminar, abra o arquivo.</li>
+          <li>Se o celular pedir, permita instalar aplicativos deste navegador.</li>
+          <li>Toque em Instalar. O Android avisa porque o jogo ainda não está na Play Store.</li>
+        </ol></details>
+      </div>
+      <div class="s" id="windows">
+        <div><h3>Windows</h3><p>Windows 10 ou 11, 64 bits</p></div>
+        <a class="bt" data-f="QuemRoubouANoite-Instalador.exe">Baixar</a>
+        <details><summary>Como instalar</summary><ol>
+          <li>Abra o instalador que você baixou.</li>
+          <li>Se o Windows disser que não conhece o programa, clique em "Mais informações" e depois em "Executar assim mesmo".</li>
+          <li>F11 troca a tela cheia.</li>
+        </ol></details>
+      </div>
+      <div class="s" id="iphone">
+        <div><h3>iPhone e iPad</h3><p>iOS 16.4 ou mais novo. O jeito mais fácil é <a href="../novo/">jogar no navegador</a>.</p></div>
+        <a class="bt" data-f="QuemRoubouANoite.ipa">Baixar</a>
+        <details><summary>Como instalar</summary><p>A Apple não deixa instalar direto de um site. O arquivo precisa ser assinado com a sua conta Apple, usando o Sideloadly ou o AltStore em um computador. Com a conta gratuita, a assinatura vale 7 dias e depois é só refazer.</p></details>
+      </div>
+    </div>
+  </section>
+</main>
+<footer>Um jogo da Pavulagem Studios<br>
+  <a href="https://www.instagram.com/pavulagemstudios">Instagram</a><a href="https://www.tiktok.com/@pavulagemstudios">TikTok</a><a href="https://www.youtube.com/@PavulagemStudios">YouTube</a>
+</footer>
+<script>
+// a lupa segue o dedo ou o mouse; parada, passeia devagar para mostrar que se mexe
+{
+  const c = document.getElementById('capa'), r0 = c.style, calmo = matchMedia('(prefers-reduced-motion: reduce)').matches; let usou = false, visivel = true;
+  const vai = (x, y) => { r0.setProperty('--x', x + 'px'); r0.setProperty('--y', y + 'px'); };
+  c.addEventListener('pointermove', e => { usou = true; c.classList.add('usou'); const r = c.getBoundingClientRect(); vai(e.clientX - r.left, e.clientY - r.top); });
+  new IntersectionObserver(l => { visivel = l[0].isIntersecting; if (visivel && !usou && !calmo) requestAnimationFrame(passeia); }).observe(c);
+  function passeia(t) { if (usou || !visivel) return; const w = c.clientWidth, h = c.clientHeight, pe = w <= h; t /= 1000; vai(w * ((pe ? .21 : .86) + Math.sin(t * .5) * (pe ? .02 : .025)), h * ((pe ? .29 : .21) + Math.cos(t * .37) * .02)); requestAnimationFrame(passeia); }
+}
+// o sistema de quem abriu a página vem primeiro; os botões só ligam quando o arquivo existe de verdade
+{
+  const REPO = 'adielson2005/threadbound', VERSAO = 'noite-1.0', a = navigator.userAgent;
+  const meu = /Android/.test(a) ? 'android' : /iPhone|iPad|iPod/.test(a) || /Mac/.test(a) && navigator.maxTouchPoints > 1 ? 'iphone' : /Windows/.test(a) ? 'windows' : null;
+  if (meu) document.getElementById(meu).classList.add('meu');
+  const bt = [...document.querySelectorAll('[data-f]')], liga = (b, mb) => { b.href = `https://github.com/${REPO}/releases/download/${VERSAO}/${b.dataset.f}`; b.textContent = mb ? `Baixar (${mb} MB)` : 'Baixar'; }, espera = b => { b.textContent = 'Chega em breve'; };
+  fetch(`https://api.github.com/repos/${REPO}/releases/tags/${VERSAO}`, { cache: 'no-store' }).then(async r => {
+    if (r.status === 404) { bt.forEach(espera); document.getElementById('aviso').hidden = false; return; }
+    if (!r.ok) throw 0;
+    const L = (await r.json()).assets; for (const b of bt) { const f = L.find(q => q.name === b.dataset.f); f ? liga(b, Math.round(f.size / 1e6)) : espera(b); }
+  }).catch(() => bt.forEach(b => liga(b))); // sem resposta do GitHub, os endereços continuam valendo
+}
+</script>
+</body>
+</html>

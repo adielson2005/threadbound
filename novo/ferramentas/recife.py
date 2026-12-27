@@ -181,7 +181,7 @@ def rede():  # rede de dormir entre dois paus, 3 m em x
     for i in range(9): x = -.92 + i * .23; b = .5 - .3 * (x / 1.2) ** 2; c.mais(caps((x, .62 + (x / 1.2) ** 2 * .62, b), (x, .4 + (x / 1.2) ** 2 * .62, b + .03), .035), '#fff1dc', .015)
     return [c]
 @modelo
-def panelao():  # o caldeirão da Tia Socorro
+def panelao():  # o caldeirão da Tia Nilda
     c = P('m', 1900, ao=.6); c.mais(elip((0, .75, 0), (.78, .62, .78)), '#3c4460', .02).menos(caixa((0, 1.42, 0), (1, .3, 1), .02), .03).menos(elip((0, .95, 0), (.62, .5, .62)), .03, '#ff9a3c').mais(cone((0, .8, 0), .1, .6, .62, .02), '#ffb648', .02).mais(toro((0, 1.12, 0), .7, .07), '#566084', .02)
     for i in range(5): t = i * 1.3; c.mais(elip((np.cos(t) * .32, .93, np.sin(t) * .32), .1), ['#ff6a4a', '#7fd08a', '#fff1dc'][i % 3], .02)
     for i in range(3): t = i * 2.09; c.mais(caps((np.cos(t) * .55, .4, np.sin(t) * .55), (np.cos(t) * .75, 0, np.sin(t) * .75), .09), '#3c4460', .04)
@@ -348,7 +348,7 @@ def orgaoCoral():  # tubos de coral que tocam: 5 m
     for i in range(7): x = (i - 3) * .52; h = 4.6 - abs(i - 3) * .75 + .2 * (i % 2); b = np.array([x * 1.1, h, 0]); c.mais(caps((x, 0, 0), b, .27, .34), ['#ff8f7a', '#ffcf6a', '#6fdcc4', '#a878e0'][i % 4], .05).menos(caps(b - [0, .2, 0], b + [0, .6, 0], .23), .03, '#5a2f5c').mais(toro(b + [0, .1, 0], .33, .07), '#fff1dc', .02)
     return [c]
 @modelo
-def tamborMar():  # tambor do Dico: tronco e couro, 0,8 m
+def tamborMar():  # tambor do Zeca: tronco e couro, 0,8 m
     c = P('m', 1100, ao=.4); c.mais(cone((0, .4, 0), .4, .3, .42, .06), '#e8564a', .02, LISTRA, 1.2).mais(cone((0, .8, 0), .05, .42, .42, .03), '#fff1dc', .02).mais(toro((0, .74, 0), .42, .05), '#ffd257', .02).mais(toro((0, .06, 0), .31, .045), '#ffd257', .02); return [c]
 @modelo
 def tabuaVerga():  # 3 m em z, 1,25 de largura: piso amarrado na verga do mastro, topo em y=0

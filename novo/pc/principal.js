@@ -5,6 +5,8 @@ const fs = require('fs'), path = require('path');
 const RAIZ = path.join(__dirname, 'www'), CASA = 'jogo://nara/novo/index.html', arg = n => process.argv.find(a => a.startsWith(`--${n}=`))?.slice(n.length + 3);
 const TIPO = { html: 'text/html; charset=utf-8', js: 'text/javascript; charset=utf-8', css: 'text/css; charset=utf-8', json: 'application/json', wasm: 'application/wasm', ktx2: 'image/ktx2', webp: 'image/webp', png: 'image/png', mp4: 'video/mp4', woff2: 'font/woff2' };
 app.setName('Quem Roubou a Noite'); app.setPath('userData', arg('pasta') || path.join(app.getPath('appData'), 'Quem Roubou a Noite')); // onde ficam os jogos salvos
+// quem já jogava com o nome antigo não perde nada: na primeira vez, a pasta de antes é copiada para a nova
+try { const nova = app.getPath('userData'), velha = path.join(app.getPath('appData'), 'Quem Lembra de Nara'); if (!arg('pasta') && !fs.existsSync(path.join(nova, 'Local Storage')) && fs.existsSync(path.join(velha, 'Local Storage'))) { fs.mkdirSync(nova, { recursive: true }); fs.cpSync(path.join(velha, 'Local Storage'), path.join(nova, 'Local Storage'), { recursive: true }); } } catch { }
 app.commandLine.appendSwitch('force_high_performance_gpu'); app.commandLine.appendSwitch('ignore-gpu-blocklist'); app.commandLine.appendSwitch('disable-component-update'); // nada de baixar coisas: funciona sem internet
 protocol.registerSchemesAsPrivileged([{ scheme: 'jogo', privileges: { standard: true, secure: true, supportFetchAPI: true, stream: true, codeCache: true } }]);
 
