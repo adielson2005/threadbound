@@ -7,6 +7,7 @@ import { instancias, bonecoTinta, boneco, PANO, riscar } from './modelos.js';
 import { solidoBoneco } from './casca.js';
 import { U, ligaTempo, GLSL_TEMPO, comum } from './materiais.js';
 import { criarFundo, criarRedoma } from './solo4.js';
+import { Lote } from './leveza.js';
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
 export const MOLES4 = new Set(['flamula', 'livrao']), VAZA4 = ['pilarMuseu', 'pilarQuebrado', 'arcoMuseu', 'posteMar', 'estatua', 'poltrona', 'escrivaninha', 'pedestal'];
 // vidro do museu: quase nada de frente, borda clara e um risco de brilho. uK: quanto aparece
@@ -70,8 +71,8 @@ export function montarMuseu({ cena, M, L, por, cilindro, caixa, cai, rnd, nivel 
 
   // --- potes em exposição: um vidro só, desenhado de uma vez ---
   const PO = [], TA = []; for (const [n, e, dy, txt, k, X, Z] of VITRINES) { const x = sala(k)[0] + X, z = sala(k)[1] + Z, p = por('pedestal', x, z, { ry: Math.atan2(-X, -Z) }), y = p.y + 1; caixa(x, z, .6, .6, p.ry, p.y - .5, y + 1.5, { vaza: true }); poe(n, { x, z, y: y + dy, ry: p.ry + (n === 'pipa' ? 0 : .3), e }); PO.push([x, y, z, .55, 1]); TA.push([x, y, z]); M.vitrines.push({ x, z, y: p.y, txt, n }); }
-  M.vitrines.forEach(q => { const l = L[q.n]; if (!l) return; for (const o of l) o.solto = 1; }); const enfeite = {}; for (const q of M.vitrines) { enfeite[q.n] ??= L[q.n].filter(o => o.solto); L[q.n] = L[q.n].filter(o => !o.solto); if (!L[q.n].length) delete L[q.n]; } for (const n in enfeite) cena.add(instancias(n, enfeite[n], PANO, 0)); // dentro do vidro não precisa de colisão
-  { const g = pote(.55, 1.55, 24), o = new THREE.InstancedMesh(g, vidro(1), PO.length), T = new THREE.Object3D(); PO.forEach(([x, y, z], i) => { T.position.set(x, y, z); T.updateMatrix(); o.setMatrixAt(i, T.matrix); }); o.renderOrder = 4; o.frustumCulled = false; cena.add(o); cena.add(instancias('rolha', PO.map(([x, y, z]) => ({ x, y: y + 1.38, z, ry: x, e: .39 })))); }
+  M.vitrines.forEach(q => { const l = L[q.n]; if (!l) return; for (const o of l) o.solto = 1; }); const enfeite = {}; for (const q of M.vitrines) { enfeite[q.n] ??= L[q.n].filter(o => o.solto); L[q.n] = L[q.n].filter(o => !o.solto); if (!L[q.n].length) delete L[q.n]; } for (const n in enfeite) Lote.de(instancias(n, enfeite[n], PANO, 0), cena); // dentro do vidro não precisa de colisão
+  { const g = pote(.55, 1.55, 24), o = new THREE.InstancedMesh(g, vidro(1), PO.length), T = new THREE.Object3D(); PO.forEach(([x, y, z], i) => { T.position.set(x, y, z); T.updateMatrix(); o.setMatrixAt(i, T.matrix); }); o.renderOrder = 4; o.frustumCulled = false; cena.add(o); Lote.de(instancias('rolha', PO.map(([x, y, z]) => ({ x, y: y + 1.38, z, ry: x, e: .39 }))), cena); }
 
   // --- lá embaixo: a cidade velha afundada, corais e algas. Só para olhar, então nada disso tem colisão ---
   const longe = {}, bota = (n, x, z, e, o = {}) => (longe[n] ??= []).push({ x, z, y: FUNDO + .4 + (o.dy || 0), ry: o.ry ?? rnd(0, 6.283), e, rx: o.rx || 0, rz: o.rz || 0, ...(o.cor && { cor: o.cor }) }), vago = (x, z, d) => ![...Object.values(SALAS), ...Object.values(PASSOS)].some(([a, b, r]) => Math.hypot(x - a, z - b) < r + d) && !(Math.abs(x) < 6 && z < 74 && z > -104);
@@ -79,6 +80,7 @@ export function montarMuseu({ cena, M, L, por, cilindro, caixa, cai, rnd, nivel 
   for (const [n, x, z] of RUA) if (vago(x, z, 5.5)) bota(n, x, z, 1.7, { rz: rnd(-.14, .14), rx: rnd(-.12, .12), dy: -1.1, cor: '#8fb8d8' });
   if (vago(-50, -30, 4)) bota('torreRelogio', -50, -30, 1.5, { rz: .24, dy: -1, cor: '#93b4dc' }); bota('moinho', 52, -44, 1.3, { rz: -.2, dy: -1.4, cor: '#93b4dc' });
   for (let i = 0; i < 1400 && Object.values(longe).reduce((s, l) => s + l.length, 0) < (nivel.pos ? 230 : 130); i++) { const w = rnd(0, 6.283), r = 18 + 112 * Math.sqrt(rnd()), x = Math.cos(w) * r, z = -14 + Math.sin(w) * r; if (!vago(x, z, 3.2)) continue; const n = ['coralGalho', 'coralMesa', 'coralTubo', 'coralLeque', 'coralCerebro', 'alga', 'alga', 'anemona', 'rochaMar', 'coralGalho2', 'alga'][i % 11]; bota(n, x, z, rnd(1.5, 3) * (n === 'alga' ? 1.5 : 1)); }
-  for (const n in longe) for (let k = 0; k < (/^casa/.test(n) ? 2 : 1); k++) { const o = instancias(n, longe[n], PANO, k); o.castShadow = false; cena.add(o); }
+  for (const n in longe) for (let k = 0; k < (/^casa/.test(n) ? 2 : 1); k++) { Lote.de(instancias(n, longe[n], PANO, k), cena, false); // lá fora: só o que aparece, simples de longe
+  }
   return { casas: [], arv: [] };
 }
