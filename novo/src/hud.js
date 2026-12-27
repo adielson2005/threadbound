@@ -44,7 +44,7 @@ export function criarHud(J) {
   H.lugar = (l, novo) => { if (!J.desastre?.ativo) passa(l.nome, novo ? 'Lugar novo no mapa' : ''); }; H.momento = (i, t, d) => passa(`<svg class="ic"><use href="#i-${i === 3 ? 'lua' : 'sol'}"/></svg> ${t}`, d); H.estacao = e => passa(J.T.nomeEstacao(), ['As flores voltaram.', 'O mar está morno. Dá para nadar!', 'O vento está forte: ótimo para planar.', 'A lagoa congelou. Cuidado ao correr!'][e]);
   H.anel = (k, frio, q) => { const e = $('#anel'); const v = k < .995; e.hidden = !v; if (!v) return; e.style.transform = `translate(${q.x}px,${q.y}px)`; e.style.setProperty('--k', k); e.classList.toggle('frio', !!frio); e.classList.toggle('fim', k < .3); };
   H.dica = t => { if (tMsg > 0) { dicaFila = t; return; } const e = $('#dica'); e.textContent = t; e.classList.add('v'); tDica = 5; };
-  let tGan = 0; const ganFila = []; H.ganhou = (t, d) => { if (tGan > 0 || tMsg > 1.2) { ganFila.push([t, d]); return; } tGan = 3; const e = $('#ganhou'); // um aviso de cada vez
+  let tGan = 0; const ganFila = []; H.ganhou = (t, d) => { if (tGan > 0 || tMsg > .3) { ganFila.push([t, d]); return; } tGan = 3; const e = $('#ganhou'); // um aviso de cada vez
     e.innerHTML = `<b>${t}</b><small>${d}</small>`; e.classList.remove('v'); void e.offsetWidth; e.classList.add('v'); };
   H.chefe = n => { $('#chefe').hidden = !n; if (n) $('#chefe b').textContent = n; };
   H.fala = (q, t) => { if (!H.quem) dizer(q, t, { forte: 1.15 }); const e = $('#grito'); e.textContent = t; e.classList.remove('v'); void e.offsetWidth; e.classList.add('v'); };
