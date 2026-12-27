@@ -89,7 +89,7 @@ export function criarHistoria(J) {
   // --- objetivos ---
   const P = (x, z, y = null) => V(x, (y ?? altura(x, z)) + 2.6, z);
   H.objetivo = () => {
-    const f = H.estrelas, n = f.vermelha + f.azul + f.amarela;
+    const f = H.estrelas, n = [f.vermelha, f.azul, f.amarela].filter(Boolean).length;
     switch (H.etapa) {
       case 0: return ['Fale com o Bento', [{ p: P(2.4, 49), c: '#ffc62e' }]];
       case 1: return ['Ache a vó Celeste na praça', [{ p: P(5.4, 19.4), c: '#ffc62e' }]];
