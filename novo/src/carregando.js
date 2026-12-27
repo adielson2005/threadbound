@@ -7,7 +7,7 @@ const ponta = Array.from({ length: 10 }, (_, i) => { const r = i % 2 ? 21 : 41, 
 const forma = 'M' + meio(ponta[9], ponta[0]) + ponta.map((p, i) => `Q${p.map(v => v.toFixed(1)).join(' ')} ${meio(p, ponta[(i + 1) % 10])}`).join('') + 'Z';
 // uma fila de estrelas apagadas, para outras telas (salvar)
 export const estrelinhas = n => Array.from({ length: n }, (_, i) => `<i class="est" style="--e:1;--g:${[-10, 8, -4, 12, -8][i % 5]}deg;--i:${i}"><svg viewBox="0 0 100 100"><path d="${forma}"/></svg></i>`).join('');
-// qual: 'carga' (a vila), 'voo' (Nara no Nuvem, indo) ou 'volta' (todo mundo na baleia, voltando)
+// qual: 'carga' (a vila), 'voo' (Nara no Trovão, indo) ou 'volta' (todo mundo na baleia, voltando)
 export function telaDeCarga(el, texto, qual = 'carga') {
   const viaja = qual !== 'carga'; el.classList.add('carga'); if (viaja) el.classList.add('viagem', qual); // na viagem as estrelas ficam numa fila embaixo, para não tapar ninguém
   el.innerHTML = `<div class="arte"></div>${E.map(([x, y, e, g], i) => `<i class="est" style="left:${viaja ? `calc(50% + ${i - 4} * 7.4vmin)` : x + '%'};top:${viaja ? 91 : y}%;--e:${viaja ? .72 : e};--g:${g}deg;--i:${i}"><svg viewBox="0 0 100 100"><path d="${forma}"/></svg></i>`).join('')}<p class="diz" role="status"></p>`;

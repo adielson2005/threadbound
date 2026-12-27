@@ -1,4 +1,4 @@
-// Moradores: corpo inteiro animado, rotina própria (Bento joga bola, Celeste arruma a barraca, Jatobá
+// Moradores: corpo inteiro animado, rotina própria (Juca joga bola, Filó arruma a barraca, Anselmo
 // vigia o mar), reagem quando Nara chega e gesticulam quando falam.
 import * as THREE from 'three';
 import { altura } from './mapa.js';

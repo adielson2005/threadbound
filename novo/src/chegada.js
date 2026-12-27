@@ -1,5 +1,5 @@
-// A volta para casa: de manhã a Dorminhoca chega a Maré Alta com todo mundo nas costas. É a cena que fecha
-// os capítulos 1 e 2: cada morador acha quem faltava, e Celeste faz um banquinho para Nara.
+// A volta para casa: de manhã a Soneca chega a Vagalume com todo mundo nas costas. É a cena que fecha
+// os capítulos 1 e 2: cada morador acha quem faltava, e Filó dá um banquinho com nome para Nara.
 import * as THREE from 'three';
 import { altura } from './mapa.js';
 import { bonecoTinta } from './modelos.js';
@@ -9,7 +9,7 @@ import { rota } from './voo.js';
 import { som, trilha } from './som.js';
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), a = V(), raio = new THREE.Raycaster();
 // quem vai onde nas costas da baleia: [nome, x, z]
-const LUGAR = [['Nina', 0, 9.4], ['Nonato', .9, 5.6], ['Dico', -.9, 4.4], ['Marilu', .8, 2.2], ['Socorro', -.8, .8], ['Damião', .3, -1.8], ['Ana Flor', -.5, -4]];
+const LUGAR = [['Bebel', 0, 9.4], ['Noronha', .9, 5.6], ['Zeca', -.9, 4.4], ['Jaci', .8, 2.2], ['Nilda', -.8, .8], ['Abelardo', .3, -1.8], ['Coralina', -.5, -4]];
 export const passageiros = LUGAR;
 // altura do dorso da baleia em cada lugar, medida uma vez na malha
 export function dorso(q) { q.corpo.updateMatrixWorld(true); const M = q.corpo.matrixWorld.clone(), inv = M.clone().invert(); return (x, z) => { raio.set(a.set(x, 14, z).applyMatrix4(M), V(0, -1, 0)); const r = raio.intersectObject(q.corpo, false)[0]; return r ? r.point.applyMatrix4(inv).y : 0; }; }
@@ -28,18 +28,18 @@ export function criarChegada(J) {
     // reencontros na areia: o morador e quem ele esperava, um de frente para o outro
     const PAR = [[-3.3, 69.4], [-.5, 70.3], [4.6, 69.8], [7.6, 70.4], [10.8, 69.4]], NA_AREIA = ['joaquim', 'dandara', 'raimundo', 'iracema', 'teo'].map(deQuem);
     const areia = () => { viagem = false; h.montada = null; g.visible = false; H.postos = {}; NA_AREIA.forEach((r, i) => { const [x, z] = PAR[i], n = povo(r.de); H.postos[r.de] = [x - .6, z, 1.57]; N[r.para].mudar(x + .6, z, -1.57); if (n) { n.x = x - .6; n.z = z; } }); J.povo.reunir(); h.ir(15, 75, -1.9); J.E.solta(a.set(2, altura(2, 70) + 2.4, 70), 40, { cor: ['#ffd23f', '#ff8fb0', '#7fe6c8', '#fff'], v: 6, up: 5, e: .22, f: 3, g: 8, T: 1.8 }); som('vitoria'); };
-    const arvore = () => { N['Ana Flor'].mudar(5.1, -45.6, 2.1); N['Jatobá'].mudar(6.1, -46.3, -.95); h.ir(-2, -34, 2.8); };
-    const praca = () => { H.postos = { ...H.FESTA, dandara: [.6, 25, 2.8] }; H.gente(); N.Nonato.senta = false; N.Nonato.mudar(3.1, 20.7, 2.1); N.Bento.mudar(2.4, 22.9, 1.6); N.Bento.bp.set(1.4, 20, 24); N.Bento.parado = true; N['Jatobá'].mudar(-.6, 20.2, 1.5); N['Damião'].mudar(-.4, 22.6, 1.8); J.povo.reunir(); h.ir(2.4, 18.8, 1.5); R.remove(g); };
-    const noite = () => { J.T.ir(20.6); J.M.vagaCeu.scale.setScalar(1.35); N.Nonato.mudar(4.1, 17.8, -.9); N.Nonato.senta = true; h.ir(.4, 22.4, .6); N.Bento.mudar(2.5, 22, -1.6); N['Jatobá'].mudar(1.1, 24.6, -2.9); N['Damião'].mudar(-1.7, 23.4, 2); H.postos = { ...H.FESTA, dandara: [-3.6, 18, 1.4] }; J.povo.reunir(); };
+    const arvore = () => { N['Coralina'].mudar(5.1, -45.6, 2.1); N['Anselmo'].mudar(6.1, -46.3, -.95); h.ir(-2, -34, 2.8); };
+    const praca = () => { H.postos = { ...H.FESTA, dandara: [.6, 25, 2.8] }; H.gente(); N.Noronha.senta = false; N.Noronha.mudar(3.1, 20.7, 2.1); N.Juca.mudar(2.4, 22.9, 1.6); N.Juca.bp.set(1.4, 20, 24); N.Juca.parado = true; N['Anselmo'].mudar(-.6, 20.2, 1.5); N['Abelardo'].mudar(-.4, 22.6, 1.8); J.povo.reunir(); h.ir(2.4, 18.8, 1.5); R.remove(g); };
+    const noite = () => { J.T.ir(20.6); J.M.vagaCeu.scale.setScalar(1.35); N.Noronha.mudar(4.1, 17.8, -.9); N.Noronha.senta = true; h.ir(.4, 22.4, .6); N.Juca.mudar(2.5, 22, -1.6); N['Anselmo'].mudar(1.1, 24.6, -2.9); N['Abelardo'].mudar(-1.7, 23.4, 2); H.postos = { ...H.FESTA, dandara: [-3.6, 18, 1.4] }; J.povo.reunir(); };
     const y = altura(5, 19);
     J.cena([
       { p: V(-7, 4.6, 101), largo: true, o: V(11, 2.8, 131), t: 6.6, txt: 'De manhã, a maré trouxe todo mundo de volta.', ini: () => som('baleia') },
-      { p: V(-1.4, altura(-1, 74) + 1.5, 74.4), largo: true, o: V(-1.9, altura(-1, 70) + .95, 70), t: 3.8, corta: true, txt: 'O Joaquim achou a Nina. A Dandara achou o Dico.', ini: areia },
-      { p: V(6.4, altura(6, 74) + 1.5, 74.4), largo: true, o: V(6.1, altura(6, 70) + .95, 70.1), corta: true, t: 4, txt: 'O Raimundo pediu desculpa pelo atraso. O capitão agradeceu.' },
-      { p: V(8.9, altura(8, -41) + 1.8, -41), o: V(5.4, altura(5, -46) + 1.35, -46), t: 3.6, corta: true, txt: 'A Ana Flor abraçou primeiro a árvore. Depois, o pai.', ini: arvore },
-      { p: V(.6, y + 1.9, 23.4), o: V(4.6, y + 1, 19.4), t: 2.4, corta: true, txt: 'E faltava um banquinho.', ini: praca },
-    ], () => { h.montada = null; J.camFala(N.Celeste); J.hud.dialogo(F.volta1, () => {
-      J.cena([{ p: V(3.85, y + 1.4, 22.2), o: V(4.62, y + .4, 21.25), t: 3.2, corta: true, ini: () => { H.banquinhoNara(true); som('item'); J.E.solta(a.set(4.6, y + .7, 21.3), 26, { cor: ['#ffd23f', '#fff', '#7fb0ff'], v: 3, up: 3, e: .22, f: 1, br: 1.6, T: 1 }); } }], () => { J.camFala(N.Celeste); J.hud.dialogo(F.volta2, () => {
-        J.cena([{ p: V(-1, y + 2.2, 27), o: V(3.4, y + 32, -70), t: 4.6, corta: true, txt: 'Naquela noite, o lugar vazio no céu pareceu um pouco maior.', ini: noite }], () => { J.camFala(N.Bento); J.hud.dialogo(F.volta3, () => { H.epil = null; N.Bento.parado = false; H.casa(); J.salvar(); J.hud.fim(H); }); }); }); }); }); });
+      { p: V(-1.4, altura(-1, 74) + 1.5, 74.4), largo: true, o: V(-1.9, altura(-1, 70) + .95, 70), t: 3.8, corta: true, txt: 'O Osvaldo achou a Bebel. A Jussara achou o Zeca.', ini: areia },
+      { p: V(6.4, altura(6, 74) + 1.5, 74.4), largo: true, o: V(6.1, altura(6, 70) + .95, 70.1), corta: true, t: 4, txt: 'O Tião pediu desculpa pelo atraso. O capitão fingiu que estava bravo.' },
+      { p: V(8.9, altura(8, -41) + 1.8, -41), o: V(5.4, altura(5, -46) + 1.35, -46), t: 3.6, corta: true, txt: 'A Coralina abraçou primeiro a árvore. Depois, o pai.', ini: arvore },
+      { p: V(.6, y + 1.9, 23.4), o: V(4.6, y + 1, 19.4), t: 2.4, corta: true, txt: 'E faltava um banquinho. Eu contei.', ini: praca },
+    ], () => { h.montada = null; J.camFala(N.Filó); J.hud.dialogo(F.volta1, () => {
+      J.cena([{ p: V(3.85, y + 1.4, 22.2), o: V(4.62, y + .4, 21.25), t: 3.2, corta: true, ini: () => { H.banquinhoNara(true); som('item'); J.E.solta(a.set(4.6, y + .7, 21.3), 26, { cor: ['#ffd23f', '#fff', '#7fb0ff'], v: 3, up: 3, e: .22, f: 1, br: 1.6, T: 1 }); } }], () => { J.camFala(N.Filó); J.hud.dialogo(F.volta2, () => {
+        J.cena([{ p: V(-1, y + 2.2, 27), o: V(3.4, y + 32, -70), t: 4.6, corta: true, txt: 'Naquela noite, todo mundo dormiu cedo. Menos as letras.', ini: noite }], () => { J.camFala(N.Juca); J.hud.dialogo(F.volta3, () => { H.epil = null; N.Juca.parado = false; H.casa(); J.salvar(); J.hud.fim(H); }); }); }); }); }); });
   };
 }

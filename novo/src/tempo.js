@@ -49,7 +49,7 @@ export function criarTempo(J, M) {
     if (CAP > 1) T.ano = 1.25; // no recife e no sertão é sempre verão
     const h = J.heroi?.p, anda = !T.parado && !J.chefe?.ativo && (J.estado === 'jogo' || J.estado === 'fala' || J.estado === 'menu');
     if (anda) { const n = T.hora < 5.4 || T.hora > 19.4; T.hora += dt * 24 / DIA * (n ? 1.7 : .8) * (J.estado === 'menu' ? .6 : 1); if (T.hora >= 24) { T.hora -= 24; T.dia++; } if (J.estado !== 'menu') T.ano = (T.ano + dt / DIA / POR_ESTACAO) % 4; if ((T.resta -= dt) < 0 && T.livre && !J.desastre?.ativo) { const antes = T.clima; T.clima = sorteia(); T.resta = 55 + Math.random() * 75; if (['chuva', 'garoa', 'tempestade'].includes(antes) && !CLIMAS[T.clima].ch && T.hora > 7 && T.hora < 17.6) T.arco = 45; } }
-    // regiões com clima próprio: a Ilha da Friagem vive no inverno; a Ilha Quebra-Cuca, no verão
+    // regiões com clima próprio: a Ilha do Arrepio vive no inverno; a Ilha do Quebra-Quengo, no verão
     if (h) { const d = (l, a, b) => suave(a, b, Math.hypot(h.x - l[0], h.z - l[1])); T.friagem = d(LUGAR.natal, 42, 24); T.sertao = d(LUGAR.enigmas, 44, 26); }
     const f = T.ano % 1, e = T.estacao(), pr = (e + 1) % 4, w = suave(.86, 1, f); alvoE.fill(0); alvoE[e] = 1 - w; alvoE[pr] += w; const kE = ja ? 1 : Math.min(1, dt * .5); U.est.value.x += (alvoE[0] - U.est.value.x) * kE; U.est.value.y += (alvoE[1] - U.est.value.y) * kE; U.est.value.z += (alvoE[2] - U.est.value.z) * kE; U.est.value.w += (alvoE[3] - U.est.value.w) * kE;
     if (e !== ultE) { ultE = e; T.aoMudarEstacao?.(e); }

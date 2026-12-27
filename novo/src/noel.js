@@ -1,5 +1,5 @@
 // Ilha do Noel: a casa, a missão dos seis presentes, a roupa e o trenó voador (viagem entre as ilhas).
-// Quem entrega os seis presentes ganha a Roupa de Papai Noel; ela também se compra na barraca da Celeste.
+// Quem entrega os seis presentes ganha a Roupa de Papai Noel; ela também se compra na barraca da Filó.
 import * as THREE from 'three';
 import { altura } from './mapa.js';
 import { Lote } from './leveza.js';
@@ -11,10 +11,10 @@ import { som } from './som.js';
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), a = V(), FESTA = ['#e0353f', '#3f9f62', '#ffc62e', '#fff'];
 // paradas do trenó: nome, x, z, para onde ele olha
 const PARADAS = [['Ilha do Noel', -90.4, -71.5, 1.9], ['Praça', 9.5, 27.5, -2.4], ['Ilha dos Enigmas', 108.6, 8.2, 1.2], ['Ilhota', -105.2, 27.6, -1.2]];
-const ONDE = ['na Travessia dos Rolos', 'no alto da roda-gigante', 'no enigma da luz', 'no enigma da música', 'no enigma dos blocos', 'perto da Árvore do Céu'];
+const ONDE = ['na Travessia dos Rolos', 'no alto da roda-gigante', 'no enigma da luz', 'no enigma da música', 'no enigma dos blocos', 'perto da Dormideira'];
 const N = { // falas do Noel
-  oi: [['Noel', 'Ho, ho, ho! Uma visita! E eu achando que ninguém mais lembrava de mim.'], ['Noel', 'Eu me guio pelas estrelas. Quando o céu apagou, o trenó se perdeu e seis presentes caíram pelo mundo.'], ['Nara', 'Eu acho todos! Meu nome é...'], ['Noel', 'Nara. Eu sei. Seu nome apareceu na minha lista faz três noites, escrito em luz. Nunca tinha visto isso.'], ['Noel', 'Pega o trenó emprestado, ele leva você de ilha em ilha. E traz os meus presentes, que a recompensa é das boas!']],
-  fim: [['Noel', 'Os seis! Você salvou o Natal, menina!'], ['Noel', 'Esta roupa era para alguém que ajudasse sem perguntar o que ia ganhar. Serve certinho em você.'], ['Nara', 'Ficou quentinha! Obrigada, Noel.']],
+  oi: [['Noel', 'Ho, ho, ho! Uma visita! Entra, entra, que o frio não morde. Só belisca.'], ['Noel', 'Eu me guio pelas estrelas. Roubaram o céu, o trenó se perdeu, e seis presentes caíram pelo mundo.'], ['Nara', 'Mais um roubado! Eu sou detetive, seu Noel. Eu acho os seis.'], ['Noel', 'Eu sei quem você é, Nara. Está na minha lista. Dos bonzinhos, por pouco. Aquela vez da bicicleta...'], ['Nara', 'Aquilo foi INVESTIGAÇÃO!'], ['Noel', 'Pega o trenó emprestado, ele leva você de ilha em ilha. E traz os meus presentes, que a recompensa é das boas!']],
+  fim: [['Noel', 'Os seis! Você salvou o Natal, detetive!'], ['Noel', 'Esta roupa era para alguém que ajudasse sem perguntar o que ia ganhar. Serve certinho em você.'], ['Nara', 'Ficou quentinha! Obrigada, Noel.']],
 };
 export function criarNatal(J, H, { trav, enig, criar }) {
   const R = J.cenaRaiz, h = J.heroi, B = { L: [], conheceu: false, entregues: 0, feito: false, parada: 0, usar: [], tMimo: 90 };

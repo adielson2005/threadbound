@@ -75,10 +75,9 @@ def soma(*L):
     return o
 def efeito(q,y):
     if q=='Coro': return sala(soma((y,.8),(tom(y,-5),.8),(atrasa(tom(y,3.5),.035),.42),(atrasa(tom(y,-12),.02),.35)),1.5,.5)
-    if q=='Rainha Mariposa': return sala(soma((y,.95),(atrasa(tom(y,-7),.018),.55),(atrasa(tom(y,5),.03),.16)),1.1,.32)
+    if q=='Falena': return sala(soma((y,.95),(atrasa(tom(y,-7),.018),.55),(atrasa(tom(y,5),.03),.16)),1.1,.32)
     if q=='Voz do poço': return sala(sosfilt(butter(2,[260,2600],'bp',fs=SR,output='sos'),y)*1.2,1.8,.75,2600)
-    if q=='Voz do mar': return sala(soma((y,.9),(atrasa(y,.19),.25)),1.9,.6)
-    if q=='Lembrança': return sala(y,1.2,.28)
+    if q=='Folha': return sala(y,1.2,.28)
     return y
 def trata(j):
     f=j.get('f') or PF+j['k']+'.wav'; s=CA+j['k']; m=os.path.getmtime(f)
