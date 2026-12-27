@@ -4,9 +4,9 @@ Aventura 3D de plataforma e luta para celular, com sessões curtas. O que está 
 
 ## A história
 
-O roteiro inteiro, dos oito capítulos, está em [HISTORIA.md](HISTORIA.md). Em resumo: **Nara** tem doze anos e uma agência de detetive em **Beira-Céu**. Alguém rouba as estrelas do céu, e cada pista leva a um roubo maior.
+O roteiro inteiro, dos oito capítulos, está em [HISTORIA.md](HISTORIA.md). Em resumo: **Nara** tem doze anos e uma agência de detetive em **Beira-Céu**, uma cidade que flutua. Alguém rouba as estrelas do céu, e cada pista leva a um roubo maior.
 
-- **Parte I, "Quem Roubou a Noite?"** (este jogo): capítulos 1 a 4, em que Nara salva a própria cidade. O 1, o 2 e o 3 estão prontos.
+- **Parte I, "Quem Roubou a Noite?"** (este jogo): capítulos 1 a 4, em que Nara salva a própria cidade. Os quatro estão prontos, e a história fecha.
 - **Parte II, "Quem Roubou o Amanhã?"** (outro jogo, mesma base): capítulos 5 a 8, em que ela salva outros lugares.
 
 **Quem ficou sem quem** (cada morador do Recife é a metade que falta a alguém de Beira-Céu):
@@ -38,7 +38,7 @@ O roteiro inteiro, dos oito capítulos, está em [HISTORIA.md](HISTORIA.md). Em 
 | **Soneca** [demo] | A baleia de 29 m que leva Nara até o teatro | Azul, com cracas e coral nas costas |
 | **Dona Cota** [demo] | Capítulo 3, guarda o Livro de Registro; ensina a Tinta | Óculos azuis redondos, coque branco, vestido de renda |
 | **Firmino**, **Betânia** e **Tuca** [demo] | Os donos das três folhas. Antes: o Moço da Viola, a Moça do Pote e o Menino do Bode | Chapéu de palha e viola; coroa de flores e potes; chapéu de couro e o bode Farofa |
-| **Aurora, a Curadora** | Irmã da vó Filó; aparece no capítulo 4 | Luva branca, lupa igual à da Nara |
+| **Aurora, a Curadora** [demo] | Irmã da vó Filó; chefe do capítulo 4 e, depois, moradora de Beira-Céu | Luva branca, lupa igual à da Nara, casaco roxo |
 | **O Narrador** [demo, só a voz] | Conta a história e é o segredo da Parte II | Nunca aparece |
 
 Traço de desenho animado: contorno de tinta, cor chapada com sombra seca, cabeça grande, corpo fino e olhos enormes. O cenário usa o mesmo traço. Todos têm corpo inteiro animado e rosto vivo: piscam, seguem quem está perto com os olhos e mexem a boca ao falar. Nara se espreguiça, procura e dança quando fica parada, e festeja quando ganha algo.
@@ -54,7 +54,8 @@ Roupas de Nara [demo]: Detetive (a de sempre), Vestido Lilás, Chita Vermelha, O
 - **Medusa** e **Sussurro** [demo]: a medusa amarela dá choque em volta de si (a cor-de-rosa é mansa e serve de mola); o Sussurro é invisível e só leva golpe depois do Assobio.
 - **Falena** [demo]: chefe do capítulo 3. Mergulha, abre um leque de pó, solta redemoinhos e faz uma tempestade com um olho calmo no meio. Voa alto demais para a espada: quando está com fome, só desce se Nara riscar a Tinta na frente dela.
 - **Traça** e **Pé-de-vento** [demo]: a traça vira uma bola e sai rolando; o pé-de-vento é um redemoinho de chapéu, e quem abre a sombrinha em cima dele sobe junto. Os dois ficam tontos quando encostam na Tinta.
-- **Aurora**, chefe do capítulo 4, e os da Parte II: ver [HISTORIA.md](HISTORIA.md).
+- **Aurora** [demo]: chefe do capítulo 4. Luta com o que roubou: na primeira parte joga estrelas, na segunda se esconde na névoa entre cópias, na terceira escreve no ar com as letras. Não perde no golpe: a luta para quando Filó assobia.
+- Os da Parte II: ver [HISTORIA.md](HISTORIA.md).
 
 ## Como se joga [demo]
 
@@ -104,14 +105,14 @@ Uma ideia só: o caderno de detetive da Nara, escrito à caneta. Papel claro, ti
 | 1 | **A cidade sem noite** [demo] | Beira-Céu aberta, três pistas em qualquer ordem | Espada, sombrinha, laço | Vico |
 | 2 | **As vozes no fundo do mar** [demo] | Névoa que sobe e desce | Assobio: afasta a névoa | Coro Mudo |
 | 3 | **A cidade sem letras** [demo] | Dunas e redemoinhos | Tinta: ponte curta no ar | Falena |
-| 4 | **O Museu de Vidro** | A cidade inteira dentro de um pote | Os três poderes juntos | Aurora |
+| 4 | **O Museu de Vidro** [demo] | A hora muda o lugar | Ampulhetas, com os três poderes juntos | Aurora |
 | 5 a 8 | **Parte II** | Horas, cores, sonhos e o amanhã | Ver HISTORIA.md | |
 
 Cada fase apresenta uma ideia em lugar seguro, usa a ideia com risco, mistura com o que já se sabe e cobra tudo no chefe.
 
 ### Investigação [demo]
 
-`src/pistas.js` guarda tudo: as 17 pistas, os suspeitos e os lugares que dá para examinar. Cada caso tem três pistas da história, que aparecem de perto quando Nara pega a estrela, a voz ou a folha, e outras no cenário, com uma lupa em cima. No fim do caso alguém pergunta "quem foi?": errar risca o suspeito e rende uma piada, sem castigo. O **Caderno do Caso** (menu de pausa) mostra pistas, suspeitos e folhas soltas. Juntar tudo dá o feito "Olho de detetive".
+`src/pistas.js` guarda tudo: as 25 pistas, os suspeitos e os lugares que dá para examinar. Cada caso tem três pistas da história, que aparecem de perto quando Nara pega a estrela, a voz ou a folha, e outras no cenário, com uma lupa em cima. No fim do caso alguém pergunta "quem foi?": errar risca o suspeito e rende uma piada, sem castigo. O **Caderno do Caso** (menu de pausa) mostra pistas, suspeitos e folhas soltas. Juntar tudo dá o feito "Olho de detetive".
 
 ### Capítulo 1, passo a passo [demo]
 
@@ -163,7 +164,19 @@ Extras: 5 luas de ouro, baús, telhados e uma ilhota.
 
 **Depois do fim:** o sertão continua verde, a mariposinha vem toda noite até a lamparina de Cota, e o Trovão voa entre os três mundos.
 
-**Troca de capítulo** (`src/capitulo.js`): cada capítulo é um mundo separado. Trocar salva o jogo e recarrega a página já no outro mundo. Em Novo jogo dá para começar direto no capítulo 2 ou no 3. Para testar: `#cap2` ou `#cap3` no endereço.
+**Troca de capítulo** (`src/capitulo.js`): cada capítulo é um mundo separado. Trocar salva o jogo e recarrega a página já no outro mundo. Em Novo jogo dá para começar direto no capítulo 2, 3 ou 4. Para testar: `#cap2`, `#cap3` ou `#cap4` no endereço.
+
+### Capítulo 4, passo a passo [demo]
+
+1. **Em casa** (`src/epilogo.js`): contar as casas, investigar três terrenos vazios, ouvir a verdade da Filó e passar a noite no banquinho.
+2. **A cidade no pote:** o dia vai do amanhecer ao anoitecer e volta para o começo. Todo mundo repete a mesma frase, menos a Filó. A fuga é pela tampa, no Trovão.
+3. **O museu** (`src/museu.js`): as **ampulhetas** (`src/horas.js`) trocam a hora, e a hora troca o cenário. Escada que só existe de noite, jardim que só abre de dia.
+4. **Três salas, em qualquer ordem:** estrelas (sombrinha), vozes (assobio) e letras (tinta).
+5. **A sala do mesmo dia:** quatro pedestais, um para cada hora, pedem o que falta.
+6. **Sala da Cidade:** a luta com Aurora (`src/aurora.js`), em três partes.
+7. **O fim:** a volta de Beira-Céu, o banquinho, a pergunta do caso, os créditos e a sala do Narrador. Depois a cidade fica aberta, com Aurora morando nela.
+
+Para testar: `#cap4` no endereço.
 
 ### Ilhas extras [demo]
 
@@ -177,13 +190,13 @@ Opcionais, sem inimigos e sem relógio. Cair no mar só devolve Nara ao último 
 
 ## Beira-Céu, o mundo vivo [demo]
 
-A cidade se chama **Beira-Céu**. Lugares: Praça da Fofoca, Praia do Achado, Campo do Quique, Morro do Moinho Gago, Bosque dos Ipês, Clareira da Dormideira, Rio Resmungo, Cachoeira do Espirro, Lagoa da Lua, Píer do Anzol Torto, Ilhota do Balaio, Ilha do Arrepio (sempre com neve), Ilha do Quebra-Quengo e Ilha da Vidraça. O nome aparece na primeira visita e fica escrito no mapa.
+A cidade se chama **Beira-Céu** e flutua acima das nuvens (`src/flutua.js`): o mar acaba na beirada e cai em cachoeira, e em volta há ilhas soltas no ar. Quem cai volta para o último lugar firme. Lugares: Praça da Fofoca, Praia do Achado, Campo do Quique, Morro do Moinho Gago, Bosque dos Ipês, Clareira da Dormideira, Rio Resmungo, Cachoeira do Espirro, Lagoa da Lua, Píer do Anzol Torto, Ilhota do Balaio, Ilha do Arrepio (sempre com neve), Ilha do Quebra-Quengo e Ilha da Vidraça. O nome aparece na primeira visita e fica escrito no mapa.
 
-- **Tempo** (`src/tempo.js`): dia e noite, clima (sol, nublado, ventania, chuva, tempestade, neve) e as quatro estações. Cada estação muda a cor do chão e das copas, o que cai do céu e uma regra: no inverno a lagoa congela e escorrega; no outono o vento ajuda a planar. Depois do capítulo 1, a torre do relógio deixa escolher hora e estação.
+- **Tempo** (`src/tempo.js`): amanhecer, dia, anoitecer e noite, um dia inteiro a cada poucos minutos, clima (sol, nublado, ventania, chuva, tempestade, neve) e as quatro estações. Cada estação muda a cor do chão e das copas, o que cai do céu e uma regra: no inverno a lagoa congela e escorrega; no outono o vento ajuda a planar. Os bancos deixam sentar e esperar a hora passar. Depois do capítulo 1, a torre do relógio deixa escolher hora e estação.
 - **Água** (`src/agua.js`): ondas, espuma na beira, correnteza no rio, cachoeira, nadar e fôlego.
 - **Física** (`src/corpos.js`): caixotes, barris e destroços rodam no Jolt Physics (`vendor/jolt`, licença MIT). Se ele não carregar, uma conta simples assume.
 - **Catástrofes** (`src/catastrofes.js`): tempestade de raios, terremoto, onda gigante, Redemoinho do Saci, nevasca e chuva de estrelas. Todas avisam antes e dizem o que fazer.
-- **Loja** (`src/loja.js`, `src/visual.js`): 16 roupas, cabelos, chapéus, rastros, sombrinhas, espadas e melhorias. Só conchas do jogo; não há dinheiro de verdade.
+- **Loja** (`src/loja.js`, `src/visual.js`): abre no menu principal, com a Nara vestindo a roupa na hora. 16 roupas, cabelos, chapéus, rastros, sombrinhas, espadas e melhorias. Só conchas do jogo; não há dinheiro de verdade.
 - **Personagens**: ao terminar o capítulo 1 abre o criador, para editar Nara e os moradores ou criar até seis do zero. Quem é criado também passa a morar na cidade.
 - **Povo** (`src/povo.js`): cinco moradores que andam, conversam e se abrigam. Cada um tem uma opinião sobre quem foi.
 - **Extras** (`src/extras.js`): três pedidos por dia no mural, pesca em quatro lugares (12 peixes), 14 feitos, poço dos desejos, mapa grande com viagem entre cadernos acesos e modo foto com poses. No aplicativo (Android 10 ou mais novo) a foto vai para a galeria.
@@ -192,7 +205,7 @@ A cidade se chama **Beira-Céu**. Lugares: Praça da Fofoca, Praia do Achado, Ca
 ## Rumo do projeto
 
 1. **Agora:** testar a demo em celular real e ajustar controle, câmera e desempenho.
-2. **Capítulo 4**, que fecha a Parte I. Depois, a Parte II.
+2. **Parte II**, "Quem Roubou o Amanhã?".
 3. **Acabamento:** trilha gravada, conquistas e tamanho de texto.
 
 ## Mapa do código
@@ -201,15 +214,16 @@ A cidade se chama **Beira-Céu**. Lugares: Praça da Fofoca, Praia do Achado, Ca
 
 `pecas.js` monta cada personagem com peças soltas (`dados/pecas.bin`, esculpidas por `ferramentas/pecas.py`), e `ferramentas/leves.mjs` faz com o meshoptimizer a versão de cada um com um terço dos triângulos, usada nos gráficos leves e nos moradores.
 
-`ferramentas/modelos.py` esculpe o cenário do capítulo 1 e `recife.py` o do capítulo 2 e `sertao.py` o do capítulo 3 (todos usam `escultor.py`); o que sai deles fica em `esculturas/`, e `compacta.mjs` faz a versão que o jogo baixa, em `dados/`, `bonecos.py` esculpe os personagens no esqueleto, `gerar-apk.sh` monta o APK e `pagina-unica.js` junta tudo numa página só.
+`ferramentas/modelos.py` esculpe o cenário do capítulo 1 e `recife.py` o do capítulo 2 `sertao.py` o do capítulo 3 e `museu.py` o do capítulo 4 (todos usam `escultor.py`); o que sai deles fica em `esculturas/`, e `compacta.mjs` faz a versão que o jogo baixa, em `dados/`, `bonecos.py` esculpe os personagens no esqueleto, `gerar-apk.sh` monta o APK e `pagina-unica.js` junta tudo numa página só.
 
 ## Vozes
 
 Toda fala, grito e legenda tem voz (menos o bode Farofa, que só berra). As vozes são inventadas (nenhuma é de pessoa real) e gravadas antes, com o Qwen3-TTS (licença Apache 2.0), uma para cada personagem; o narrador é o mesmo do filme. O jogo não gera voz na hora.
 
-- **Pacotes:** `dados/voz1.mp3` a `voz3.mp3` (as frases emendadas, um por capítulo) e `dados/vozes.json`, que diz onde cada frase começa, quanto dura e o desenho da boca, 30 por segundo. `vozes.js` baixa o pacote do capítulo depois que o jogo abre; sem ele, volta o som de fala antigo.
+- **Pacotes:** `dados/voz1.mp3` a `voz4.mp3` (as frases emendadas, um por capítulo) e `dados/vozes.json`, que diz onde cada frase começa, quanto dura e o desenho da boca, 30 por segundo. `vozes.js` baixa o pacote do capítulo depois que o jogo abre; sem ele, volta o som de fala antigo.
 - **Boca:** `ferramentas/vozes/empacota.py` reconhece os sons de cada gravação (wav2vec2) e transforma em abertura e largura: "a" abre, "i" estica, "u" faz bico, "m", "b" e "p" fecham. O texto na tela anda no ritmo da voz.
 - **Mudou uma fala?** A chave da gravação é o personagem mais o texto exato. Texto novo fica sem voz até rodar de novo `grava.py` (só grava o que falta) e `empacota.py`. As vozes de referência estão em `ferramentas/vozes/`.
+- **Sotaque:** todas as vozes de referência foram escolhidas por um medidor que separa sotaque do Brasil e de Portugal, e cada fala gravada passa por ele; a que puxa para Portugal é gravada de novo.
 - **Esforços da Nara:** pulo, golpe, dor, tombo e subida têm 16 gravações curtas (chave `!pulo1`, `!golpe2`…), sorteadas por `esforco()` e nunca por cima de quem está falando.
 - Na página única as vozes não vão dentro do arquivo: `voz*.mp3` e `vozes.json` ficam ao lado dela.
 

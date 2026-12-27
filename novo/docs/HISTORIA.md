@@ -11,7 +11,7 @@ Os dois jogos usam a mesma base: a mesma Nara, os mesmos controles, o mesmo cade
 
 ## A ideia em três linhas
 
-Nara tem doze anos, uma lupa e uma agência de detetive na praça de Beira-Céu. Alguém está roubando o que uma cidade tem de mais bonito, uma coisa de cada vez, e guardando em potes de vidro. Quem rouba não é malvado: tem medo de que as coisas acabem.
+Nara tem doze anos, uma lupa e uma agência de detetive na praça de Beira-Céu, uma cidade que flutua acima das nuvens. São as estrelas que seguram a cidade lá em cima. Alguém está roubando o que uma cidade tem de mais bonito, uma coisa de cada vez, e guardando em potes de vidro. Quem rouba não é malvado: tem medo de que as coisas acabem.
 
 **Tema:** *dia bom não é de guardar. É de gastar.*
 
@@ -58,18 +58,19 @@ Nara tem doze anos, uma lupa e uma agência de detetive na praça de Beira-Céu.
 - A mariposa **Falena** comeu as palavras do Livro de Registro da Dona Cota, onde está escrita a história de todas as cidades.
 - **Pistas:** a senhora pediu uma música que não acabasse; pagou com moeda da cidade velha; perdeu um botão com o desenho da agência. **Extra:** uma âncora no meio do sertão.
 - **Acusação:** a Curadora é uma **ex-detetive**.
-- **Virada:** a última folha conta que a cidade velha foi levada pelo mar numa noite, e que lá moravam as irmãs detetives, **Filó e Aurora**. A encomenda nº 3 está em outra letra e assinada "Nar…".
+- **Virada:** a última folha conta que a cidade velha também flutuava, que caiu no mar numa noite de festa, e que lá moravam as irmãs detetives, **Filó e Aurora**. A encomenda nº 3 está em outra letra e assinada "Nar…".
 - **Puxa o próximo:** pelo poço, Vico avisa que está preso e que ela monta uma sala do tamanho de uma cidade. Dona Cota: "conte as casas".
 
-### Capítulo 4. O Museu de Vidro [plano]
-**Lugar:** o museu no fundo do mar. **Roubado:** Beira-Céu inteira (Acervo nº 4).
-- Nara volta e conta as casas: falta uma a cada noite. Na última, a cidade amanhece dentro de um pote, com todo mundo feliz, repetindo o mesmo dia.
-- Filó conta a verdade: na noite em que o mar levou a cidade velha, as duas irmãs tiveram de escolher o que salvar. Aurora nunca se perdoou.
-- **Fases:** as salas do acervo (cada uma lembra um capítulo), a sala que repete o mesmo dia, a cidade em miniatura vista por fora.
-- **Poderes juntos:** sombrinha, assobio e tinta, os três na mesma travessia.
+### Capítulo 4. O Museu de Vidro [feito]
+**Lugar:** Beira-Céu e o museu no fundo do mar. **Roubado:** Beira-Céu inteira (Acervo nº 4).
+- **A volta para casa:** Nara conta as casas e faltam três. No lugar de cada uma há uma marca redonda de vidro; na última, a etiqueta "Beira-Céu, inteira".
+- **A verdade:** a cidade velha também flutuava, e as irmãs cuidavam dela. Numa noite de festa as estrelas cansaram, e ela caiu. Deu tempo de tirar todo mundo, e mais nada. Filó fez uma cidade nova; Aurora mergulhou atrás da velha e nunca mais subiu.
+- **O pote:** Nara e Filó passam a noite no banquinho. De manhã o céu tem uma janela refletida: a cidade está dentro de um pote, e o dia se repete com todo mundo feliz. Só Filó percebeu. As duas saem no Trovão pelo furo de estrela da tampa.
+- **O museu, com tempo e espaço:** quatro ampulhetas mudam a hora (amanhecer, dia, anoitecer, noite), e cada hora muda o lugar: escadas, portas e jardins só existem na hora certa. Três salas guardam as estrelas, as vozes e as letras, cada uma aberta com um poder de um capítulo.
+- **A sala do mesmo dia:** um dia perfeito, copiado e sem erro. Nara conserta o que falta em cada hora, e o dia finalmente anda.
 - **Chefe:** Aurora, que luta com as coisas roubadas: estrelas, névoa e letras. O fim não é um golpe: Filó dá o assobio de duas notas, e a irmã responde.
-- **Fim da Parte I:** tudo volta para o lugar, e a estrela que faltava tapa o buraco do céu. No banquinho, Filó escreve de novo o nome raspado: Aurora.
-- **Gancho:** Aurora jura que nunca escreveu a encomenda nº 3. No fundo do museu, uma sala que não é dela: uma poltrona ainda quente e um livro aberto, com a tinta fresca: *"Era uma vez uma detetive chamada Nara…"*
+- **Epílogo:** o pote se abre e Beira-Céu sobe do fundo do mar. Vico pendura a estrela que faltava, um pouco torta. No banquinho, Filó escreve de novo o nome raspado: Aurora. Juca pergunta quem roubou a noite, e o jogador responde. *"Uma pessoa com medo de que ela acabasse."* Depois a cidade gasta o dia, e os créditos sobem enquanto anoitece e amanhece.
+- **Gancho:** Aurora jura que nunca escreveu a encomenda nº 3. Depois do "Fim.", uma sala escura: uma poltrona ainda quente e uma caneta que escreve sozinha, *"Era uma vez uma detetive chamada Nara…"*
 
 ## Parte II: Quem Roubou o Amanhã?
 
@@ -91,7 +92,8 @@ A agência cresce: Nara, Juca, Vico e as duas irmãs. Os casos agora vêm de lon
 
 - Capítulo 1: "E faltava um banquinho. Eu contei." e "O caso mal tinha começado. Ainda bem. Eu detesto quando acaba."
 - Capítulo 3: "O sertão bebeu tudo e ficou verde. Eu adoro esta parte."
-- Três folhas soltas de um livro, escondidas uma em cada capítulo, narram o que Nara está fazendo naquela hora.
+- Capítulo 4: "Do lado de fora do pote, eles voltaram ao tamanho certo. Eu não sei explicar. Eu só conto."
+- Folhas soltas de um livro, escondidas uma em cada capítulo, narram o que Nara está fazendo naquela hora.
 - No filme do começo ele escreve o nome do culpado no caderno e risca: "Eu sei. Mas não conto, porque estraga."
 
 ## O que liga um capítulo ao outro
@@ -108,4 +110,4 @@ A agência cresce: Nara, Juca, Vico e as duas irmãs. Os casos agora vêm de lon
 
 ## O caderno [feito]
 
-Cada caso tem três pistas da história e outras escondidas no cenário, marcadas por uma lupa. O Caderno do Caso (no menu de pausa) guarda pistas, suspeitos riscados e as folhas soltas. São 17 pistas nos capítulos 1 a 3; juntar todas dá a conquista "Olho de detetive". A tabela está em `src/pistas.js`.
+Cada caso tem três pistas da história e outras escondidas no cenário, marcadas por uma lupa. O Caderno do Caso (no menu de pausa) guarda pistas, suspeitos riscados e as folhas soltas. São 25 pistas nos capítulos 1 a 4; juntar todas dá a conquista "Olho de detetive". A tabela está em `src/pistas.js`.
