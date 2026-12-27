@@ -36,7 +36,7 @@ const CENA = {
     { id: 'folha3', x: 104.6, z: 3.4, tipo: 'folha', texto: 'Falta um capítulo só. Eu podia parar aqui.', falas: [['Nara', 'Terceira folha. Vamos ver o que você sabe desta vez.'], ['Folha', '"Falta um capítulo só. Eu podia parar aqui. Assim ela não ia embora nunca."'], ['Nara', 'Que jeito de falar é esse? Eu CONHEÇO esse jeito de falar.']] },
   ],
   4: [
-    { id: 'quadro', x: -9.4, z: -68.6, tipo: 'quadro', falas: [['Nara', 'Um retrato. Duas moças de lupa na mão, um banquinho no meio e a cidade velha voando lá atrás.'], ['Nara', 'Atrás está escrito: "Filó e Aurora. Nenhum caso sem solução."']] },
+    { id: 'quadro', x: -7.4, z: -71.8, tipo: 'quadro', falas: [['Nara', 'Um retrato. Duas moças de lupa na mão, um banquinho no meio e a cidade velha voando lá atrás.'], ['Nara', 'Atrás está escrito: "Filó e Aurora. Nenhum caso sem solução."']] },
     { id: 'recibo', x: -6.2, z: -84.6, tipo: 'recibo', texto: 'Um pacote de letras. É um presente. Não precisa agradecer.', falas: [['Nara', 'Um recibo. "Um pacote de letras. É um presente. Não precisa agradecer."'], ['Nara', 'Presente de quem? A assinatura borrou. Que conveniente.']] },
     { id: 'folha4', x: 36.6, z: -88.4, tipo: 'folha', texto: 'Ela chegou ao fim. Eu detesto quando acaba.', falas: [['Nara', 'Uma poltrona, um livro aberto e mais uma folha. A tinta ainda está molhada.'], ['Folha', '"Ela chegou ao fim. Eu detesto quando acaba."'], ['Nara', 'Alguém estava sentado aqui AGORA.']] },
   ],
