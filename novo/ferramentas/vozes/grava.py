@@ -8,9 +8,9 @@ def chave(q,t):
     s=''; n=x
     while n: n,r=divmod(n,36); s='0123456789abcdefghijklmnopqrstuvwxyz'[r]+s
     return s or '0'
-NOMES={'nara','vico','filó','aurora','juca','anselmo','noronha','abelardo','falena','soneca','betânia','firmino','tuca','recife','beira','céu'}
+NOMES={'nara','vico','filó','aurora','juca','anselmo','noronha','abelardo','falena','soneca','betânia','firmino','tuca','recife','beira','bêira','céu'}
 def fala(t):
-    t=t.replace('"','').replace('nº','número').replace('Lá, lá, LÁ!','Lá, lá, lá!').replace('Fir... mi... FIRMINO!','Fir, mi... Firmino!').replace('Be... tâ... nia. BETÂNIA!','Be, tâ, nia... Betânia!').replace('Tu... ca. TUCA!','Tu, ca... Tuca!').replace('Tum, tum... ai,','Tum, tum! Ai,').replace('Tim, tim, tim.','Tim, tim, tim!').replace('N, A, R... Nara.','Ene, á, erre... Nara.').replace('N. A. R.','Ene. Á. Erre.').replace('Nar... NARA!','Nar... Nara!').replace('Fiu, fiu.','Fíu, fíu.').replace('Béééé.','Bééé.').strip(' ')
+    t=t.replace('Beira','Bêira').replace('"','').replace('nº','número').replace('Lá, lá, LÁ!','Lá, lá, lá!').replace('Fir... mi... FIRMINO!','Fir, mi... Firmino!').replace('Be... tâ... nia. BETÂNIA!','Be, tâ, nia... Betânia!').replace('Tu... ca. TUCA!','Tu, ca... Tuca!').replace('Tum, tum... ai,','Tum, tum! Ai,').replace('Tim, tim, tim.','Tim, tim, tim!').replace('N, A, R... Nara.','Ene, á, erre... Nara.').replace('N. A. R.','Ene. Á. Erre.').replace('Nar... NARA!','Nar... Nara!').replace('Fiu, fiu.','Fíu, fíu.').replace('Béééé.','Bééé.').strip(' ')
     t=t if t[-1:] in '.!?' else t+'.'
     def baixa(m):
         w=m[0]; l=w.lower(); return l.capitalize() if l in NOMES else l
@@ -38,6 +38,6 @@ if __name__=='__main__':
     n=int(A.get('lote','24')); t0=time.time(); i=0
     while i<len(J):
         b=J[i:i+max(1,min(n,int(3600/max(12,len(J[i]['f'])))))]; i+=len(b); torch.manual_seed(sem*1000+i); REF[:]=[len(voz(j['q']).ref_code) for j in b]
-        w,sr=m.generate_voice_clone(text=[j['f'] for j in b],language=['Portuguese']*len(b),voice_clone_prompt=[voz(j['q']) for j in b],max_new_tokens=int(max(len(j['f']) for j in b)/13*12.5*1.7+28))
+        w,sr=m.generate_voice_clone(text=[j['f'] for j in b],language=['Auto']*len(b),voice_clone_prompt=[voz(j['q']) for j in b],max_new_tokens=int(max(len(j['f']) for j in b)/13*12.5*1.7+28))
         for j,x in zip(b,w): sf.write(OUT+j['k']+'.wav',x,sr)
         print(i,'/',len(J),'%.0f min'%((time.time()-t0)/60),flush=True)
