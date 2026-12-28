@@ -1,5 +1,5 @@
-# grava.py [falas.json] [saida/] [so=quem1,quem2] [sem=n] [chaves=lista.json] — grava as falas que faltam, cada uma com a voz do
-# personagem (elenco.json e refs/). Usa o Qwen3-TTS 1.7B Base (Apache 2.0): MODELO=<pasta> python3 grava.py …
+# grava.py [falas.json] [saida/] [so=quem1,quem2] [sem=n] [chaves=lista.json] [som=1] — grava as falas que faltam, cada uma com a voz do
+# personagem (elenco.json e refs/). `som=1` escreve a fala como o brasileiro diz ("di noiti"), para as que teimam em sair com sotaque de Portugal. Usa o Qwen3-TTS 1.7B Base (Apache 2.0): MODELO=<pasta> python3 grava.py …
 import torch,time,sys,json,re,os,numpy as np,soundfile as sf
 AQUI=os.path.dirname(os.path.abspath(__file__)); L_=[a for a in sys.argv[1:] if '=' not in a]; A=dict(a.split('=') for a in sys.argv[1:] if '=' in a); OUT=(L_[1] if len(L_)>1 else 'falas').rstrip('/')+'/'
 def chave(q,t):
@@ -17,10 +17,12 @@ def fala(t):
     n=sum(c.isupper() for c in t); m=sum(c.islower() for c in t)
     t=re.sub(r"\b[A-ZÁÉÍÓÚÂÊÔÃÕÇ]{2,}\b",baixa,t) if n<=m else re.sub(r'\w+',baixa,t)
     return re.sub(r'(^|(?<!\.\.)[.!?] )(\w)',lambda k:k[1]+k[2].upper(),t)
+def som(t): # "de noite" vira "di noiti"; o texto da tela não muda
+    t=re.sub(r'(?i)ei',lambda m:('Êi' if m[0][0]=='E' else 'êi'),t); return re.sub(r'\bDe\b','Di',re.sub(r'\bde\b','di',re.sub(r'(?<=\w[td])e(s?)\b',r'i\1',t)))
 if __name__=='__main__':
     E=json.load(open(AQUI+'/elenco.json')); sem=int(A.get('sem','1')); os.makedirs(OUT,exist_ok=True); so=A.get('so'); ch=set(json.load(open(A['chaves']))) if 'chaves' in A else None
     J=[j for j in json.load(open(L_[0] if L_ else 'falas.json')) if j['q'] in E['quem'] and (not so or j['q'] in so.split(','))]
-    for j in J: j['k']=chave(j['q'],j['t']); j['f']=fala(j['t'])
+    for j in J: j['k']=chave(j['q'],j['t']); j['f']=(som if 'som' in A else str)(fala(j['t']))
     J=list({j['k']:j for j in J if (j['k'] in ch if ch else not os.path.exists(OUT+j['k']+'.wav'))}.values()); J.sort(key=lambda j:-len(j['f'])); print(len(J),'falas',flush=True)
     from qwen_tts import Qwen3TTSModel
     torch.set_num_threads(int(os.environ.get('NT','4'))); torch.set_grad_enabled(False); m=Qwen3TTSModel.from_pretrained(os.environ['MODELO'],device_map='cpu',dtype=torch.bfloat16,attn_implementation='sdpa'); C={}; REF=[]

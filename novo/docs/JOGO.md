@@ -223,7 +223,7 @@ Toda fala, grito e legenda tem voz (menos o bode Farofa, que só berra). As voze
 - **Pacotes:** `dados/voz1.mp3` a `voz4.mp3` (as frases emendadas, um por capítulo) e `dados/vozes.json`, que diz onde cada frase começa, quanto dura e o desenho da boca, 30 por segundo. `vozes.js` baixa o pacote do capítulo depois que o jogo abre; sem ele, volta o som de fala antigo.
 - **Boca:** `ferramentas/vozes/empacota.py` reconhece os sons de cada gravação (wav2vec2) e transforma em abertura e largura: "a" abre, "i" estica, "u" faz bico, "m", "b" e "p" fecham. O texto na tela anda no ritmo da voz.
 - **Mudou uma fala?** A chave da gravação é o personagem mais o texto exato. Texto novo fica sem voz até rodar de novo `grava.py` (só grava o que falta) e `empacota.py`. As vozes de referência estão em `ferramentas/vozes/`.
-- **Sotaque:** todas as vozes de referência foram escolhidas por um medidor que separa sotaque do Brasil e de Portugal, e cada fala gravada passa por ele; a que puxa para Portugal é gravada de novo.
+- **Sotaque:** todas as vozes de referência foram escolhidas por um medidor que separa sotaque do Brasil e de Portugal, e cada fala gravada passa por ele; a que puxa para Portugal é gravada de novo. O modelo recebe o idioma como `Auto` (pedindo "Portuguese" ele vai para o sotaque de Lisboa), e as falas teimosas são gravadas com `som=1`, que escreve como o brasileiro fala.
 - **Esforços da Nara:** pulo, golpe, dor, tombo e subida têm 16 gravações curtas (chave `!pulo1`, `!golpe2`…), sorteadas por `esforco()` e nunca por cima de quem está falando.
 - Na página única as vozes não vão dentro do arquivo: `voz*.mp3` e `vozes.json` ficam ao lado dela.
 
