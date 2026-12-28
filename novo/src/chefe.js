@@ -12,7 +12,7 @@ import { solidoBoneco } from './casca.js';
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), a = V(), b = V();
 export function criarChefe(J) {
   const P = J.ravi, [cx, cz] = LUGAR.arena, base = 6; J.cenaRaiz.add(P.raiz); P.raiz.visible = false;
-  const tes = P.prender(bonecoTinta('foice'), 'RightHand', [0, .08, .03], [Math.PI / 2, 0, 0], 1.15); new Lenco(J.cenaRaiz, P, '#b3123b', 9, .16, .2, 2); P.lenco.fitas.forEach(f => f.m.visible = false);
+  const tes = P.prender(bonecoTinta('foice'), 'RightHand', [0, .08, .03], [Math.PI / 2, 0, 0], 1.15); new Lenco(J.cenaRaiz, P, '#b3123b', 9, .16, .2, 2); P.lenco.fitas.forEach(f => f.m.visible = false); P.foice = tes;
   const trono = boneco('trono'); trono.position.set(cx, base - .1, cz - 11); J.cenaRaiz.add(trono); solidoBoneco(trono); cilindro(cx, cz - 11, 3.0, base - 1, base + .6, { fina: true }); cilindro(cx, cz - 11, 2.0, base, base + 4.4, { fina: true });
   const e = { p: V(cx, base, cz - 6), v: V(), yaw: 0, vida: 30, max: 30, r: .7, alt: 2.2, alvo: false, ativo: false, fase: 1, est: 'espera', t: 0, flash: 0, chefe: true, combo: 0, P, puxado: false };
   const vai = (s, o = {}) => { e.est = s; e.t = 0; Object.assign(e, { f: {} }, o); };

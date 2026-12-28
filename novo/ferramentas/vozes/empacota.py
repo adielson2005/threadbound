@@ -1,4 +1,4 @@
-# empacota.py [falas.json] [pasta das falas/] [seco] — limpa, trata e junta as falas em dados/voz1..3.mp3 + vozes.json, já com o desenho da boca.
+# empacota.py [falas.json] [pasta das falas/] [seco] — limpa, trata e junta as falas em dados/voz1..4.mp3 + vozes.json, já com o desenho da boca.
 # A pasta tem um <chave>.wav por fala e, em esf/, os esforços da Nara (pulo1.wav, golpe2.wav…). A boca vem do wav2vec2-lv-60-espeak-cv-ft: FONEMAS=<pasta do modelo>
 import sys,json,os,re,subprocess,numpy as np,soundfile as sf,librosa,torch
 from scipy.signal import butter,sosfilt,fftconvolve
@@ -77,7 +77,7 @@ def efeito(q,y):
     if q=='Coro': return sala(soma((y,.8),(tom(y,-5),.8),(atrasa(tom(y,3.5),.035),.42),(atrasa(tom(y,-12),.02),.35)),1.5,.5)
     if q=='Falena': return sala(soma((y,.95),(atrasa(tom(y,-7),.018),.55),(atrasa(tom(y,5),.03),.16)),1.1,.32)
     if q=='Voz do poço': return sala(sosfilt(butter(2,[260,2600],'bp',fs=SR,output='sos'),y)*1.2,1.8,.75,2600)
-    if q=='Folha': return sala(y,1.2,.28)
+    if q in ('Folha','Etiqueta'): return sala(y,1.2,.28)
     return y
 def trata(j):
     f=j.get('f') or PF+j['k']+'.wav'; s=CA+j['k']; m=os.path.getmtime(f)
@@ -86,13 +86,13 @@ def trata(j):
     if len(z)>len(y): b+=chr(48+2)*int((len(z)-len(y))/SR*30)
     sf.write(s+'.wav',z.astype('float32'),SR); subprocess.run(['ffmpeg','-v','error','-y','-i',s+'.wav','-c:a','libmp3lame','-b:a','48k','-ac','1',s+'.mp3'],check=True); o={'d':round(len(z)/SR,2),'b':b}; json.dump(o,open(s+'.json','w')); return o
 if __name__=='__main__':
-    J=json.load(open(A[0] if A else 'falas.json')); J.sort(key=lambda j:0 if j['de'].split()[0] in('historia','recife','sertao') else 1); ix={}; tot=0; falta=0
-    for cap in (1,2,3):
+    J=json.load(open(A[0] if A else 'falas.json')); J.sort(key=lambda j:0 if j['de'].split()[0] in('historia','recife','sertao','museu') else 1); ix={}; tot=0; falta=0
+    for cap in (1,2,3,4):
         f={}; bin=b''
         for w in sorted(os.listdir(PF+'esf')) if os.path.isdir(PF+'esf') else []: # os esforços vão em todos os capítulos, na frente
             j={'q':'Nara','t':'!'+w[:-4],'f':PF+'esf/'+w}; j['k']=chave(j['q'],j['t']); o=trata(j); d=open(CA+j['k']+'.mp3','rb').read(); f[j['k']]=[len(bin),len(d),o['d'],o['b']]; bin+=d
         for j in J:
-            if (j['cap'] or 1)!=cap: continue
+            if j['cap'] not in (0,cap): continue # capítulo 0: fala que serve em qualquer lugar
             j['k']=chave(j['q'],j['t'])
             if j['k'] in f: continue
             if not os.path.exists(PF+j['k']+'.wav'): falta+=1; continue

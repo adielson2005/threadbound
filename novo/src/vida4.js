@@ -1,0 +1,22 @@
+// Lá fora do vidro o mar continua: cardumes dando a volta na redoma, águas-vivas subindo e, de vez em quando, a Soneca.
+import * as THREE from 'three';
+import { REDOMA } from './solo4.js';
+import { bonecoTinta } from './modelos.js';
+import { materialPano, U, ligaTempo, GLSL_TEMPO } from './materiais.js';
+import { arredores } from './arredores.js';
+import { som } from './som.js';
+const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), a = V(), b = V();
+export function criarVida4(J, H) {
+  const R = J.cenaRaiz, W = { usar: [], trocarEpoca() { }, sino() { } }, { soar, nomear } = arredores(J, W, []), [cx, cz, RR] = REDOMA;
+  // --- cardumes: um desenho só, e quem nada é a placa de vídeo ---
+  const peixe = (() => { const P = [], I = [], anel = [[-.5, .02, .05], [-.32, .10, .24], [0, .15, .34], [.3, .11, .25], [.52, .03, .08]], n = 8; anel.forEach(([z, l, h]) => { for (let i = 0; i < n; i++) { const w = i / n * 6.283; P.push(Math.cos(w) * l, Math.sin(w) * h, -z); } }); for (let k = 0; k < anel.length - 1; k++) for (let i = 0; i < n; i++) { const p = k * n + i, q = k * n + (i + 1) % n; I.push(p, p + n, q, q, p + n, q + n); } const o = P.length / 3; P.push(0, 0, -.48, 0, .3, -.86, 0, -.26, -.84); I.push(o, o + 1, o + 2); const g = new THREE.InstancedBufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setIndex(I); return g; })();
+  const N = J.S.nivel.pos ? 260 : 130, D = new Float32Array(N * 4), C = new Float32Array(N * 3), cores = ['#ff9a5a', '#ffd257', '#7fd8e8', '#ff8fb8', '#b7c8ff'].map(c => new THREE.Color(c)), BANDO = [[26, 34, .030, 0], [44, 22, -.022, 2.1], [18, 14, .036, 4.2], [60, 40, -.018, 1.2]];
+  for (let i = 0; i < N; i++) { const k = i % BANDO.length, [y, , , f] = BANDO[k], s = Math.random() * 2 - 1; D.set([f + s * Math.abs(s) * .34, y + (Math.random() - .5) * 9, RR + 7 + Math.random() * 13, k], i * 4); const c = cores[(k + (Math.random() < .15 ? 1 : 0)) % cores.length]; C.set([c.r, c.g, c.b], i * 3); } peixe.setAttribute('aD', new THREE.InstancedBufferAttribute(D, 4)); peixe.setAttribute('aC', new THREE.InstancedBufferAttribute(C, 3)); peixe.instanceCount = N;
+  const m = new THREE.ShaderMaterial({ side: THREE.DoubleSide, uniforms: ligaTempo({ t: U.tempo, uSol: U.sol, uAgua: U.meio }), vertexShader: `attribute vec4 aD; attribute vec3 aC; varying vec3 vC,vN; uniform float t; void main(){ float k=aD.w, v=k<.5?.030:k<1.5?-.022:k<2.5?.036:-.018; float w=aD.x+t*v+sin(t*.4+aD.y)*.02, s=sign(v); vec3 p=position*2.6; float o=sin(t*9.+aD.x*40.-position.z*4.); p.x+=o*(.5-position.z)*.32; vec3 c=vec3(${cx.toFixed(1)}+sin(w)*aD.z,aD.y+sin(t*.7+aD.x*9.)*1.4,${cz.toFixed(1)}+cos(w)*aD.z); vec3 f=vec3(cos(w)*s,0.,-sin(w)*s), l=vec3(f.z,0.,-f.x); vN=normalize(l*position.x*3.+vec3(0.,position.y*2.,0.)); vC=aC; gl_Position=projectionMatrix*viewMatrix*vec4(c+l*p.x+vec3(0.,p.y,0.)+f*p.z,1.); }`, fragmentShader: `varying vec3 vC,vN; uniform vec3 uSol,uAgua; ${GLSL_TEMPO} void main(){ float d=step(.05,dot(normalize(vN),uSol))*.45+.62; vec3 c=vC*d*(.35+.65*uLuz); gl_FragColor=vec4(mix(c,uAgua,.42),1.);\n#include <tonemapping_fragment>\n#include <colorspace_fragment>\n}` }), o = new THREE.Mesh(peixe, m); o.frustumCulled = false; R.add(o);
+  // --- a Soneca passa devagar, encosta o olho no vidro e vai embora ---
+  const mB = materialPano({ cel: true }), g = bonecoTinta('baleia', mB); g.scale.setScalar(1.5); g.visible = false; g.rotation.order = 'YXZ'; R.add(g); let k = -1, espera = 26, lado = 1;
+  W.passar = () => { if (k < 0) espera = 0; };
+  W.passo = (dt, t) => { soar(dt); if (J.estado === 'jogo') nomear(dt); if (J.estado === 'pausa') return;
+    if (k < 0) { if ((espera -= dt) < 0) { k = 0; lado = -lado; g.visible = true; som('baleia', null, .5); } } else { k += dt / 46; const f = q => a.set(cx + Math.sin(q) * (RR + 26), 34 + Math.sin(q * 2) * 8, cz + Math.cos(q) * (RR + 26)), w = 3.14 + lado * (k - .5) * 2.6; b.copy(f(w + lado * .02)); f(w); g.position.copy(a); g.lookAt(b); g.rotation.z += Math.sin(t * .5) * .08; const p = g.pecas; if (p.rabo) p.rabo.rotation.x = Math.sin(t * 1.3) * .22; if (p.asaE) { p.asaE.rotation.z = Math.sin(t * .9) * .25; p.asaD.rotation.z = -p.asaE.rotation.z; } if (k > 1) { k = -1; espera = 40 + Math.random() * 50; g.visible = false; } } };
+  W.guardar = () => ({ lug: [...W.conhecidos] }); W.carregar = s => { W.conhecidos = new Set(s?.lug || []); }; return W;
+}
