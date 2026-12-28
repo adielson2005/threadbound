@@ -11,7 +11,7 @@ export const U = { tempo: { value: 0 }, sol: { value: new THREE.Vector3(.45, .62
   nv: { value: new THREE.Vector4(-3, .3, 0, 0) }, nvL: { value: Array.from({ length: 5 }, () => new THREE.Vector4(0, 0, 0, 0)) }, nvC: { value: new THREE.Color('#d6d3f2') },
   verde: { value: 0 },
   // sombra: x = largura da borda, y = liga o mapa de longe; chão: foto do terreno vista de cima (cor da luz que volta dele), onde ela está e a força
-  somb: { value: new THREE.Vector4(1, 0, 0, 0) }, chao: { value: null }, chaoM: { value: new THREE.Vector4(0, 0, 100, 0) }, alt: { value: null } }; // o sertão antes (0) e depois (1) da chuva
+  somb: { value: new THREE.Vector4(1, 0, 0, 0) }, sombT: { value: null }, sombL: { value: null }, chao: { value: null }, chaoM: { value: new THREE.Vector4(0, 0, 100, 0) }, alt: { value: null } }; // o sertão antes (0) e depois (1) da chuva
 const RECIFE = CAP === 2;
 // quanto do caminho do olhar passa por dentro da névoa, descontando as bolhas de ar limpo
 export const GLSL_NEVOA = !RECIFE ? '' : `
@@ -35,7 +35,7 @@ export const GLSL_TEMPO = `
  float lgN(vec2 p){ return length(p-${p2(LUGAR.natal)}); } float lgE(vec2 p){ return length(p-${p2(LUGAR.enigmas)}); }
  vec4 estacao(vec2 p){ vec4 e=mix(uEstac,vec4(0.,0.,0.,1.),smoothstep(34.,24.,lgN(p))); return mix(e,vec4(0.,1.,0.,0.),smoothstep(34.,24.,lgE(p))); }
  float neve(vec2 p,float r){ float g=uNeve*smoothstep(24.,34.,lgE(p)); return max(smoothstep(25.,22.5,lgN(p)+(r-.5)*7.),smoothstep(r,r+.2,g*1.22)); }
- vec3 lampioes(vec3 p,vec3 n){ vec3 s=vec3(0.); for(int i=0;i<5;i++){ vec4 l=uLamp[i]; if(l.w<.01) continue; vec3 d=l.xyz-p; float q=dot(d,d); s+=l.w*exp(-q*.028)*(.35+.65*max(dot(n,d)/sqrt(q+.01),0.)); } return s*vec3(1.,.66,.3)*2.3; }
+ vec3 lampioes(vec3 p,vec3 n){ vec3 s=vec3(0.); if(uLamp[0].w+uLamp[1].w+uLamp[2].w+uLamp[3].w+uLamp[4].w<.01) return s; for(int i=0;i<5;i++){ vec4 l=uLamp[i]; if(l.w<.01) continue; vec3 d=l.xyz-p; float q=dot(d,d); s+=l.w*exp(-q*.028)*(.35+.65*max(dot(n,d)/sqrt(q+.01),0.)); } return s*vec3(1.,.66,.3)*2.3; }
 #endif
 `;
 export const ligaTempo = u => Object.assign(u, { uEstac: U.est, uNeve: U.neve, uMolhado: U.molhado, uNoite: U.noite, uVerde: U.verde, uLuz: U.luz, uLamp: U.lamp });
@@ -50,18 +50,23 @@ C.lights_lambert_pars_fragment = C.lights_lambert_pars_fragment.replace('float d
 #endif`);
 // sombra em dois mapas: o de perto é nítido e anda com a heroína; o de longe cobre o resto da ilha e quase nunca é refeito.
 // Na beirada a sombra passa por um tom quente, como luz de verdade atravessando a borda das coisas.
-C.shadowmap_pars_fragment = C.shadowmap_pars_fragment.replace(/#endif\s*$/, `
+// A comparação de profundidade é feita pela placa de vídeo (sampler2DShadow), que já lê 4 pontos de cada vez: 4 leituras
+// dão a mesma conta que antes gastava 16. Com o mapa grande (uSomb.x menor que 1) são 9, para a borda continuar macia.
+C.shadowmask_pars_fragment = '';
+C.shadowmap_pars_fragment = C.shadowmap_pars_fragment.replace(/uniform sampler2D directionalShadowMap\[ NUM_DIR_LIGHT_SHADOWS \];/, 'uniform highp sampler2DShadow tSomb,tSombL;').replace(/#endif\s*$/, `
  uniform vec4 uSomb;
- float sombraSuave(sampler2D m,vec2 tam,vec3 c){ vec2 t=vec2(1.)/tam, uv=c.xy, f=fract(uv*tam+.5); uv-=f*t; float a=0.; vec4 wx=vec4(1.-f.x,1.,1.,f.x), wy=vec4(1.-f.y,1.,1.,f.y); for(int j=0;j<4;j++) for(int i=0;i<4;i++) a+=wx[i]*wy[j]*texture2DCompare(m,uv+vec2(float(i)-1.,float(j)-1.)*t,c.z); return a/9.; }
- float sombraRala(sampler2D m,vec2 tam,vec3 c){ vec2 t=vec2(1.)/tam, uv=c.xy, f=fract(uv*tam+.5); uv-=f*t; return mix(mix(texture2DCompare(m,uv,c.z),texture2DCompare(m,uv+vec2(t.x,0.),c.z),f.x),mix(texture2DCompare(m,uv+vec2(0.,t.y),c.z),texture2DCompare(m,uv+t,c.z),f.x),f.y); }
+ float sombraSuave(highp sampler2DShadow m,vec2 tam,vec3 c){ vec2 t=vec2(1.)/tam, uv=c.xy, f=fract(uv*tam+.5); uv-=f*t;
+  if(uSomb.x>.75){ vec2 a=2.-f, b=1.+f, pa=(1./a-1.)*t, pb=(1.+f/b)*t; return (texture(m,vec3(uv+pa,c.z))*a.x*a.y+texture(m,vec3(uv+vec2(pb.x,pa.y),c.z))*b.x*a.y+texture(m,vec3(uv+vec2(pa.x,pb.y),c.z))*a.x*b.y+texture(m,vec3(uv+pb,c.z))*b.x*b.y)/9.; }
+  vec2 w0=4.-3.*f, w2=1.+3.*f, p0=((3.-2.*f)/w0-2.)*t, p1=((3.+f)/7.)*t, p2=(f/w2+2.)*t; vec3 wx=vec3(w0.x,7.,w2.x), px=vec3(p0.x,p1.x,p2.x);
+  float s=0.; s+=dot(wx,vec3(texture(m,vec3(uv+vec2(px.x,p0.y),c.z)),texture(m,vec3(uv+vec2(px.y,p0.y),c.z)),texture(m,vec3(uv+vec2(px.z,p0.y),c.z))))*w0.y; s+=dot(wx,vec3(texture(m,vec3(uv+vec2(px.x,p1.y),c.z)),texture(m,vec3(uv+vec2(px.y,p1.y),c.z)),texture(m,vec3(uv+vec2(px.z,p1.y),c.z))))*7.; s+=dot(wx,vec3(texture(m,vec3(uv+vec2(px.x,p2.y),c.z)),texture(m,vec3(uv+vec2(px.y,p2.y),c.z)),texture(m,vec3(uv+vec2(px.z,p2.y),c.z))))*w2.y; return s/144.; }
  vec3 bordaQuente(float s){ return mix(vec3(s),pow(vec3(max(s,1e-4)),vec3(.62,1.02,1.5)),.85); }
 #endif`);
 C.lights_fragment_begin = C.lights_fragment_begin.replace(/#if \( NUM_DIR_LIGHTS > 0 \) && defined\( RE_Direct \)[\s\S]*?#pragma unroll_loop_end\s*#endif/, `#if ( NUM_DIR_LIGHTS > 0 ) && defined( RE_Direct )
  { DirectionalLight luzD=directionalLights[0]; getDirectionalLightInfo(luzD,directLight);
  #if defined( USE_SHADOWMAP ) && NUM_DIR_LIGHT_SHADOWS > 0
-  if(receiveShadow){ vec3 c0=vDirectionalShadowCoord[0].xyz; c0.z+=directionalLightShadows[0].shadowBias; vec2 q0=abs(c0.xy-.5); float bd=smoothstep(.44,.495,max(q0.x,q0.y)), sm=1.; if(bd<1.&&c0.z<=1.) sm=sombraSuave(directionalShadowMap[0],directionalLightShadows[0].shadowMapSize*uSomb.x,c0);
+  if(receiveShadow){ vec3 c0=vDirectionalShadowCoord[0].xyz; c0.z+=directionalLightShadows[0].shadowBias; vec2 q0=abs(c0.xy-.5); float bd=smoothstep(.44,.495,max(q0.x,q0.y)), sm=1.; if(bd<1.&&c0.z<=1.) sm=sombraSuave(tSomb,directionalLightShadows[0].shadowMapSize,c0);
   #if NUM_DIR_LIGHT_SHADOWS > 1
-   if(bd>0.&&uSomb.y>.5){ vec3 c1=vDirectionalShadowCoord[1].xyz; c1.z+=directionalLightShadows[1].shadowBias; vec2 q1=abs(c1.xy-.5); float s1=1.; if(max(q1.x,q1.y)<.5&&c1.z<=1.) s1=sombraRala(directionalShadowMap[1],directionalLightShadows[1].shadowMapSize,c1); sm=mix(sm,s1,bd); } else sm=mix(sm,1.,bd);
+   if(bd>0.&&uSomb.y>.5){ vec3 c1=vDirectionalShadowCoord[1].xyz; c1.z+=directionalLightShadows[1].shadowBias; vec2 q1=abs(c1.xy-.5); float s1=1.; if(max(q1.x,q1.y)<.5&&c1.z<=1.) s1=texture(tSombL,c1); sm=mix(sm,s1,bd); } else sm=mix(sm,1.,bd);
   #else
    sm=mix(sm,1.,bd);
   #endif
@@ -76,10 +81,11 @@ C.fog_fragment = `#ifdef USE_FOG
  float dF=length(vMundoF); float fF=1.-exp(-pow(max(dF-18.,0.)*fogDensity,1.25)); float sF=pow(max(dot(vMundoF/dF,uSol),0.),5.);
  gl_FragColor.rgb=mix(gl_FragColor.rgb,mix(fogColor,uNevoaSol,sF*.75),min(fF,.93));${RECIFE ? ' gl_FragColor.rgb=mix(gl_FragColor.rgb,uNvC,naNevoa(cameraPosition,vMundoF/dF,dF,uNvT));' : ''}
 #endif`;
+THREE.MeshLambertMaterial.prototype.onBeforeCompile = s => { s.uniforms.uSomb = U.somb; s.uniforms.tSomb = U.sombT; s.uniforms.tSombL = U.sombL; }; // o material simples também lê os mapas de sombra
 // liga os uniformes comuns a qualquer material do three
 export function comum(m, extra, chave = '') {
   m.fog = true;
-  m.onBeforeCompile = s => { s.uniforms.uSol = U.sol; s.uniforms.uNevoaSol = U.corNevoaSol; s.uniforms.uTempo = U.tempo; s.uniforms.uVento = U.vento; s.uniforms.uHeroi = U.heroi; s.uniforms.uSomb = U.somb; ligaTempo(s.uniforms); if (RECIFE) { ligaNevoa(s.uniforms); s.uniforms.uNvT = U.tempo; } extra?.(s); mundo(m, s); if (s.fragmentShader.includes('chapado(')) s.fragmentShader = '#define LUZ_CHAPADA\n' + s.fragmentShader; if (!m.userData.cel && s.fragmentShader.includes('#include <lights_fragment_end>')) { s.uniforms.tNuvem = U.ruido; s.uniforms.uTempoN = U.tempo; s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\n uniform sampler2D tNuvem; uniform float uTempoN;').replace('#include <lights_fragment_end>', '#include <lights_fragment_end>\n' + GLSL_NUVEM); } };
+  m.onBeforeCompile = s => { s.uniforms.uSol = U.sol; s.uniforms.uNevoaSol = U.corNevoaSol; s.uniforms.uTempo = U.tempo; s.uniforms.uVento = U.vento; s.uniforms.uHeroi = U.heroi; s.uniforms.uSomb = U.somb; s.uniforms.tSomb = U.sombT; s.uniforms.tSombL = U.sombL; ligaTempo(s.uniforms); if (RECIFE) { ligaNevoa(s.uniforms); s.uniforms.uNvT = U.tempo; } extra?.(s); mundo(m, s); if (s.fragmentShader.includes('chapado(')) s.fragmentShader = '#define LUZ_CHAPADA\n' + s.fragmentShader; if (!m.userData.cel && s.fragmentShader.includes('#include <lights_fragment_end>')) { s.uniforms.tNuvem = U.ruido; s.uniforms.uTempoN = U.tempo; s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\n uniform sampler2D tNuvem; uniform float uTempoN;').replace('#include <lights_fragment_end>', '#include <lights_fragment_end>\n' + GLSL_NUVEM); } };
   m.customProgramCacheKey = () => 'fio' + chave; return m;
 }
 // luz que bate no chão e volta: o que está perto da grama fica esverdeado por baixo, perto da areia fica dourado; e o pé das coisas escurece
@@ -92,7 +98,7 @@ function mundo(m, s) {
   if (!s.fragmentShader.includes('#include <lights_lambert_fragment>')) return; const neva = m.userData.neva, volta = !m.userData.chao; if (volta) { s.uniforms.tChao = U.chao; s.uniforms.uChaoM = U.chaoM; s.uniforms.tAltG = U.alt; }
   s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\n' + GLSL_TEMPO + (volta ? GLSL_VOLTA : '')).replace('#include <lights_lambert_fragment>', `
    vec3 pW=cameraPosition+vMundoF, nW=normalize((vec4(normal,0.)*viewMatrix).xyz);
-   ${neva ? `{ float kN=neve(pW.xz,texture2D(tNuvem,pW.xz*.13).r*.75)*smoothstep(.22,.6,nW.y+(texture2D(tNuvem,pW.xz*.9).r-.5)*.3)*step(.25,pW.y); diffuseColor.rgb=mix(diffuseColor.rgb*(1.-.28*uMolhado*smoothstep(-.3,.6,nW.y)),vec3(.90,.95,1.),kN); }` : ''}
+   ${neva ? `{ float kN=0.; if(uNeve>.001||lgN(pW.xz)<30.){ float lN=length(vMundoF)*.03; kN=neve(pW.xz,textureLod(tNuvem,pW.xz*.13,log2(max(lN,1.))).r*.75)*smoothstep(.22,.6,nW.y+(textureLod(tNuvem,pW.xz*.9,log2(max(lN*7.,1.))).r-.5)*.3)*step(.25,pW.y); } diffuseColor.rgb=mix(diffuseColor.rgb*(1.-.28*uMolhado*smoothstep(-.3,.6,nW.y)),vec3(.90,.95,1.),kN); }` : ''}
    #include <lights_lambert_fragment>`).replace('#include <lights_fragment_end>', '#include <lights_fragment_end>\n lampW=lampioes(pW,nW); reflectedLight.indirectDiffuse+=diffuseColor.rgb*lampW*.42;' + (volta ? ' voltaChao(pW,nW,diffuseColor.rgb,reflectedLight.directDiffuse,reflectedLight.indirectDiffuse);' : ''));
 }
 // sombra das nuvens passando devagar por cima de tudo
@@ -118,7 +124,7 @@ vec3 chapado(vec3 cor,vec3 luz,vec3 n){ float l=0.;
  l=dot(luz,vec3(.333))/max(dot(directionalLights[0].color,vec3(.333))*.3183*dot(cor,vec3(.333)),1e-4);
 #endif
  return cor*(mix(vec3(.97,.91,1.02),vec3(1.46,1.42,1.36),smoothstep(.3,.36,l))*uLuz+lampW*.5); }`;
-export const contorno = (pele = false) => comum(new THREE.MeshBasicMaterial({ color: '#1c1024', side: THREE.BackSide }), s => {
+export const contorno = (pele = false) => comum(Object.assign(new THREE.MeshBasicMaterial({ color: '#1c1024', side: THREE.BackSide }), { userData: { tinta: true } }), s => {
   s.vertexShader = s.vertexShader.replace('#include <beginnormal_vertex>', '').replace('#include <common>', `#include <common>
 ${pele ? 'attribute vec4 aTec;' : ''}`).replace(/#if defined \( USE_ENVMAP \) \|\| defined \( USE_SKINNING \)[\s\S]*?#endif/, `${THREE.ShaderChunk.beginnormal_vertex}
 #include <morphnormal_vertex>
@@ -145,9 +151,12 @@ export function materialPano({ contra = 1, brilho = 0, corpo = false, cel = corp
       varying vec4 vCorP; varying vec3 vObj; varying vec3 vNObj; flat varying vec3 vTec; vec3 gRel; float gLustro,gCam; ${corpo ? 'uniform vec3 uRoupa,uSapato; uniform float uEst,uEscR;' : ''}`)
       .replace('#include <color_fragment>', `
       { vec3 nO=normalize(vNObj+1e-4); vec3 w=pow(abs(nO),vec3(5.)); w/=w.x+w.y+w.z; float cam=floor(vTec.x+.5), escT=vTec.y; vec3 corV=vCorP.rgb; ${corpo ? 'if(uEst>-.5){ if(vTec.z>1.5) corV=uSapato; else if(vTec.z>.5){ corV=uRoupa; cam=uEst; escT=uEscR; } }' : ''} ${cel ? 'if(!(cam>.5&&cam<3.5||cam>6.5&&cam<7.5||cam>9.5&&cam<10.5||cam>14.5)) cam=0.;' : ''} vec3 p=vObj*escT*.8; gCam=cam; gLustro=lustro(cam);
-        vec4 a=texture(tCor,vec3(p.zy,cam)),b=texture(tCor,vec3(p.xz,cam)),c=texture(tCor,vec3(p.xy,cam)); vec4 e=a*w.x+b*w.y+c*w.z; ${cel ? 'if(cam<.5) e.a=0.;' : ''}
-        vec3 ra=texture(tRel,vec3(p.zy,cam)).xyz-vec3(.502,.502,.627), rb=texture(tRel,vec3(p.xz,cam)).xyz-vec3(.502,.502,.627), rc=texture(tRel,vec3(p.xy,cam)).xyz-vec3(.502,.502,.627);
-        gRel=vec3(0.,ra.y,ra.x)*w.x+vec3(rb.x,0.,rb.y)*w.y+vec3(rc.x,rc.y,0.)*w.z; float claro=1.+(ra.z*w.x+rb.z*w.y+rc.z*w.z)*.9;
+        // cada lado do desenho só é lido se aparece (personagem de cor lisa não lê nenhum); nm: nível de detalhe, pelo tamanho do ponto na tela
+        vec3 px=dFdx(vObj), py=dFdy(vObj); float a2=dot(px,px), b2=dot(py,py), nm=.25*log2(max(a2*b2,1e-20))+log2(escT*.8*float(textureSize(tCor,0).x)); vec4 e=vec4(0.); w=max(w-.03,0.); w/=w.x+w.y+w.z;
+        ${cel ? 'if(cam>.5){ if(w.x>0.) e+=textureLod(tCor,vec3(p.zy,cam),nm)*w.x; if(w.y>0.) e+=textureLod(tCor,vec3(p.xz,cam),nm)*w.y; if(w.z>0.) e+=textureLod(tCor,vec3(p.xy,cam),nm)*w.z; }' : `const vec3 ZR=vec3(.502,.502,.627); gRel=vec3(0.); float claro=1.; vec3 r;
+        if(w.x>0.){ e+=textureLod(tCor,vec3(p.zy,cam),nm)*w.x; r=(textureLod(tRel,vec3(p.zy,cam),nm).xyz-ZR)*w.x; gRel.zy+=r.xy; claro+=r.z*.9; }
+        if(w.y>0.){ e+=textureLod(tCor,vec3(p.xz,cam),nm)*w.y; r=(textureLod(tRel,vec3(p.xz,cam),nm).xyz-ZR)*w.y; gRel.xz+=r.xy; claro+=r.z*.9; }
+        if(w.z>0.){ e+=textureLod(tCor,vec3(p.xy,cam),nm)*w.z; r=(textureLod(tRel,vec3(p.xy,cam),nm).xyz-ZR)*w.z; gRel.xy+=r.xy; claro+=r.z*.9; }`}
         vec3 base=mix(sqrt(max(corV*uTinge,0.)),sqrt(e.rgb),e.a); base*=base; 
         #if defined(USE_COLOR)||defined(USE_INSTANCING_COLOR)
         base*=vColor;

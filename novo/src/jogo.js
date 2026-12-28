@@ -5,7 +5,7 @@ import { carregarModelos, boneco } from './modelos.js';
 import { criarCena } from './cena.js';
 import { criarCenario } from './cenario.js';
 import { altura, LUGAR, CAP } from './mapa.js';
-import { IR, irPara } from './capitulo.js';
+import { IR, irPara, liberado } from './capitulo.js';
 import { TODOS } from './recados.js';
 import { criarChegada } from './chegada.js';
 import { GENTE2, carregarGente2 } from './gente2.js';
@@ -42,7 +42,7 @@ import { criarExtras } from './extras.js';
 import { criarMomentos } from './momentos.js';
 import { criarCatastrofes } from './catastrofes.js';
 import { carregarEstampas } from './estampas.js';
-import { alvoFps, APP, nivelIdeal, Ritmo } from './aparelho.js';
+import { alvoFps, APP, escalaPara, FOLGA, gpu, NOMES, nivelIdeal, Ritmo } from './aparelho.js';
 import { criarEpilogo } from './epilogo.js';
 import { iniciarSom, trilha, som, pausarSom, ouvir } from './som.js';
 import { baixarVozes, duracao, passoVoz } from './vozes.js';
@@ -57,7 +57,7 @@ const ler = async (n, t, quieto) => { let r; if (EMB) { let d = b64(EMB[n] || wi
 const lerVaga = n => { const s = guarda.ler('fiapo2-save-' + n); if (!s) return null; s.p ??= [0, 0, 28]; s.conchas ??= s.fuxicos || 0; const f = s.estrelas || s.fios || {}; s.estrelas = { vermelha: !!(f.vermelha || f.vermelho), azul: !!f.azul, amarela: !!(f.amarela || f.amarelo) }; delete s.fios; if (s.compras?.agulha) s.compras.espada = 1; return s; };
 { const v = guarda.ler('fiapo2-save'); if (v) { const n = [1, 2, 3].find(q => !guarda.ler('fiapo2-save-' + q)); if (n) { guarda.por('fiapo2-save-' + n, v); guarda.tirar('fiapo2-save'); } } } // antes só havia um jogo salvo
 const pref = guarda.ler('fiapo2-pref') || {}; if (pref.conf && !pref.conf.ritmo && pref.conf.nivel !== 'lindo') pref.conf.nivel = 'auto'; // antes não havia o automático
-const J = window.__fio = { estado: 'menu', cam: { yaw: Math.PI, pitch: .3, dist: 6.2, p: V(), o: V(), livre: 0, k: 1 }, ancoras: [], vaga: 1, dif: 'normal', get D() { return DIF[this.dif] || DIF.normal; }, tempo: 0, dano: 0, conf: { musica: pref.mudo ? 0 : .7, efeitos: pref.mudo ? 0 : .8, vozes: pref.mudo ? 0 : .9, camera: .5, botoes: 1, canhoto: false, vibra: true, mapa: false, desastres: true, nivel: 'auto', ritmo: 'auto', ...pref.conf, ...(pref.nivel && { nivel: pref.nivel }) } };
+const J = window.__fio = { estado: 'menu', cam: { yaw: Math.PI, pitch: .3, dist: 6.2, p: V(), o: V(), livre: 0, k: 1 }, ancoras: [], vaga: 1, dif: 'normal', get D() { return DIF[this.dif] || DIF.normal; }, tempo: 0, dano: 0, conf: { musica: pref.mudo ? 0 : .7, efeitos: pref.mudo ? 0 : .8, vozes: pref.mudo ? 0 : .9, camera: .5, botoes: 1, canhoto: false, vibra: true, mapa: false, desastres: true, nivel: 'auto', ritmo: 'auto', fps: false, ...pref.conf, ...(pref.nivel && { nivel: pref.nivel }) } };
 J.nivel = J.conf.nivel === 'auto' ? guarda.ler('fiapo2-nivel') || nivelIdeal() : J.conf.nivel; // o que está em uso; o automático lembra do que este aparelho aguentou
 const TEX = EMB || !APP ? 'leve/' : /lindo|maximo/.test(J.nivel) ? 'alta/' : ''; // no aparelho, abre direto com as texturas boas; na internet, elas chegam depois, com o jogo já aberto
 const casa = n => n.startsWith('basis') ? new URL('../../vendor/basis/' + n, base) : new URL(n, base);
@@ -73,7 +73,7 @@ async function carregar() {
   await carregarModelos(ler, ...(CAP > 1 || voltaram.length ? ['recife'] : []), ...(CAP > 2 ? [CAP === 3 ? 'sertao' : 'museu'] : quase ? ['museu'] : [])); const gente = J.gente = await carregarPersonagens(ler), { nara, ravi } = gente; if (CAP === 4) await carregarGente4(gente, J.nivel === 'leve'); else if (CAP === 3) await carregarGente3(gente, J.nivel === 'leve'); else if (CAP === 2 || voltaram.length) await carregarGente2(gente, J.nivel === 'leve'); if (quase) await carregarGente4(gente, J.nivel === 'leve', false);
   const S = J.S = criarCena($('#tela'), J.nivel); await carregarEstampas(ler, S.R, TEX); J.cenaRaiz = S.cena; J.nara = nara; J.ravi = ravi; J.M = criarCenario(S.cena, S.nivel); J.E = criarEfeitos(S.cena); J.T = criarTempo(J, J.M); J.T.passo(0, true);
   J.inimigos = criarInimigos(J); J.hud = criarHud(J); J.C = criarControles(J); J.heroi = criarHeroi(J); if (CAP === 2) criarNevoa(J); J.chefe = [criarChefe, criarCoro, criarRainha, criarAurora][CAP - 1](J); J.H = [criarHistoria, criarRecife, criarSertao, criarMuseu][CAP - 1](J); criarPistas(J); if (CAP === 1) { criarChegada(J); if (quase) criarEpilogo(J); } J.C2 = criarCorpos(J, (n, t) => ler(n, t, true)); J.C2.iniciar(); J.vida = [criarVida, criarVida2, criarVida3, criarVida4][CAP - 1](J, J.H); J.H.maisUsos(J.vida.usar); J.cat = criarCatastrofes(J); arvoresVivas(); J.hud.rotulos(); criarLoja(J, guarda); J.povo = criarPovo(J); criarExtras(J); criarMomentos(J); J.detalhes(); J.aplicarGente(); J.vestir();
-  carga.anda(.89); await new Promise(r => setTimeout(r)); J.heroi.ir(...MENU, Math.PI); try { await S.preparar(); } catch { } quadro(performance.now()); carga.anda(1); await new Promise(r => setTimeout(r, Math.max(350, 1500 - performance.now() + t0))); document.body.classList.add('pronto'); setTimeout(carga.fim, 700); J.pronto = true; J.texturas(); setTimeout(() => baixarVozes(EMB ? document.baseURI : base), 400); if (IR) atender(IR);
+  carga.anda(.89); await new Promise(r => setTimeout(r)); J.heroi.ir(...MENU, Math.PI); try { await S.preparar(); } catch { } try { J.E.ensaiar(J.heroi.p); await S.aquecer(k => carga.anda(.89 + k * .07)); await calibrar(); } catch (e) { console.warn('calibrar', e); } quadro(performance.now()); carga.anda(1); await new Promise(r => setTimeout(r, Math.max(350, 1500 - performance.now() + t0))); document.body.classList.add('pronto'); setTimeout(carga.fim, 700); J.pronto = true; J.texturas(); setTimeout(() => baixarVozes(EMB ? document.baseURI : base), 400); if (IR) atender(IR);
 }
 // árvores: ranger, cair no chão com estrondo e derrubar frutas quando levam um golpe
 function arvoresVivas() { const M = J.M, C = J.C2, FR = [['concha', .55], ['melancia', .1], ['coco', .1], ['coracao', .08]]; M.aoRanger = () => som('quebra'); M.aoCair = (q, v, d) => { const n = Math.min(1, v / 2), x = q.x + Math.sin(d) * 3.4 * q.e, z = q.z + Math.cos(d) * 3.4 * q.e; if (Math.hypot(q.x - J.heroi.p.x, q.z - J.heroi.p.z) < 40) { som('estrondo'); J.tremer(.35 * n); } T1.set(x, altura(x, z) + .5, z); J.E.solta(T1, 26 * n, { cor: ['#7cba55', '#c9e08a', '#fff1d6'], v: 5, up: 3, e: .45, T: .8, r: 1.6 }); if (n > .6) { C.explodir(T1, 2.6, 6); if (Math.hypot(x - J.heroi.p.x, z - J.heroi.p.z) < 1.8) J.heroi.ferir(1, T1, 7); } };
@@ -84,10 +84,10 @@ J.acertar = (p, yaw, g, dano) => { let n = J.C2.golpe(p, yaw, g); if (!g.arvore)
 J.renascer = () => { const h = J.heroi, H = J.H; H.quedas++; $('#cortina').classList.add('v'); J.estado = 'espera'; J.depois(.48, () => { J.nevoa?.zerar(); const v = typeof H.volta === 'function' && H.volta(); if (v) h.ir(...v); else if (J.chefe.ativo) h.ir(0, -104, Math.PI); else h.ir(h.seguro.x, h.seguro.z, J.cam.yaw, h.seguro.y + .1); h.inv = 1.4; J.estado = 'jogo'; $('#cortina').classList.remove('v'); }); };
 J.aoMorrer = () => { trilha(null); J.lento(.35, .8); J.H.quedas++; J.depois(1.7, () => { J.estado = 'pausa'; J.hud.tela('#morte'); }); };
 J.tentarDeNovo = () => { const h = J.heroi; h.morta = false; h.vida = h.max; J.nara.camada = null; J.hud.vida(); J.hud.tela(null); J.estado = 'jogo'; J.C.zera(); J.nevoa?.zerar(); if (J.chefe.ativo) { J.chefe.parar(); J.H.recomecarLuta(); return; } if (CAP > 1) { J.H.recomeco(); return; } const cad = J.H.etapa >= 4 && J.H.cad.perto(h.p); const [x, z, y] = cad ? [cad.x, cad.z, cad.yaw] : J.H.etapa < 4 ? [0, 30, 0] : h.p.x > 26 ? [32, -3, -2] : h.p.x < -70 ? [-58, 34, 1.5] : h.p.x < -22 ? [-26, 3, 2.5] : h.p.z < -30 ? [2, -42, 0] : [0, 26, 0]; h.ir(x, z, y || Math.PI); if (J.H.etapa === 2) J.H.praca(); else { if (J.H.bosque === 1) { J.H.bosque = 0; J.inimigos.limpar(e => e.grupo === 'bosque'); } trilha('vila'); } };
-J.lerVaga = lerVaga; J.salvar = () => { J.armario.guardar(); return J.estado === 'menu' || guarda.por('fiapo2-save-' + J.vaga, { ...J.H.guardar(), quando: Date.now() }); }; J.recarregar = () => { direto(); location.reload(); };
+J.lerVaga = lerVaga; J.salvar = () => { J.armario.guardar(); if (J.estado === 'menu') return true; const foi = guarda.por('fiapo2-save-' + J.vaga, { ...J.H.guardar(), quando: Date.now() }); liberado(); return foi; }; J.recarregar = () => { direto(); location.reload(); };
 J.detalhes = () => { for (const k of ['nara', 'bento', 'celeste', 'jatoba', 'noel', 'ravi', ...Object.keys(GENTE2), ...Object.keys(GENTE3), ...Object.keys(GENTE4)]) J.gente[k]?.detalhe(J.nivel === 'leve'); };
 J.texturas = () => { if (!EMB && !navigator.connection?.saveData) carregarEstampas((n, t) => ler(n, t, true), J.S.R, J.nivel === 'maximo' || APP && J.nivel === 'lindo' ? 'alta/' : '', true).catch(() => { }); };
-J.trocarGrafico = async (n, sozinho) => { if (J.trocando) return; if (!sozinho) { J.conf.nivel = n; J.pref(); if (n === 'auto') { guarda.tirar('fiapo2-nivel'); n = nivelIdeal(); } } if (n === J.nivel) return; J.trocando = true; J.nivel = n; await new Promise(r => setTimeout(r, 60)); J.S.trocar(n); J.M.trocar(J.S.nivel); J.detalhes(); J.povo.refazer(); lentos = somaT = nq = 0; try { await J.S.preparar(); } catch { } J.trocando = false; J.texturas(); };
+J.trocarGrafico = async (n, sozinho) => { if (J.trocando) return; if (!sozinho) { J.conf.nivel = n; J.pref(); if (n === 'auto') { guarda.tirar('fiapo2-nivel'); n = nivelIdeal(); } } if (n === J.nivel) return; const era = J.nivel; J.trocando = true; J.nivel = n; J.teto = 1; await new Promise(r => setTimeout(r, 60)); J.S.trocar(n); J.M.trocar(J.S.nivel); J.detalhes(); J.povo.refazer(); lentos = somaT = nq = 0; try { await J.S.preparar(); if ((n === 'leve') !== (era === 'leve')) await J.S.aquecer(); } catch { } J.trocando = false; J.texturas(); };
 J.passear = () => { J.hud.tela(null); J.estado = 'jogo'; J.hud.objetivo(J.H.objetivo()[0], true); trilha('vila'); if (!(J.H.final >= 2)) J.H.quatro?.(); };
 // --- câmera e cenas ---
 // de que lado filmar a conversa: o que tiver menos gente entre a câmera e quem fala
@@ -140,18 +140,40 @@ let ult = 0, somaT = 0, nq = 0, lentos = 0; J.passo = (dt, desenha = true) => {
   if (J.estado === 'pausa' && (J.vitrine || J.foto) && h.noChao && !h.laco && !h.montada) { T3.copy(h.v); h.v.set(0, 0, 0); h.pose(dt, t); h.v.copy(T3); J.E.animar(dt); } if (J.foto || J.estado === 'pesca') J.extras.pose(t);
   passoVoz(dt); camera(dt); { const S = J.S, q = (J.estado === 'fala' && fala) || J.foto ? 1 : J.estado === 'menu' ? .8 : 0; S.foco += (q - S.foco) * Math.min(1, dt * 4); if (S.foco < .02) S.foco = 0; S.distFoco = J.cam.p.distanceTo(J.cam.o); } J.S.cam.updateMatrixWorld(); J.hud.quadro(dt, proj); E.limpa(); J.dano = Math.max(0, J.dano - dt * 2.4); J.S.fim.uniforms.uDano.value = J.dano * .6; U.heroi.value.copy(J.estado === 'menu' || cine ? T3.copy(J.S.cam.position).lerp(J.cam.o, .25) : h.p); if (cine || J.estado === 'menu') U.heroi.value.y = h.p.y; J.E.m.uniforms.uH.value = J.S.R.domElement.height; J.M.agua.passo(J.S.cam.position); if (desenha) J.S.desenhar(cine ? T3.copy(J.cam.o) : h.p);
 };
-const ritmo = new Ritmo(); let antes = null, preso = 0;
+const ritmo = new Ritmo();
 function quadro(ms) {
   requestAnimationFrame(quadro); if (J.manual || J.filmando || document.hidden || J.trocando) { ult = ms; return; }
-  const parado = J.estado === 'pausa' && !J.foto && !J.vitrine; if (!ritmo.vez(ms, parado ? 24 : alvoFps(J.conf.ritmo))) return; const real = ms - ult; ult = ms; J.passo(Math.min(.05, real / 1000 || .016)); if (J.estado === 'jogo' && real < 250) ajusta(real);
+  const parado = J.estado === 'pausa' && !J.foto && !J.vitrine; if (!ritmo.vez(ms, parado ? 24 : alvoFps(J.conf.ritmo))) return; const real = ms - ult, t0 = performance.now(); ult = ms; J.passo(Math.min(.05, real / 1000 || .016)); if (J.conf.fps) contaFps(ms); if (J.estado === 'jogo' && real < 250) ajusta(real, performance.now() - t0);
 }
-// resolução automática: baixa se o aparelho não acompanha o ritmo, sobe de volta se sobra folga
-function ajusta(real) {
-  somaT += real; if (++nq < 75) return; const m = somaT / nq, S = J.S, bom = Math.max(ritmo.quadro, 16.6); somaT = nq = 0; if (preso > 0) { preso--; return; }
-  if (m > bom * 1.4) {
-    if (antes && m > antes.m * .95) { S.escalar(antes.e); antes = null; preso = 12; return; } // menos pontos não ajudou: quem está lento é o processador, então a imagem volta a ficar boa
-    if (S.escala > .62) { antes = { m, e: S.escala }; S.escalar(Math.max(.6, S.escala * .85)); } else { antes = null; if (++lentos > 1) { lentos = 0; const L = ['leve', 'medio', 'lindo', 'maximo'], i = L.indexOf(J.nivel); if (J.conf.nivel === 'auto' && i > 0) { guarda.por('fiapo2-nivel', L[i - 1]); J.trocarGrafico(L[i - 1], true); } else J.M.grama.geometry.instanceCount = Math.max(1200, J.M.grama.geometry.instanceCount * .6 | 0); } }
-  } else { antes = null; if (m < bom * 1.06 && S.escala < .99 && (J.folga = (J.folga || 0) + 1) > 5) { J.folga = 0; S.escalar(Math.min(1, S.escala * 1.1)); } }
+// mostrador de quadros por segundo (Ajustes, Tela)
+let fT = 0, fN = 0, fPior = 0, fUlt = 0; function contaFps(ms) { fN++; fPior = Math.max(fPior, ms - fUlt); fUlt = ms; if (ms - fT < 500) return; const c = J.S.R.domElement; $('#fps').textContent = `${Math.round(fN * 1000 / (ms - fT))} fps  pior ${Math.round(fPior)} ms  ${c.width}x${c.height}  ${J.nivel}`; fT = ms; fN = fPior = 0; }
+// Medição na tela de carregamento: desenha alguns quadros de verdade, vê quanto este aparelho demora e escolhe o gráfico e o
+// tamanho da imagem antes de o jogo começar. Assim ninguém começa travando para só depois melhorar.
+async function calibrar() {
+  if (/SwiftShader|llvmpipe|Basic Render/i.test(gpu()) && !J.mede) return; const S = J.S, h = J.heroi, alvo = J.conf.ritmo === '30' ? 24 : FOLGA; let limite = performance.now() + 3500; const vista = () => { const [x, z] = CAP === 4 ? [0, 24] : [0, 20], y = altura(x, z); U.heroi.value.set(x, y, z); S.cam.position.set(x, y + 2.9, z + 6); S.cam.lookAt(x, y + 1.4, z); T3.set(x, y, z); }, respira = () => new Promise(r => setTimeout(r));
+  const p0 = S.cam.position.clone(), q0 = S.cam.quaternion.clone(); vista(); const mede = async () => { vista(); await respira(); return J.mede ? J.mede(J.nivel, S.escala) : S.cronometrar(T3); };
+  for (let i = 0, t = performance.now(); i < 12 && performance.now() - t < 300; i++) S.cronometrar(T3, 1); // a placa sai do modo de economia
+  for (let v = 0; v < 4 && performance.now() < limite; v++) {
+    const cheia = await mede(); let e = 1; if (cheia > alvo) { S.escalar(.65); const menor = await mede(); e = escalaPara(cheia, menor, .65, alvo); S.escalar(1); }
+    const auto = J.conf.nivel === 'auto', i = NOMES.indexOf(J.nivel); J.medida = { ms: cheia, e, nivel: J.nivel };
+    if (e < .74 && auto && i > 0) { v = v < 2 ? v : 4; await J.trocarGrafico(NOMES[i - 1], true); J.desceu = true; limite = performance.now() + 1500; continue; } // nem com a imagem menor: um gráfico mais simples fica melhor
+    if (auto && !J.desceu && cheia < alvo * (i === 0 ? .30 : .42) && i < 2) { await J.trocarGrafico(NOMES[i + 1], true); continue; } // sobra muito: dá para ficar mais bonito
+    S.escalar(Math.max(.55, e)); J.teto = S.escala; break; // durante o jogo a imagem não passa deste tamanho: folga vira quadros por segundo
+  }
+  if (J.conf.nivel === 'auto') guarda.por('fiapo2-nivel', J.nivel); S.cam.position.copy(p0); S.cam.quaternion.copy(q0); U.heroi.value.copy(h.p); somaT = nq = 0;
+}
+// Durante o jogo: se o quadro passar do orçamento, vê de quem é a culpa. Placa lenta: a imagem diminui o tanto certo, de uma
+// vez. Processador lento: gráfico mais simples. Se nada muda o tempo, é a tela que está limitada (economia de bateria do
+// celular): volta tudo como estava e para de tentar por um bom tempo.
+let antes = null, preso = 0, paciencia = 8, conta = 0, folgas = 0;
+function ajusta(real, cpu) {
+  if (real > 120) return; somaT += real; conta += cpu; if (++nq < 60) return; const m = somaT / nq, c = conta / nq, S = J.S, bom = J.conf.ritmo === '30' ? 33.4 : 16.7; somaT = nq = conta = 0; if (preso > 0) { preso--; antes = null; return; }
+  if (m > bom * 1.06) {
+    folgas = 0; if (antes && m > antes.m * .94) { if (antes.e !== undefined) S.escalar(antes.e); antes = null; preso = paciencia; paciencia = Math.min(120, paciencia * 3); return; }
+    const i = NOMES.indexOf(J.nivel), desce = () => { if (J.conf.nivel !== 'auto' || i <= 0) { const g = J.M.grama; g.corte = Math.max(.25, g.corte * .6); preso = 4; return; } lentos = 0; antes = null; preso = 2; guarda.por('fiapo2-nivel', NOMES[i - 1]); J.trocarGrafico(NOMES[i - 1], true); };
+    if (c > m * .75) { if (++lentos > 1) desce(); return; } // o processador gasta quase o quadro inteiro
+    const cabe = S.escala * Math.sqrt(bom * .9 / m); if (S.escala > .62 && !(cabe < .5 && i > 0 && J.conf.nivel === 'auto')) { antes = { m, e: S.escala }; S.escalar(Math.max(.55, Math.min(S.escala * .93, cabe))); } else if (++lentos > 1) desce(); // imagem pequena demais fica feia: melhor um gráfico mais simples
+  } else { const teto = J.teto || 1; lentos = 0; antes = null; if (m < bom * 1.04 && S.escala < teto - .01 && ++folgas > 8) { folgas = 0; S.escalar(Math.min(teto, S.escala * 1.08)); if ((J.subiu = (J.subiu || 0) + 1) > 3) preso = 60; } }
 }
 document.addEventListener('visibilitychange', () => { pausarSom(document.hidden || J.filmando); if (document.hidden && J.estado === 'jogo') { J.salvar(); J.hud.pausa(); } });
 // às vezes o aparelho derruba a placa de vídeo (memória cheia, muito tempo no fundo) e a tela ficaria preta: guarda o jogo e abre de novo no mesmo ponto
@@ -173,7 +195,7 @@ function comecar(s, dif = 'normal') { if (CAP > 1) return comecar2(s || { cap: C
 const direto2 = dif => ({ v: 1, cap: 2, etapa: 8, dif, estrelas: { vermelha: true, azul: true, amarela: true }, conchas: 0, itens: [], ouro: [], baus: [], roupas: ['lilas'], roupa: 'lilas', compras: {}, max: DIF[dif].vida, dano: 1, tempo: 0, quedas: 0, cad: [], p: [0, 0, 28], rec: { ...TODOS }, extras: { album: { feitos: ['fim'] } } });
 const direto3 = dif => ({ ...direto2(dif), cap: 3, volta: 1, extras: { album: { feitos: ['fim', 'recado', 'r-fim'] } }, rec: Object.fromEntries(Object.keys(TODOS).map(k => [k, 2])), c2: { etapa: 8, vozes: { grave: true, media: true, aguda: true }, per: [] } });
 const direto4 = dif => ({ ...direto3(dif), cap: 4, extras: { album: { feitos: ['fim', 'recado', 'r-fim', 's-fim'] } }, c3: { etapa: 8, folhas: { dunas: 2, canion: 2, bode: 2 }, fos: [] } });
-J.jogar = async (s, dif, desde = 1) => { if (!s && desde > 1) { s = [direto2, direto3, direto4][desde - 2](dif); guarda.por('fiapo2-save-' + J.vaga, { ...s, quando: Date.now() }); } const cap = s?.cap || 1; if (cap !== CAP) { telaCheia(); irPara(cap, { vaga: J.vaga, ...(!s && { novo: 1, dif }) }); return; } telaCheia(); if (!s?.etapa) { if (J.filmando) return; J.filmando = true; pausarSom(true); await filme(J.conf.efeitos); J.filmando = false; pausarSom(document.hidden); } comecar(s, dif); };
+J.jogar = async (s, dif, desde = 1) => { if (desde > liberado()) desde = 1; if (!s && desde > 1) { s = [direto2, direto3, direto4][desde - 2](dif); guarda.por('fiapo2-save-' + J.vaga, { ...s, quando: Date.now() }); } const cap = s?.cap || 1; if (cap !== CAP) { telaCheia(); irPara(cap, { vaga: J.vaga, ...(!s && { novo: 1, dif }) }); return; } telaCheia(); if (!s?.etapa) { if (J.filmando) return; J.filmando = true; pausarSom(true); await filme(J.conf.efeitos); J.filmando = false; pausarSom(document.hidden); } comecar(s, dif); };
 function telaCheia() { if (!matchMedia('(pointer:coarse)').matches || /; wv\)/.test(navigator.userAgent)) return; try { document.documentElement.requestFullscreen?.().then(() => screen.orientation?.lock?.('landscape').catch(() => { })).catch(() => { }); } catch { } }
 J.comecar = comecar; addEventListener('contextmenu', e => e.preventDefault());
 carregar().catch(e => { console.error(e); carga.diz('Não consegui abrir o jogo: ' + e.message); });
