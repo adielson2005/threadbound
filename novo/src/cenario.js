@@ -46,11 +46,11 @@ const LIM = `vec2((X-${X0.toFixed(1)}+${(CEL / 2).toFixed(2)})/${(NX * CEL).toFi
 
 // ilhas: grama, areia da praia, trilhas de terra e pedra, neve e folhas da estação
 const SOLO = `      float hh=vP.y+(R2.r-.5)*.9, wa=1.-smoothstep(1.45,1.8,hh); gr*=.84+.36*R2.r;
-      if(wa<.99){ vec4 gc=CHAO(tCor,.30,26.); re=CHAO(tRel,.30,26.).xyz-ZR; gr=mix(gr,gc.rgb*(.45+gr*1.2),gc.a*.6)*(1.+re.z*1.1); } gr*=1.-.20*smoothstep(.55,.35,texture2D(tRuido,vP.xz*.31).r); cor=gr; // moitas mais escuras
-      if(wa>.01){ vec4 ac=CHAO(tCor,.19,27.); vec3 ar=CHAO(tRel,.19,27.).xyz-ZR; vec3 areia=mix(vec3(.96,.75,.44),vec3(1.,.86,.60),smoothstep(.4,.6,R1.r))*(.88+.24*R2.r); areia=mix(areia,ac.rgb,ac.a)*(1.+ar.z); cor=mix(cor,areia,wa); re=mix(re,ar,wa); } ${FUNDO}
+      if(wa<.99){ vec4 gc=CHAO(tCor,.30,26.); re=RELEVO(.30,26.); gr=mix(gr,gc.rgb*(.45+gr*1.2),gc.a*.6)*(1.+re.z*1.1); } gr*=1.-.20*smoothstep(.55,.35,texture2D(tRuido,vP.xz*.31).r); cor=gr; // moitas mais escuras
+      if(wa>.01){ vec4 ac=CHAO(tCor,.19,27.); vec3 ar=RELEVO(.19,27.); vec3 areia=mix(vec3(.96,.75,.44),vec3(1.,.86,.60),smoothstep(.4,.6,R1.r))*(.88+.24*R2.r); areia=mix(areia,ac.rgb,ac.a)*(1.+ar.z); cor=mix(cor,areia,wa); re=mix(re,ar,wa); } ${FUNDO}
       float bo=A.g+(R2.r-.5)*.3+(texture2D(tRuido,vP.xz*.5).r-.5)*.16, cm=smoothstep(.38,.5,bo), be=smoothstep(.16,.42,bo)*(1.-cm)*step(1.4,vP.y);
-      if(be>.01){ vec4 tc=CHAO(tCor,.34,28.); vec3 tr=CHAO(tRel,.34,28.).xyz-ZR; vec3 te=mix(vec3(.50,.33,.18)*(.8+.4*R2.r),tc.rgb,tc.a)*(1.+tr.z); float q=smoothstep(.0,.5,be+tr.z*.7); cor=mix(cor,te,q); re=mix(re,tr,q); }
-      if(cm>.01){ vec4 pd=CHAO(tCor,.2,30.); vec3 pr=CHAO(tRel,.2,30.).xyz-ZR; vec3 trilha=mix(vec3(.86,.62,.42),pd.rgb,pd.a)*(1.+pr.z)*(.88+.24*R2.r); trilha=mix(trilha,cor*1.05,.30*smoothstep(.62,.72,R2.r)); cor=mix(cor,trilha,cm); re=mix(re,pr*1.1,cm); }
+      if(be>.01){ vec4 tc=CHAO(tCor,.34,28.); vec3 tr=RELEVO(.34,28.); vec3 te=mix(vec3(.50,.33,.18)*(.8+.4*R2.r),tc.rgb,tc.a)*(1.+tr.z); float q=smoothstep(.0,.5,be+tr.z*.7); cor=mix(cor,te,q); re=mix(re,tr,q); }
+      if(cm>.01){ vec4 pd=CHAO(tCor,.2,30.); vec3 pr=RELEVO(.2,30.); vec3 trilha=mix(vec3(.86,.62,.42),pd.rgb,pd.a)*(1.+pr.z)*(.88+.24*R2.r); trilha=mix(trilha,cor*1.05,.30*smoothstep(.62,.72,R2.r)); cor=mix(cor,trilha,cm); re=mix(re,pr*1.1,cm); }
       float nv=neve(vP.xz,R2.r)*smoothstep(1.2,1.9,hh); float on=sin(vP.x*.55+vP.z*.95+R1.r*9.)*.5+.5; vec3 cn=mix(vec3(.70,.84,1.),vec3(1.,.985,.95),smoothstep(.30,.62,R1.r*.62+on*.26+(R2.r-.5)*.35)); cor=mix(cor,cn,nv*(1.-cm*.72)); re*=1.-nv*.6; float brN=0.; if(nv>.004) brN=step(.93,RU(1.7,0.).a)*nv; if(uEstac.x+uEstac.z>.004){ vec4 eo=estacao(vP.xz); if(eo.z>.004){ float fo=step(.80,RU(.93,.37).a)*step(1.6,vP.y)*eo.z*(1.-nv); cor=mix(cor,mix(vec3(.86,.30,.06),vec3(.98,.66,.12),step(.5,RU(.41,0.).a)),fo*.8); } if(eo.x>.004){ float pf=step(.88,RU(1.13,.11).a)*step(1.6,vP.y)*eo.x*(1.-cm); cor=mix(cor,vec3(1.,.70,.82),pf*.55); } }`;
 function terreno(cena) {
   const g = new THREE.BufferGeometry(), P = new Float32Array(NX * NZ * 3), N = new Float32Array(NX * NZ * 3), n = V(0, 0, 0);
@@ -63,13 +63,17 @@ function terreno(cena) {
       .replace('#include <color_fragment>', `{
       vec4 R1=texture2D(tRuido,vP.xz*.021), R2=texture2D(tRuido,vP.xz*.13); vec4 A=texture2D(tAlt,${uvAlt('vP.x', 'vP.z')}); vec2 gx=dFdx(vP.xz), gy=dFdy(vP.xz);
       // cada tipo de chão só é lido onde aparece; as contas de tamanho ficam fora dos desvios
-      #define CHAO(t,e,l) textureGrad(t,vec3(vP.xz*e,l),gx*e,gy*e)
-      #define RU(e,o) textureGrad(tRuido,vP.xz*e+o,gx*e,gy*e)
+      // uSomb.w: 1 lê com o filtro caro, que segue a inclinação do chão; 0 usa um nível só, bem mais leve para placas simples
+      // uSomb.z: até que distância o relevo da textura é lido (longe ele já não aparece)
+      float ml=.25*log2(max(dot(gx,gx)*dot(gy,gy),1e-20)), nC=ml+log2(float(textureSize(tCor,0).x)), nR=ml+log2(float(textureSize(tRuido,0).x)), fR=smoothstep(uSomb.z,uSomb.z*.6,length(vViewPosition)); bool gd=uSomb.w>.5;
+      #define CHAO(t,e,l) (gd?textureGrad(t,vec3(vP.xz*e,l),gx*e,gy*e):textureLod(t,vec3(vP.xz*e,l),nC+log2(e)))
+      #define RELEVO(e,l) (fR>0.?(CHAO(tRel,e,l).xyz-ZR)*fR:vec3(0.))
+      #define RU(e,o) textureLod(tRuido,vP.xz*e+o,nR+log2(e))
       const vec3 ZR=vec3(.502,.502,.627); float n=R1.r+(R2.r-.5)*.1; vec3 gr=corGrama(n,vP.xz), re=vec3(0.), cor; // manchas de cor soltas, sem grade
       ${CAP === 4 ? SOLO4 : CAP === 3 ? SOLO3 : SOLO}
       // barranco: camadas de terra empilhadas
       float ing=smoothstep(.80,.70,vNo.y)${CAP === 3 ? '*smoothstep(.75,.35,vSolo.x)' : ''}; float cy=vP.y*1.15+(R1.r-.5)*2.2, fa=floor(cy), fr=fract(cy); float kk=h1(vec2(fa,3.)); vec3 b1=${BARRANCO};
-      vec3 rb=vec3(0.); { vec2 bu=abs(vNo.x)>abs(vNo.z)?vP.zy:vP.xy; bu.y+=(R1.r-.5)*1.6; vec2 bx=dFdx(bu)*.21, by=dFdy(bu)*.21; if(ing>.01){ vec4 bc=textureGrad(tCor,vec3(bu*.21,31.),bx,by); rb=textureGrad(tRel,vec3(bu*.21,31.),bx,by).xyz-ZR; b1=mix(b1,bc.rgb,bc.a)*(1.+rb.z*1.1); rb=abs(vNo.x)>abs(vNo.z)?vec3(0.,rb.y,rb.x):vec3(rb.x,rb.y,0.); } }
+      vec3 rb=vec3(0.); { vec2 bu=abs(vNo.x)>abs(vNo.z)?vP.zy:vP.xy; bu.y+=(R1.r-.5)*1.6; vec2 bx=dFdx(bu)*.21, by=dFdy(bu)*.21; float nB=nC-ml+.25*log2(max(dot(bx,bx)*dot(by,by),1e-20)); if(ing>.01){ vec4 bc=gd?textureGrad(tCor,vec3(bu*.21,31.),bx,by):textureLod(tCor,vec3(bu*.21,31.),nB); if(fR>0.) rb=((gd?textureGrad(tRel,vec3(bu*.21,31.),bx,by):textureLod(tRel,vec3(bu*.21,31.),nB)).xyz-ZR)*fR; b1=mix(b1,bc.rgb,bc.a)*(1.+rb.z*1.1); rb=abs(vNo.x)>abs(vNo.z)?vec3(0.,rb.y,rb.x):vec3(rb.x,rb.y,0.); } }
       b1*=(.74+.30*smoothstep(0.,.5,fr))*(.88+.24*R2.r); 
       b1=mix(b1,vec3(.62,.74,.92)*(.6+.5*fr),smoothstep(26.,24.,lgN(vP.xz))*.7); b1=mix(b1,vec3(.45,.40,.62)*(.6+.5*fr),smoothstep(26.,24.,lgE(vP.xz))*.6); cor=mix(cor,b1,ing); cor=mix(cor,gr*.8,ing*smoothstep(.62,.72,R2.r+.25*fr)*.55*(1.-nv)*step(${CAP === 4 ? '99.' : '1.6'},vP.y)); re*=1.-ing; cor+=brN*(1.-ing)*.5; float molhado=smoothstep(.75,.1,vP.y); cor*=mix(1.,.62,max(molhado,uMolhado*.62*(1.-nv)*(1.-ing*.5)));  if(uMolhado>.004){ poca=uMolhado*smoothstep(.62,.70,RU(.055,.2).r+cm*.10)*smoothstep(.94,.985,vNo.y)*(1.-nv)*step(.9,vP.y); re*=1.-poca; } gN=(vec3(re.x,0.,re.y)+rb*ing)*(1.-molhado*.8);
       diffuseColor.rgb=cor; }`)

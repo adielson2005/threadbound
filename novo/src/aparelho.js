@@ -15,8 +15,8 @@ export function nivelIdeal() {
   if ((m = g.match(/Mali-G(\d+)/i))) { const n = +m[1], serie = n >= 100 ? n : n * 10; return serie >= 715 ? 'lindo' : n === 57 || n === 68 || n >= 76 && n < 100 || n >= 610 ? 'medio' : 'leve'; }
   if (/Mali|PowerVR|Adreno|Tegra/i.test(g)) return /Xclipse/i.test(g) ? 'lindo' : 'leve'; if (/Xclipse|Immortalis/i.test(g)) return 'lindo';
   if (toque) return mem <= 3 || nuc <= 4 ? 'leve' : 'medio';
-  if (/NVIDIA|GeForce|RTX|GTX|Radeon RX|Radeon Pro|Arc|Apple M/i.test(g)) return 'lindo';
-  if (/Intel|Radeon|Vega|AMD|Apple/i.test(g)) return /HD Graphics|\bUHD\b|GMA|Radeon (?:HD|R[2-7])\b/.test(g) ? 'leve' : 'medio'; // Iris Xe e Radeon novos aguentam o médio; o resto começa leve
+  if (/NVIDIA|GeForce|RTX|GTX|Radeon RX|Radeon Pro|Arc|Apple M|Radeon\(TM\) RX/i.test(g)) return 'lindo';
+  if (/Intel|Radeon|Vega|AMD|Apple/i.test(g)) return /HD Graphics|\bUHD\b|GMA|Radeon(?:\(TM\))? (?:HD|R[2-7])\b/.test(g) ? 'leve' : 'medio'; // Iris Xe e Radeon novos aguentam o médio; o resto começa leve
   return mem <= 4 ? 'leve' : 'medio';
 }
 // Ritmo: mede de quanto em quanto tempo a tela pede um quadro e pula os que sobram. Tela de 120 Hz num celular

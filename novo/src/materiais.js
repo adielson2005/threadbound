@@ -153,10 +153,10 @@ export function materialPano({ contra = 1, brilho = 0, corpo = false, cel = corp
       { vec3 nO=normalize(vNObj+1e-4); vec3 w=pow(abs(nO),vec3(5.)); w/=w.x+w.y+w.z; float cam=floor(vTec.x+.5), escT=vTec.y; vec3 corV=vCorP.rgb; ${corpo ? 'if(uEst>-.5){ if(vTec.z>1.5) corV=uSapato; else if(vTec.z>.5){ corV=uRoupa; cam=uEst; escT=uEscR; } }' : ''} ${cel ? 'if(!(cam>.5&&cam<3.5||cam>6.5&&cam<7.5||cam>9.5&&cam<10.5||cam>14.5)) cam=0.;' : ''} vec3 p=vObj*escT*.8; gCam=cam; gLustro=lustro(cam);
         // cada lado do desenho só é lido se aparece (personagem de cor lisa não lê nenhum); nm: nível de detalhe, pelo tamanho do ponto na tela
         vec3 px=dFdx(vObj), py=dFdy(vObj); float a2=dot(px,px), b2=dot(py,py), nm=.25*log2(max(a2*b2,1e-20))+log2(escT*.8*float(textureSize(tCor,0).x)); vec4 e=vec4(0.); w=max(w-.03,0.); w/=w.x+w.y+w.z;
-        ${cel ? 'if(cam>.5){ if(w.x>0.) e+=textureLod(tCor,vec3(p.zy,cam),nm)*w.x; if(w.y>0.) e+=textureLod(tCor,vec3(p.xz,cam),nm)*w.y; if(w.z>0.) e+=textureLod(tCor,vec3(p.xy,cam),nm)*w.z; }' : `const vec3 ZR=vec3(.502,.502,.627); gRel=vec3(0.); float claro=1.; vec3 r;
-        if(w.x>0.){ e+=textureLod(tCor,vec3(p.zy,cam),nm)*w.x; r=(textureLod(tRel,vec3(p.zy,cam),nm).xyz-ZR)*w.x; gRel.zy+=r.xy; claro+=r.z*.9; }
-        if(w.y>0.){ e+=textureLod(tCor,vec3(p.xz,cam),nm)*w.y; r=(textureLod(tRel,vec3(p.xz,cam),nm).xyz-ZR)*w.y; gRel.xz+=r.xy; claro+=r.z*.9; }
-        if(w.z>0.){ e+=textureLod(tCor,vec3(p.xy,cam),nm)*w.z; r=(textureLod(tRel,vec3(p.xy,cam),nm).xyz-ZR)*w.z; gRel.xy+=r.xy; claro+=r.z*.9; }`}
+        ${cel ? 'if(cam>.5){ if(w.x>0.) e+=textureLod(tCor,vec3(p.zy,cam),nm)*w.x; if(w.y>0.) e+=textureLod(tCor,vec3(p.xz,cam),nm)*w.y; if(w.z>0.) e+=textureLod(tCor,vec3(p.xy,cam),nm)*w.z; }' : `const vec3 ZR=vec3(.502,.502,.627); gRel=vec3(0.); float claro=1., fR=smoothstep(uSomb.z,uSomb.z*.6,length(vViewPosition)); vec3 r;
+        if(w.x>0.){ e+=textureLod(tCor,vec3(p.zy,cam),nm)*w.x; if(fR>0.){ r=(textureLod(tRel,vec3(p.zy,cam),nm).xyz-ZR)*(w.x*fR); gRel.zy+=r.xy; claro+=r.z*.9; } }
+        if(w.y>0.){ e+=textureLod(tCor,vec3(p.xz,cam),nm)*w.y; if(fR>0.){ r=(textureLod(tRel,vec3(p.xz,cam),nm).xyz-ZR)*(w.y*fR); gRel.xz+=r.xy; claro+=r.z*.9; } }
+        if(w.z>0.){ e+=textureLod(tCor,vec3(p.xy,cam),nm)*w.z; if(fR>0.){ r=(textureLod(tRel,vec3(p.xy,cam),nm).xyz-ZR)*(w.z*fR); gRel.xy+=r.xy; claro+=r.z*.9; } }`}
         vec3 base=mix(sqrt(max(corV*uTinge,0.)),sqrt(e.rgb),e.a); base*=base; 
         #if defined(USE_COLOR)||defined(USE_INSTANCING_COLOR)
         base*=vColor;

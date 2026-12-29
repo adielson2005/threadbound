@@ -143,14 +143,15 @@ let ult = 0, somaT = 0, nq = 0, lentos = 0; J.passo = (dt, desenha = true) => {
 const ritmo = new Ritmo();
 function quadro(ms) {
   requestAnimationFrame(quadro); if (J.manual || J.filmando || document.hidden || J.trocando) { ult = ms; return; }
-  const parado = J.estado === 'pausa' && !J.foto && !J.vitrine; if (!ritmo.vez(ms, parado ? 24 : alvoFps(J.conf.ritmo))) return; const real = ms - ult, t0 = performance.now(); ult = ms; J.passo(Math.min(.05, real / 1000 || .016)); if (J.conf.fps) contaFps(ms); if (J.estado === 'jogo' && real < 250) ajusta(real, performance.now() - t0);
+  const parado = J.estado === 'pausa' && !J.foto && !J.vitrine; if (!ritmo.vez(ms, parado ? 24 : alvoFps(J.conf.ritmo))) return; const real = ms - ult, t0 = performance.now(); ult = ms; J.passo(Math.min(.05, real / 1000 || .016)); if (J.conf.fps) contaFps(ms); if (J.estado === 'jogo' && real < 1000) ajusta(real, performance.now() - t0);
 }
 // mostrador de quadros por segundo (Ajustes, Tela)
-let fT = 0, fN = 0, fPior = 0, fUlt = 0; function contaFps(ms) { fN++; fPior = Math.max(fPior, ms - fUlt); fUlt = ms; if (ms - fT < 500) return; const c = J.S.R.domElement; $('#fps').textContent = `${Math.round(fN * 1000 / (ms - fT))} fps  pior ${Math.round(fPior)} ms  ${c.width}x${c.height}  ${J.nivel}`; fT = ms; fN = fPior = 0; }
+let fT = 0, fN = 0, fPior = 0, fUlt = 0, placa; function contaFps(ms) { fN++; fPior = Math.max(fPior, ms - fUlt); fUlt = ms; if (ms - fT < 500) return; const c = J.S.R.domElement; $('#fps').textContent = `${Math.round(fN * 1000 / (ms - fT))} fps  pior ${Math.round(fPior)} ms  ${c.width}x${c.height}  ${J.nivel}  ${placa ??= (gpu().match(/^ANGLE \([^,]*, *([^,]*?)(?: Direct3D| \(0x|,|\)$)/)?.[1] || gpu()).slice(0, 48)}`; fT = ms; fN = fPior = 0; }
 // Medição na tela de carregamento: desenha alguns quadros de verdade, vê quanto este aparelho demora e escolhe o gráfico e o
 // tamanho da imagem antes de o jogo começar. Assim ninguém começa travando para só depois melhorar.
 async function calibrar() {
-  if (/SwiftShader|llvmpipe|Basic Render/i.test(gpu()) && !J.mede) return; const S = J.S, h = J.heroi, alvo = J.conf.ritmo === '30' ? 24 : FOLGA; let limite = performance.now() + 3500; const vista = () => { const [x, z] = CAP === 4 ? [0, 24] : [0, 20], y = altura(x, z); U.heroi.value.set(x, y, z); S.cam.position.set(x, y + 2.9, z + 6); S.cam.lookAt(x, y + 1.4, z); T3.set(x, y, z); }, respira = () => new Promise(r => setTimeout(r));
+  const S = J.S; if (/SwiftShader|llvmpipe|Basic Render/i.test(gpu()) && !J.mede) { if (!navigator.webdriver) S.escalar(J.teto = .55); return; } // sem placa de vídeo: já começa no menor tamanho
+  const h = J.heroi, alvo = J.conf.ritmo === '30' ? 24 : FOLGA; let limite = performance.now() + 3500; const vista = () => { const [x, z] = CAP === 4 ? [0, 24] : [0, 20], y = altura(x, z); U.heroi.value.set(x, y, z); S.cam.position.set(x, y + 2.9, z + 6); S.cam.lookAt(x, y + 1.4, z); T3.set(x, y, z); }, respira = () => new Promise(r => setTimeout(r));
   const p0 = S.cam.position.clone(), q0 = S.cam.quaternion.clone(); vista(); const mede = async () => { vista(); await respira(); return J.mede ? J.mede(J.nivel, S.escala) : S.cronometrar(T3); };
   for (let i = 0, t = performance.now(); i < 12 && performance.now() - t < 300; i++) S.cronometrar(T3, 1); // a placa sai do modo de economia
   for (let v = 0; v < 4 && performance.now() < limite; v++) {
@@ -167,7 +168,7 @@ async function calibrar() {
 // celular): volta tudo como estava e para de tentar por um bom tempo.
 let antes = null, preso = 0, paciencia = 8, conta = 0, folgas = 0;
 function ajusta(real, cpu) {
-  if (real > 120) return; somaT += real; conta += cpu; if (++nq < 60) return; const m = somaT / nq, c = conta / nq, S = J.S, bom = J.conf.ritmo === '30' ? 33.4 : 16.7; somaT = nq = conta = 0; if (preso > 0) { preso--; antes = null; return; }
+  somaT += Math.min(real, 100); conta += cpu; if (++nq < 60 && somaT < 2500) return; const m = somaT / nq, c = conta / nq, S = J.S, bom = J.conf.ritmo === '30' ? 33.4 : 16.7; somaT = nq = conta = 0; if (preso > 0) { preso--; antes = null; return; }
   if (m > bom * 1.06) {
     folgas = 0; if (antes && m > antes.m * .94) { if (antes.e !== undefined) S.escalar(antes.e); antes = null; preso = paciencia; paciencia = Math.min(120, paciencia * 3); return; }
     const i = NOMES.indexOf(J.nivel), desce = () => { if (J.conf.nivel !== 'auto' || i <= 0) { const g = J.M.grama; g.corte = Math.max(.25, g.corte * .6); preso = 4; return; } lentos = 0; antes = null; preso = 2; guarda.por('fiapo2-nivel', NOMES[i - 1]); J.trocarGrafico(NOMES[i - 1], true); };
