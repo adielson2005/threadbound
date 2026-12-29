@@ -25,11 +25,11 @@ export const SOLO4 = `
       float bo=A.g+(R2.r-.5)*.10, cm=smoothstep(.42,.5,bo)*smoothstep(-3.4,-2.2,ds);
       if(cm>.5){ vec2 g4=vP.xz/1.55, f4=fract(g4); cel=floor(g4); vec2 m4=min(f4,1.-f4)*1.55; ju=min(m4.x,m4.y); id=h1(cel+3.); an4=mod(cel.x+cel.y,2.); }
       else { float an=Rr/1.75, ii=floor(an), ns=max(6.,floor(6.2832*(ii+.5)*1.75/2.05)), s4=(atan(qs.y,qs.x)/6.2832+.5)*ns+mod(ii,2.)*.5; vec2 f4=vec2(fract(an),fract(s4)); cel=vec2(ii,floor(s4)); ju=min(min(f4.x,1.-f4.x)*1.75,min(f4.y,1.-f4.y)*6.2832*Rr/ns); id=h1(cel*1.7+qual); an4=mod(ii,4.); }
-      vec4 pd=CHAO(tCor,.16,30.); vec3 pr=CHAO(tRel,.16,30.).xyz-ZR; float lp=dot(pd.rgb,vec3(.3,.6,.1));
+      vec4 pd=CHAO(tCor,.16,30.); vec3 pr=RELEVO(.16,30.); float lp=dot(pd.rgb,vec3(.3,.6,.1));
       vec3 la=mix(vec3(.97,.90,.80),vec3(.85,.80,.93),step(.62,id)); la=mix(la,vec3(.98,.80,.74),step(.90,id)); la=cm>.5?mix(la,vec3(.36,.47,.80),an4*.72):mix(la,mix(vec3(.30,.42,.78),vec3(.42,.56,.88),id),step(2.5,an4)*step(an4,3.5));
       la*=(.90+.16*R2.r)*mix(1.,.55+lp*.9,.4); float jt=smoothstep(.10+pix,.035,ju); la=mix(la,cm>.5?vec3(.60,.52,.60):mix(vec3(.62,.54,.66),vec3(.96,.72,.30),step(2.5,an4)),jt*.8); cor=la; re=pr*.35*(1.-jt);
-      float wa=smoothstep(.34,.60,vSolo.x+(R2.r-.5)*.45); if(wa>.01){ vec4 ac=CHAO(tCor,.19,27.); vec3 ar=CHAO(tRel,.19,27.).xyz-ZR; vec3 areia=mix(vec3(.96,.80,.62),vec3(1.,.90,.78),smoothstep(.4,.6,R1.r))*(.88+.24*R2.r); areia=mix(areia,ac.rgb*vec3(1.08,1.02,1.04),ac.a*.7)*(1.+ar.z); cor=mix(cor,areia,wa); re=mix(re,ar,wa); }
-      gr*=.84+.36*R2.r; float gw=smoothstep(.34,.55,vSolo.y+(R2.r-.5)*.5); if(gw>.01){ vec4 gc=CHAO(tCor,.30,26.); vec3 g3=CHAO(tRel,.30,26.).xyz-ZR; cor=mix(cor,mix(gr,gc.rgb*(.45+gr*1.2),gc.a*.45)*(1.+g3.z*1.1),gw); re=mix(re,g3,gw); }
+      float wa=smoothstep(.34,.60,vSolo.x+(R2.r-.5)*.45); if(wa>.01){ vec4 ac=CHAO(tCor,.19,27.); vec3 ar=RELEVO(.19,27.); vec3 areia=mix(vec3(.96,.80,.62),vec3(1.,.90,.78),smoothstep(.4,.6,R1.r))*(.88+.24*R2.r); areia=mix(areia,ac.rgb*vec3(1.08,1.02,1.04),ac.a*.7)*(1.+ar.z); cor=mix(cor,areia,wa); re=mix(re,ar,wa); }
+      gr*=.84+.36*R2.r; float gw=smoothstep(.34,.55,vSolo.y+(R2.r-.5)*.5); if(gw>.01){ vec4 gc=CHAO(tCor,.30,26.); vec3 g3=RELEVO(.30,26.); cor=mix(cor,mix(gr,gc.rgb*(.45+gr*1.2),gc.a*.45)*(1.+g3.z*1.1),gw); re=mix(re,g3,gw); }
       cm=0.; float nv=0., brN=0.;`;
 // --- fundo do mar: areia ondulada com luz dançando, que vai sumindo no azul ---
 export function criarFundo(cena, texRuido) {

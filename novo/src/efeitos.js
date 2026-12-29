@@ -32,6 +32,8 @@ export function criarEfeitos(cena) {
     for (const o of golpes) if (o.t < o.T) { o.t += dt; o.o.material.uniforms.k.value = Math.min(1, o.t / o.T); if (o.t >= o.T) o.o.visible = false; }
     for (const o of avisos) if (o.t < o.T) { o.t += dt; o.o.material.uniforms.k.value = o.t / o.T; if (o.t >= o.T) o.o.visible = false; }
   };
+  // cria um de cada antes de o jogo começar, para o primeiro golpe da partida não engasgar; depois todos somem
+  E.ensaiar = p => { E.arco(p, 0); E.anel(p); E.impacto(p); E.aviso({ x: p.x, y: p.y, z: p.z }); for (const L of [arcos, aneis, golpes, avisos]) for (const o of L) { o.t = o.T; o.o.visible = false; } };
   E.limpar = () => { for (const o of avisos) { o.t = o.T; o.o.visible = false; } };
   return E;
 }

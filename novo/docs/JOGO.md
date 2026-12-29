@@ -85,7 +85,7 @@ Uma ideia só: o caderno de detetive da Nara, escrito à caneta. Papel claro, ti
 - **Durante o jogo** só aparece o que muda: corações pequenos; conchas quando o número muda; objetivo por alguns segundos, de volta se o jogador fica parado; alvos como pontos com a distância; o direcional só com o dedo na tela. Botões são círculos vazados. Espada e laço só existem quando servem.
 - **Uma coisa de cada vez:** os avisos fazem fila, os corações só aparecem quando ela se machuca ou luta, e só o alvo mais perto mostra a distância. Cada botão tem um anel riscado à mão que se completa quando a ação volta a ficar pronta.
 - **Conversa:** a câmera fica por cima do ombro, na altura da boca de quem fala, e troca de lado quando é a vez da Nara.
-- **Pausa:** cinco botões (Continuar, Caderno, Mapa, Ajustes, Salvar e sair) e uma linha pequena com o objetivo. Nada mais. **Configurações** em três abas que cabem sem rolar: Som (música, efeitos, vibração), Controles (câmera, tamanho dos botões, botões na esquerda) e Tela (gráficos, mapa). Os controles são riscos de caneta: linha, volta e visto. O menu inicial abre as mesmas.
+- **Pausa:** cinco botões (Continuar, Caderno, Mapa, Ajustes, Salvar e sair) e uma linha pequena com o objetivo. Nada mais. **Configurações** em três abas que cabem sem rolar: Som (música, efeitos, vibração), Controles (câmera, tamanho dos botões, botões na esquerda) e Tela (gráficos, quadros, mapa, catástrofes, mostrar fps). Os controles são riscos de caneta: linha, volta e visto. O menu inicial abre as mesmas.
 - **Ao abrir:** abertura da Pavulagem Studios (`dados/abertura.mp4`, um toque pula), tela de carregamento, menu. Sair para o menu não repete a abertura. No navegador, o som pede um toque antes.
 - **Tela de carregamento** (`src/carregando.js`): a cidade à noite, com Nara e Juca de costas (`dados/carga.webp`, plano `capa` de `ferramentas/filme.js`) e nove estrelas que acendem com o que já chegou. É a mesma na entrada do jogo e antes do filme; só CSS anima, para não travar enquanto o mundo é montado.
 - **Filme do começo:** ao iniciar um jogo novo toca `dados/historia.mp4` (61 s, 720p), com legendas de `dados/historia.json` e botão Pular (que também aparece se o download passar de 5 s); se o vídeo falhar ou demorar demais, o jogo começa direto. Continuar um jogo salvo não passa pelo filme. O mesmo filme em 1080p é o trailer. As cenas são dirigidas em `ferramentas/filme.js`, gravadas quadro a quadro por `ferramentas/filmar.cjs`, emendadas por `ferramentas/filme_junta.py` (estrela, tinta, corte, clarão, chicote), e a trilha e os efeitos saem de `ferramentas/filme_som.py`. A versão em pé para redes sociais (1080x1920, com a fala escrita na tela) sai dos mesmos quadros, com `ferramentas/filme_vertical.py`. A voz do narrador é sintetizada (Kokoro e Qwen3-TTS, licença Apache 2.0, sotaque brasileiro) a partir de uma voz inventada, não de uma pessoa real; para usar uma gravação de verdade, troque o arquivo de voz e refaça o som.
@@ -164,7 +164,7 @@ Extras: 5 luas de ouro, baús, telhados e uma ilhota.
 
 **Depois do fim:** o sertão continua verde, a mariposinha vem toda noite até a lamparina de Cota, e o Trovão voa entre os três mundos.
 
-**Troca de capítulo** (`src/capitulo.js`): cada capítulo é um mundo separado. Trocar salva o jogo e recarrega a página já no outro mundo. Em Novo jogo dá para começar direto no capítulo 2, 3 ou 4. Para testar: `#cap2`, `#cap3` ou `#cap4` no endereço.
+**Troca de capítulo** (`src/capitulo.js`): cada capítulo é um mundo separado. Trocar salva o jogo e recarrega a página já no outro mundo. Os capítulos abrem na ordem da história (`liberado()`): em Novo jogo só aparecem os que já foram alcançados em algum dos três jogos salvos, e o endereço não fura a tranca. Uma vez aberto, continua aberto mesmo se o jogo salvo for apagado. Para testar: `localStorage['fiapo2-aberto'] = 4` e `#cap2`, `#cap3` ou `#cap4` no endereço.
 
 ### Capítulo 4, passo a passo [demo]
 
@@ -176,7 +176,7 @@ Extras: 5 luas de ouro, baús, telhados e uma ilhota.
 6. **Sala da Cidade:** a luta com Aurora (`src/aurora.js`), em três partes.
 7. **O fim:** a volta de Beira-Céu, o banquinho, a pergunta do caso, os créditos e a sala do Narrador. Depois a cidade fica aberta, com Aurora morando nela.
 
-Para testar: `#cap4` no endereço.
+Para testar: `#cap4` no endereço, com `localStorage['fiapo2-aberto'] = 4`.
 
 ### Ilhas extras [demo]
 
@@ -229,8 +229,13 @@ Toda fala, grito e legenda tem voz (menos o bode Farofa, que só berra). As voze
 
 ## Desempenho
 
-- **Gráficos** (`aparelho.js`): no Automático o jogo escolhe pela placa de vídeo e troca de nível sozinho se os quadros caírem.
-- **Desenho** (`leveza.js`): cada peça tem até quatro versões, e o jogo usa a mais simples cujo erro não passa de um ponto na tela. O que ficou menor que um ponto não é desenhado e o que está parado não é recalculado.
+- **Medição na abertura** (`jogo.js`, `calibrar`): antes de o jogo começar ele desenha alguns quadros de verdade, vê quanto o aparelho demora e escolhe o gráfico e o tamanho da imagem. A mira é passar de 100 quadros por segundo no computador e 60 firmes no celular.
+- **Ajuste durante o jogo** (`ajusta`): se o quadro passa do orçamento, vê de quem é a culpa. Placa lenta: a imagem diminui o tanto certo, de uma vez. Processador lento: gráfico mais simples. Se nada muda o tempo, é a tela que está limitada (economia de bateria) e tudo volta como estava.
+- **Nada compila no meio do jogo** (`cena.js`, `aquecer`): cada material, sombra e efeito é desenhado uma vez num cantinho, ainda na tela de carregamento.
+- **Mostrar fps** (Ajustes, Tela): quadros por segundo, o pior quadro, o tamanho da imagem e o gráfico em uso.
+- **Sombra** (`cena.js`, `materiais.js`): a de perto é refeita a cada quadro; a de longe, em 10 fatias, uma por quadro. Quem compara a distância é a placa, com 4 leituras no lugar de 9.
+- **Chão e paredes** (`cenario.js`, `materiais.js`): cada textura só é lida onde aparece, e o relevo dela só perto da câmera (`relevo` em `NIVEIS`). Leve e Médio usam uma leitura simples; Alto e Máximo, o filtro que segue a inclinação do chão.
+- **Desenho** (`leveza.js`): cada peça tem até quatro versões (os personagens, três), e o jogo usa a mais simples cujo erro não passa de um ponto na tela. O que ficou menor que um ponto não é desenhado e o que está parado não é recalculado.
 - **Texturas** (`estampas.js`): três tamanhos. `dados/leve/` (256 pontos) abre rápido na internet e a de 512 chega depois, com o jogo aberto; os aplicativos levam as de 512 e as de 1024 (`dados/alta/`).
 - **Abertura:** `ferramentas/modulos.js` escreve no `index.html` a lista dos arquivos de código, para o navegador pedir todos de uma vez. Rode de novo quando criar ou apagar um arquivo de código; `juntar-www.sh` confere.
 - **Placa de vídeo que cai** (memória cheia, muito tempo no fundo): o jogo salva e reabre no mesmo ponto.
